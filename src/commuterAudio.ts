@@ -66,3 +66,36 @@ export function estimateCommuterSessionDuration(
   const perItemSec = playSlowRepeat ? 14 : 9.5;
   return Math.round(items.length * perItemSec);
 }
+
+/**
+ * Resolves next item index in the hands-free queue, supporting continuous loop.
+ */
+export function resolveNextQueueIndex(
+  currentIndex: number,
+  queueLength: number,
+  loop = false,
+): number | null {
+  if (queueLength === 0) return null;
+  if (currentIndex + 1 < queueLength) {
+    return currentIndex + 1;
+  }
+  return loop ? 0 : null;
+}
+
+/**
+ * Formats metadata for lock-screen media player and notification display.
+ */
+export function formatCommuterTrackMeta(
+  item: Item,
+  index: number,
+  total: number,
+  lang: LangCode,
+) {
+  const langName = lang === 'fr' ? 'French' : lang === 'es' ? 'Spanish' : 'German';
+  return {
+    title: item.target,
+    artist: `ORRALI · ${langName} Commuter Mode`,
+    album: `Phrase ${index + 1} of ${total}`,
+    description: `Meaning: "${item.en}"`,
+  };
+}

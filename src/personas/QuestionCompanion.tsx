@@ -3,6 +3,7 @@ import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-nativ
 import { ExerciseKind, LangCode } from '../types';
 import { resolveQuestionCompanionTheme } from './companionIllustrations';
 import IllustratedCharacter from './IllustratedCharacter';
+import { speakCharacterLine } from '../audio/characterVoice';
 import { triggerHaptic } from '../sensory';
 
 interface Props {
@@ -114,6 +115,7 @@ export default function QuestionCompanion({
   // 3. Dynamic Reaction Animations on State Change
   useEffect(() => {
     if (state === 'correct') {
+      void speakCharacterLine(theme.characterId, 'celebration', characterIndex);
       // High-energy celebratory bounce + waggle + particle burst
       Animated.parallel([
         Animated.sequence([
@@ -161,6 +163,7 @@ export default function QuestionCompanion({
         ]),
       ]).start();
     } else if (state === 'incorrect') {
+      void speakCharacterLine(theme.characterId, 'encouragement', characterIndex);
       // Gentle empathetic reassurance shake
       Animated.sequence([
         Animated.timing(shakeAnim, { toValue: 6, duration: 60, useNativeDriver: true }),
@@ -182,7 +185,7 @@ export default function QuestionCompanion({
       shakeAnim.setValue(0);
       sparklesAnim.setValue(0);
     }
-  }, [state, scaleAnim, rotateAnim, shakeAnim, sparklesAnim]);
+  }, [state, scaleAnim, rotateAnim, shakeAnim, sparklesAnim, theme.characterId, characterIndex]);
 
   const handlePress = () => {
     void triggerHaptic('light');
@@ -193,9 +196,11 @@ export default function QuestionCompanion({
       Animated.spring(scaleAnim, { toValue: 1, friction: 4, useNativeDriver: true }),
     ]).start();
 
-    // Cycle through character quips
+    // Cycle through character quips and speak voice line
     const quipList = CHARACTER_QUIPS[courseCode] ?? CHARACTER_QUIPS.fr;
-    setQuipIndex((prev) => (prev === null ? 0 : (prev + 1) % quipList.length));
+    const nextIdx = quipIndex === null ? 0 : (quipIndex + 1) % quipList.length;
+    setQuipIndex(nextIdx);
+    void speakCharacterLine(theme.characterId, 'wisdom', nextIdx);
 
     onPress?.();
   };

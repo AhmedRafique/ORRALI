@@ -1,4 +1,4 @@
-# Build status — ORRALI 9.1.0 (The Animated Mascot & Production Pacing Release)
+# Build status — ORRALI 9.2.0 (The Character Voice & Audio Immersion Release)
 
 | Check | Result |
 |---|---|
