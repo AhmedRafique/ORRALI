@@ -1,4 +1,4 @@
-# Build status — ORRALI 9.3.0 (The Cultural Fluency Leagues & Weekly Quests Release)
+# Build status — ORRALI 9.4.0 (The FSRS Adaptive Memory & Contrastive Radar Release)
 
 | Check | Result |
 |---|---|
