@@ -2,7 +2,7 @@
   "expo": {
     "name": "ORRALI",
     "slug": "orrali",
-    "version": "9.0.0",
+    "version": "9.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -25,7 +25,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.orrali.app",
-      "versionCode": 20,
+      "versionCode": 21,
       "allowBackup": true
     },
     "plugins": [

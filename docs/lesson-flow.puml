@@ -5,17 +5,37 @@ skinparam defaultFontName Arial
 skinparam sequenceParticipantBackgroundColor #FFFFFF
 skinparam sequenceParticipantBorderColor #1B1536
 
-title Lesson Flow, Scaffolding & Resumption Checkpoint (ORRALI 1.3.1)
+title Lesson Flow, Scaffolding & Resumption Checkpoint (ORRALI 9.0.0 — Production Ready)
 
 actor Learner
-participant "HomeScreen" as Home
+participant "HomeScreen
+(Tab: Learn)" as Home
 participant "App (Root)" as App
+participant "OnboardingModal
+(First Run)" as Onboarding
 participant "LessonScreen" as Lesson
-participant "audio.ts" as Audio
-participant "store.ts / SQLite" as Storage
+participant "QuestionCompanion
+(Animated Mascot)" as Companion
+participant "exercises.ts
+(Scaffolding Engine)" as Scaffold
+participant "audio.ts / AudioEngine" as Audio
+participant "store.ts / SQLite WAL" as Storage
+
+== First-Run Onboarding (New Learners) ==
+opt Learner has not completed onboarding
+  App -> Onboarding : Display 3-Step Setup (Language, Daily Goal & Starting Mode)
+  Learner -> Onboarding : Pick Language, Goal (10/20/30 XP) & Mode
+  alt Learner chooses "I already know some"
+    Onboarding -> App : onFinish(lang, goal, takePlacement=true)
+    App -> App : Launch Adaptive CEFR Placement Test
+  else Learner chooses "Start from scratch"
+    Onboarding -> App : onFinish(lang, goal, takePlacement=false)
+    App -> Lesson : Launch Unit 1 Foundations
+  end
+end
 
 == Chapter Launch & Checkpoint Detection ==
-Learner -> Home : Tap chapter card (startLesson)
+Learner -> Home : Tap chapter card or "Up Next" Hero CTA
 Home -> App : startLesson(lessonId)
 alt Checkpoint exists (exerciseIndex > 0)
   App -> Learner : Show Resume Modal ("Continue from Step X" vs "Start from Beginning")
@@ -31,22 +51,46 @@ else No Checkpoint
   App -> Lesson : Mount at initialIndex = 0
 end
 
-== Pedagogical Scaffolding & Audio Lifecycle ==
-alt Step is 'intro' card
+== Optimized 4-Stage Cognitive Scaffolding (24 Steps) ==
+Lesson -> Scaffold : buildExercises(course, lesson.items) [Chunk size = 3]
+
+alt 1. Presentation Phase ('intro')
   Lesson -> Audio : Auto-play phrase with native neural voice
-  Learner -> Lesson : Tap "I understand · Continue"
+  Learner -> Lesson : Inspect Sentence Anatomy & tap "I understand · Continue"
   Lesson -> Storage : Auto-save checkpoint(nextIndex)
-else Step is 'choice' / 'listen' / 'type'
-  Learner -> Lesson : Enter or select translation
-  Lesson -> Lesson : evaluateAnswer(given, item) [Variants + Accent-leniency + Typos]
-  alt Correct or Close
-    Lesson -> Audio : Play pronunciation & show supportive tip
-    Lesson -> Storage : Auto-save checkpoint(currentIndex, correctIds, wrongIds)
-  else Incorrect
-    Lesson -> Lesson : Record in wrongIds & show constructive feedback
+
+else 2. Recognition Phase ('choice')
+  Learner -> Lesson : Select translation from 4 plausible semantic distractors
+  Lesson -> Lesson : evaluateAnswer(choice, item)
+  Lesson -> Storage : Auto-save checkpoint(nextIndex, correctIds, wrongIds)
+
+else 3. Guided Assembly & Comprehension ('scramble' / 'listen')
+  alt 'scramble'
+    Learner -> Lesson : Tap interactive word tiles in grammatical sequence
+  else 'listen'
+    Learner -> Lesson : Listen to native audio & transcribe
   end
-  Learner -> Lesson : Tap "Continue"
-  Lesson -> Storage : Auto-save checkpoint(nextIndex)
+  Lesson -> Lesson : evaluateAnswer / evaluateScramble
+  Lesson -> Storage : Auto-save checkpoint(nextIndex, correctIds, wrongIds)
+
+else 4. Active Production & Pronunciation ('speak' / 'type')
+  alt 'speak'
+    Learner -> Lesson : Speak aloud via expo-speech-recognition
+    Lesson -> Lesson : Score acoustic cadence & phonetic token alignment
+  else 'type'
+    Learner -> Lesson : Translate from memory into text input
+  end
+  Lesson -> Storage : Auto-save checkpoint(nextIndex, correctIds, wrongIds)
+end
+
+== Companion Reactions & Dynamic Combo Heat Engine ==
+alt Answer is Correct
+  Lesson -> Companion : Spring Jump, Waggle Physics & Floating Particle Burst (✨ ⭐)
+  Lesson -> Lesson : Increment comboCount (🔥 3x Combo, ⚡ 5x Hyper, 🏆 8x Flawless)
+  Lesson -> Audio : Play earcon chime + victory fanfare at milestones
+else Answer is Incorrect
+  Lesson -> Companion : Empathetic tilt, supportive headshake & encouraging speech bubble
+  Lesson -> Lesson : Reset comboCount to 0
 end
 
 == Early Exit (Mid-Lesson Pause) ==
@@ -60,11 +104,11 @@ end
 
 == Lesson Finish, Telemetry Event Stream & Checkpoint Clearance ==
 Learner -> Lesson : Complete final exercise & tap "Finish lesson"
-Lesson -> App : onFinish({ correctIds, wrongIds })
+Lesson -> App : onFinish({ correctIds, wrongIds, earnedXp })
 App -> Storage : Clear checkpoint for lessonId
 App -> Storage : Update XP, courseXp, streak, completed chapters & SM-2 cards
 App -> "events.ts" as Events : recordLearningEvent(createLearningEvent(...))
 Events -> Storage : Persist event to SQLite learning_events table
-App -> Home : Return to Home with completed status
+App -> Home : Return to Home with completed status & streak fanfare
 
 @enduml

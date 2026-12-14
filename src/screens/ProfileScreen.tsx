@@ -155,7 +155,7 @@ export default function ProfileScreen({
             <View style={{ flex: 1 }}>
               <Text style={s.choiceName}>{course.name}</Text>
               <Text style={s.choiceMeta}>
-                {course.code === 'fr' ? 'French' : course.code === 'es' ? 'Spanish' : 'German'} · 20 Chapters (A1–B2)
+                {course.code === 'fr' ? 'French' : course.code === 'es' ? 'Spanish' : 'German'} · {course.lessons.length} Chapters (A1–C1)
               </Text>
             </View>
             <Text style={s.check}>{code === course.code ? '✓' : '○'}</Text>
@@ -264,7 +264,7 @@ export default function ProfileScreen({
         <Text style={s.aboutBrand}>ORRALI</Text>
         <Text style={s.tagline}>Beyond the familiar.</Text>
         <Text style={s.aboutText}>A new world of possibilities. Discover · Connect · Grow.</Text>
-        <Text style={s.version}>ORRALI · 7.0.0</Text></View>
+        <Text style={s.version}>ORRALI · 9.1.0</Text></View>
 
       {/* Adaptive CEFR Placement Test Modal */}
       <PlacementTestModal

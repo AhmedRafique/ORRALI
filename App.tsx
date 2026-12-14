@@ -11,9 +11,12 @@ import {
 } from 'react-native';
 import { courses } from './src/content';
 import HomeScreen from './src/screens/HomeScreen';
+import PracticeScreen from './src/screens/PracticeScreen';
 import LessonScreen from './src/screens/LessonScreen';
 import ProgressScreen from './src/screens/ProgressScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import OnboardingModal from './src/screens/OnboardingModal';
+import PlacementTestModal from './src/screens/PlacementTestModal';
 import { review, isDue, newCard } from './src/srs';
 import {
   recordAttemptToDb,
@@ -67,7 +70,7 @@ type Session = {
   customExercises?: Exercise[];
 } | null;
 
-type Tab = 'home' | 'journey' | 'profile';
+type Tab = 'home' | 'practice' | 'journey' | 'profile';
 
 const C = {
   midnight: '#1B1536',
@@ -84,6 +87,7 @@ export default function App() {
   const [session, setSession] = useState<Session>(null);
   const [tab, setTab] = useState<Tab>('home');
   const [themeMode, setThemeMode] = useState<ThemeMode>('light');
+  const [isPlacementOpen, setIsPlacementOpen] = useState(false);
   const theme = getThemeColors(themeMode);
 
   const toggleActiveTheme = useCallback(() => {
@@ -496,6 +500,36 @@ export default function App() {
     [courses, updateProgress],
   );
 
+  const isNewUser = Boolean(
+    progress &&
+      !progress.hasCompletedOnboarding &&
+      Object.keys(progress.completed || {}).length === 0 &&
+      progress.xp === 0,
+  );
+
+  const handleFinishOnboarding = useCallback(
+    (selectedLang: LangCode, chosenGoal: number, takePlacement: boolean) => {
+      pickCourse(selectedLang);
+      const current = progress ?? emptyProgress();
+      const updated: Progress = {
+        ...current,
+        hasCompletedOnboarding: true,
+        dailyGoal: chosenGoal,
+      };
+      updateProgress(updated);
+      if (takePlacement) {
+        setIsPlacementOpen(true);
+      } else {
+        const targetCourse = courses.find((c) => c.code === selectedLang) ?? courses[0];
+        const firstLesson = targetCourse.lessons[0];
+        if (firstLesson) {
+          setSession({ title: firstLesson.title, items: firstLesson.items, lessonId: firstLesson.id });
+        }
+      }
+    },
+    [pickCourse, progress, updateProgress],
+  );
+
   const claimDailySpark = useCallback(
     (sparkWord: DailySparkWord) => {
       const current = progress ?? emptyProgress();
@@ -800,18 +834,37 @@ export default function App() {
                 onStartLesson={startLesson}
                 onSetDailyGoal={(goal) => updateProgress({ ...progress, dailyGoal: goal })}
                 onCompleteStory={completeStory}
+                onClaimDailySpark={claimDailySpark}
+                onCompleteExpressReview={completeExpressReview}
+                onNavigateToPractice={() => setTab('practice')}
+                onRechargeShield={() => {
+                  const current = progress ?? emptyProgress();
+                  const nextShields = Math.min(2, (current.streakShields ?? 1) + 1);
+                  updateProgress({ ...current, streakShields: nextShields });
+                }}
+                onStartReview={() => {
+                  const due = course.lessons
+                    .flatMap((lesson) => lesson.items)
+                    .filter((item) => isDue(progress.cards[item.id]))
+                    .slice(0, 8);
+                  if (due.length) setSession({ title: 'Practice', items: due });
+                }}
+              />
+            )}
+            {tab === 'practice' && (
+              <PracticeScreen
+                course={course}
+                progress={progress}
                 onStartRemedialWorkout={startRemedialWorkout}
                 onCompleteRoleplay={completeRoleplay}
                 onCompleteSpeedRecall={completeSpeedRecall}
                 onCompleteCommuterSession={completeCommuterSession}
                 onCompleteRadioLab={completeRadioLab}
-                onCompleteExpressReview={completeExpressReview}
                 onCompleteVerbGym={completeVerbGym}
                 onCompleteShadowStudio={completeShadowStudio}
                 onCompleteCafeLibrary={completeCafeLibrary}
                 onApplyPlacement={applyPlacement}
                 onPassMilestoneExam={passMilestoneExam}
-                onClaimDailySpark={claimDailySpark}
                 onCompleteMission={completeMission}
                 onCompleteWritingLab={completeWritingLab}
                 onCompleteVideoLounge={completeVideoLounge}
@@ -821,13 +874,6 @@ export default function App() {
                 onCompleteSyntaxRadar={completeSyntaxRadar}
                 onCompleteRapidRetort={completeRapidRetort}
                 onAwardCertificate={awardCertificate}
-                onStartReview={() => {
-                  const due = course.lessons
-                    .flatMap((lesson) => lesson.items)
-                    .filter((item) => isDue(progress.cards[item.id]))
-                    .slice(0, 8);
-                  if (due.length) setSession({ title: 'Practice', items: due });
-                }}
               />
             )}
             {tab === 'journey' && <ProgressScreen courses={courses} progress={progress} />}
@@ -845,7 +891,8 @@ export default function App() {
             )}
           </View>
           <View style={s.tabBar}>
-            <TabButton label="Home" symbol="⌂" active={tab === 'home'} onPress={() => setTab('home')} />
+            <TabButton label="Learn" symbol="⌂" active={tab === 'home'} onPress={() => setTab('home')} />
+            <TabButton label="Practice" symbol="⚡" active={tab === 'practice'} onPress={() => setTab('practice')} />
             <TabButton label="Journey" symbol="✧" active={tab === 'journey'} onPress={() => setTab('journey')} />
             <TabButton label="You" symbol="◉" active={tab === 'profile'} onPress={() => setTab('profile')} />
           </View>
@@ -918,6 +965,27 @@ export default function App() {
             </View>
           </View>
         </Modal>
+      )}
+
+      {/* First-Time User Onboarding */}
+      <OnboardingModal
+        visible={isNewUser}
+        courses={courses}
+        onFinish={handleFinishOnboarding}
+      />
+
+      {/* Fast-Track Placement Test Modal */}
+      {isPlacementOpen && (
+        <PlacementTestModal
+          visible={isPlacementOpen}
+          course={course}
+          progress={progress}
+          onApply={(up) => {
+            setIsPlacementOpen(false);
+            applyPlacement(up);
+          }}
+          onClose={() => setIsPlacementOpen(false)}
+        />
       )}
     </SafeAreaView>
   );

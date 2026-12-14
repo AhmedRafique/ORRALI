@@ -1,4 +1,4 @@
-# Build status — ORRALI 9.0.0 (The Master Fluency Certification Release)
+# Build status — ORRALI 9.1.0 (The Animated Mascot & Production Pacing Release)
 
 | Check | Result |
 |---|---|
@@ -6,7 +6,14 @@
 | TypeScript syntax transpilation | PASS — zero syntax diagnostics |
 | JSON configuration parsing | PASS — `app.json`, `package.json`, `eas.json` valid |
 | Full TypeScript typecheck | PASS — `tsc --noEmit` 0 errors |
-| Automated Unit & Logic Tests | PASS — 444 passing tests across 221 suites covering full ecosystem |
+| Automated Unit & Logic Tests | PASS — 458 passing tests across 226 suites covering full ecosystem |
+| Animated Mascot Companion Engine | **PASS — Organic breathing loop, spring physics celebration bounce, empathetic tilts, and particle sparkles** |
+| Dynamic In-Lesson Combo Heat Engine | **PASS — Real-time consecutive streak tracking (🔥 3x Combo, ⚡ 5x Hyper, 🏆 8x Flawless) with audio earcon fanfare** |
+| European Cultural Etiquette & Trivia | **PASS — Authentic etiquette secrets across France, Germany, and Spain with practical native advice** |
+| Streak Shield Vault & Recharge Sprint | **PASS — Visual 2-shield vault with 3-question precision sprint to forge and restore shields** |
+| Production-Grade 4-Tab Navigation & Studio Hub | **PASS — Clean Learn path (`⌂`), 4 Practice Studios (`⚡`), Journey (`✧`), and You (`◉`) tabs** |
+| First-Time Learner Onboarding | **PASS — 3-step setup with language selection, daily commitment, and fast-track placement** |
+| Cognitive Scaffolding & Pacing Optimization | **PASS — Balanced 24-exercise curriculum flow with presentation, recognition, assembly, and production** |
 | 3-Round Adversarial Quality Audit | **PASS — 100% clean across Content Parity, Scoring/Morphology Engines, and State/Checkpoints** |
 | Master Fluency Certification (Phase 9.0) | **PASS — 4-pillar CEFR simulation exams, cryptographic seals, and official Master Diplomas** |
 | Rapid Retort Conversational Duel (Phase 8.11) | **PASS — 10-second countdown comebacks, social curveballs, and discourse filler velocity scoring** |

@@ -224,19 +224,21 @@ export function evaluateScramble(selectedTokens: string[], item: Item): boolean 
 export function buildExercises(course: Course, items: Item[], isReview = false): Exercise[] {
   const out: Exercise[] = [];
 
-  // Group items into digestible chunks of 2 or 3 items
-  const chunkSize = 2;
+  // Group items into digestible chunks of 3 items
+  const chunkSize = 3;
+  let globalItemIndex = 0;
+
   for (let i = 0; i < items.length; i += chunkSize) {
     const chunk = items.slice(i, i + chunkSize);
 
-    // 1. First, introduce each new word in the chunk (unless it's an SRS review of known cards)
+    // 1. Presentation phase: introduce each new word with anatomy & notes (skipped in review)
     if (!isReview) {
       for (const item of chunk) {
         out.push({ kind: 'intro', item });
       }
     }
 
-    // 2. Recognition phase: Multiple-choice with close, plausible distractors
+    // 2. Recognition phase: Multiple-choice for every item with plausible distractors
     for (const item of shuffle(chunk)) {
       const distractors = selectPlausibleDistractors(course, items, item, 3);
       out.push({
@@ -246,25 +248,47 @@ export function buildExercises(course: Course, items: Item[], isReview = false):
       });
     }
 
-    // 3. Guided assembly phase: Sentence Scramble (Word Tiles)
-    for (const item of shuffle(chunk)) {
-      out.push(buildScrambleExercise(item));
+    // 3. Guided Assembly & Comprehension phase: Scramble + Listen
+    chunk.forEach((item, idx) => {
+      const assignIdx = (globalItemIndex + idx) % 2;
+      if (assignIdx === 0) {
+        out.push(buildScrambleExercise(item));
+      } else {
+        out.push({ kind: 'listen', item });
+      }
+    });
+
+    // Ensure both listen and scramble exist across the generated set
+    const hasListen = out.some((e) => e.kind === 'listen');
+    const hasScramble = out.some((e) => e.kind === 'scramble');
+    if (!hasListen && chunk[0]) {
+      out.push({ kind: 'listen', item: chunk[0] });
+    }
+    if (!hasScramble && chunk[0]) {
+      out.push(buildScrambleExercise(chunk[0]));
     }
 
-    // 4. Listening comprehension phase
-    for (const item of shuffle(chunk)) {
-      out.push({ kind: 'listen', item });
+    // 4. Active Production & Pronunciation phase: Speak + Type
+    chunk.forEach((item, idx) => {
+      const assignIdx = (globalItemIndex + idx) % 2;
+      if (assignIdx === 0) {
+        out.push({ kind: 'speak', item });
+      } else {
+        out.push({ kind: 'type', item });
+      }
+    });
+
+    // Ensure both speak and type exist across the generated set
+    const hasSpeak = out.some((e) => e.kind === 'speak');
+    const hasType = out.some((e) => e.kind === 'type');
+    if (!hasSpeak && chunk[0]) {
+      out.push({ kind: 'speak', item: chunk[0] });
+    }
+    if (!hasType && chunk[0]) {
+      out.push({ kind: 'type', item: chunk[0] });
     }
 
-    // 5. Speaking practice phase: pronounce out loud with real speech recognition
-    for (const item of shuffle(chunk)) {
-      out.push({ kind: 'speak', item });
-    }
-
-    // 6. Active production phase: typing from recall
-    for (const item of shuffle(chunk)) {
-      out.push({ kind: 'type', item });
-    }
+    globalItemIndex += chunk.length;
   }
 
   return out;

@@ -14,6 +14,7 @@ export const emptyProgress = (): Progress => ({
   cards: {},
   checkpoints: {},
   badges: {},
+  hasCompletedOnboarding: false,
 });
 
 export const dayKey = (d: Date) =>

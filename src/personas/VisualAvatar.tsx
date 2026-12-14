@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { CharacterPersona, PersonaEmotion } from '../types';
 import { derivePersonaReaction, getRelationshipTier } from './emotionEngine';
+import IllustratedCharacter from './IllustratedCharacter';
 
 interface Props {
   persona: CharacterPersona;
@@ -43,10 +44,15 @@ export default function VisualAvatar({
             height: sizeStyles.container,
             borderColor: moodColor,
             backgroundColor: persona.avatarConfig?.primaryColor ?? '#2A1F45',
+            overflow: 'hidden',
           },
         ]}
       >
-        <Text style={{ fontSize: sizeStyles.avatarText }}>{persona.avatar}</Text>
+        <IllustratedCharacter
+          characterId={persona.id}
+          pose={emotion === 'happy' ? 'celebrating' : emotion === 'thinking' ? 'thinking' : 'presenting'}
+          size={size}
+        />
 
         {/* Emotion Mood Badge Overlay */}
         <View

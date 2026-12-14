@@ -201,6 +201,7 @@ export interface Progress {
   diplomas?: Record<string, number>;
   dailySparkClaimedDay?: string;
   completedMissions?: Record<string, number>;
+  hasCompletedOnboarding?: boolean;
 }
 
 export type LearningActivityKind =

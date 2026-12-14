@@ -1,31 +1,24 @@
-# ORRALI — Beyond the Familiar (v7.0.0)
+# ORRALI — Beyond the Familiar (v9.1.0)
 
-A high-performance, offline-first language learning application for French, German, and Spanish, built with React Native / Expo, TypeScript, SQLite relational persistence, and pre-rendered studio-quality neural audio.
+A high-performance, offline-first production language learning application for French, German, and Spanish, built with React Native / Expo, TypeScript, SQLite relational persistence, and pre-rendered studio-quality neural audio.
 
 ## Key Features & Highlights
-- **Complete European Triad (French 🇫🇷, German 🇩🇪, Spanish 🇪🇸):** 60 progressive units (360 phrases and sentences) spanning CEFR A1, A2, B1, and B2.
-- **360 Pre-Rendered Studio-Quality Neural Audio Files:** Pitch-preserved dual-speed playback (Normal 🔊 1.0x and Slow Turtle 🐢 0.72x) with sub-millisecond offline response via `expo-audio`.
+- **Complete European Triad (French 🇫🇷, German 🇩🇪, Spanish 🇪🇸):** 90 progressive units (540 phrases and sentences) spanning CEFR A1, A2, B1, B2, C1, and Street Fluency.
+- **✨ 4-Tab Guided Architecture:** Seamless navigation across **Learn** (`⌂` guided daily path & "Up Next" hero action), **Practice** (`⚡` 4 specialized immersion studios), **Journey** (`✧` CEFR radar & fluency metrics), and **You** (`◉` profile, diplomas, settings & backup).
+- **🚀 First-Time Learner Onboarding:** 3-step personalized setup with language selection, daily commitment pacing (10, 20, 30 XP), and immediate adaptive CEFR placement fast-tracking.
+- **⚡ Interactive Practice Studios Ecosystem:**
+  - 🎙️ **Speaking & Listening Lab:** Fast Native Ear Trainer (0.75x–1.5x scaling), Phoneme Diagnostic Clinic, Shadowing Studio, Commuter Audio, Radio Lab.
+  - 💬 **Conversational Immersion:** Real-Life Missions (branching 30-scenario encounters with curveballs), Rapid Retort Duels (10s comebacks), AI Roleplay, Character Lounge, Café Library, Video Lounge.
+  - 🧠 **Grammar & Sentence Workshop:** The Verb Gym, Sentence Forge Matrix Drill, Syntax Radar (interactive dependency trees), Ask ORRALI AI Tutor.
+  - 🎓 **Mastery & Assessment:** Smart Lexicon (540 items), Smart Mistake Clinic (SQLite-backed error remediation), Speed Recall Arcade, Milestone Synthesis Exams, Master Fluency Certification (4-Pillar accredited diplomas).
+- **🧠 Cognitive Scaffolding & Optimized Pacing:** Balanced 24-exercise curriculum flow with Presentation (`intro`) $\to$ Recognition (`choice`) $\to$ Assembly (`scramble`/`listen`) $\to$ Production (`speak`/`type`), eliminating cognitive burnout while preserving deep memory retention.
+- **360+ Pre-Rendered Studio-Quality Neural Audio Files:** Pitch-preserved dual-speed playback (Normal 🔊 1.0x and Slow Turtle 🐢 0.72x) with sub-millisecond offline response via `expo-audio`.
 - **🧭 Adaptive CEFR Placement Test:** Dynamic multi-tier assessment allowing experienced learners to test out of elementary units, fast-track directly to A2/B1/B2, and claim retroactive Gold Diplomas and XP bounties.
-- **📚 Café Library · Reading Lounge:** Immersive multi-paragraph cultural stories in Paris, Munich, and Madrid with tap-to-inspect anatomy popovers, neural audiobook read-aloud, and comprehension certification.
-- **🎙️ Shadowing Studio (Mimicry Engine):** Side-by-side native listening, microphone recording, acoustic cadence matching, and instant feedback pills.
-- **🏋️‍♂️ The Verb Gym:** Slot-machine rapid conjugation drills across present and past tenses with smart form input evaluation.
-- **⚡ 3-Minute Express Review Widget:** 90-second swipe-based fast-track review to quickly clear 5 urgently due cards and save your daily streak.
-- **📻 Radio Lab · Connected Speech:** Native connected speech dictation, cloze target blank generation, distractor bank assembly, and liaison/contraction analysis.
-- **🎨 Visual Chromatic Gender Immersion:** Subconscious visual mastery: Cobalt Blue ♂ (Masculine), Rose Crimson ♀ (Feminine), and Sage Emerald ⚲ (Neuter) across Word Tiles, Anatomy Pills, and Lexicon.
-- **🎧 Hands-Free Commuter Audio Mode:** Pimsleur-style English prompt -> thinking pause -> normal speed (1.0x) -> slow phonetic repeat (0.72x) loop for hands-free learning while walking or driving.
-- **Authentic Speech Recognition & Sequence Scoring:** Real native speech recognition via `expo-speech-recognition` with sequence-aware token matching and confidence-building leniency.
-- **Interactive Sentence Scramble (Word Tiles):** Reconstruct complex sentence word order with interactive tiles and backtrack support.
-- **AI Companion & Semantic Roleplay:** Contextual AI Tutor, Smart Mistake Clinic with custom workouts, and multi-turn roleplay simulations with intent validation.
 - **Offline SQLite & Android Google Drive Backup:** High-speed SQLite relational database (`orrali.db`) with Write-Ahead Logging (WAL) and automated Google Drive AppData restore.
-- **60-Second Speed Recall Arcade:** High-energy vocabulary challenge against the clock with combo streaks and ranked XP rewards.
-- **Tactile Haptics & Midnight OLED Dark Theme:** Sensory haptic pulses and velvet dark mode toggle with persistent storage.
-- **CEFR Milestone Exams & Official Gold Diplomas:** 12-question synthesis exams awarding Gold Diplomas in the Trophy Shelf.
-- **Tap-to-Inspect Sentence Anatomy:** Interactive word pills revealing isolated root meanings, grammatical roles, and chromatic gender tags.
-- **Daily Word of the Day Micro-Spark:** Rotating cultural idioms with flip insights and daily +5 XP streak igniters.
 
 ## Android App Download & Store Deliverables
 Android deliverables are generated by GitHub Actions for version tags:
-- **Release Page:** [ORRALI v7.0.0](https://github.com/AhmedRafique/ORRALI/releases/tag/v7.0.0)
+- **Release Page:** [ORRALI v9.0.0](https://github.com/AhmedRafique/ORRALI/releases/tag/v9.0.0)
 - **All Releases:** [ORRALI Releases](https://github.com/AhmedRafique/ORRALI/releases)
 
 ### Installation Instructions

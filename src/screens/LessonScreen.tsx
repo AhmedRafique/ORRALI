@@ -3,6 +3,7 @@ import {
   Alert,
   BackHandler,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -29,6 +30,7 @@ import { playEarcon } from '../earcons';
 import { evaluatePronunciation } from '../scoring';
 import { triggerHaptic } from '../sensory';
 import QuestionCompanion from '../personas/QuestionCompanion';
+import { getCulturalTrivia, CulturalTriviaItem } from '../content/trivia';
 import { Course, Exercise, Item, LessonCheckpoint, PronunciationResult } from '../types';
 
 const C = {
@@ -96,6 +98,8 @@ export default function LessonScreen({
   const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
   const [inspectedWord, setInspectedWord] = useState<WordAnatomy | null>(null);
   const [pronunciation, setPronunciation] = useState<PronunciationResult | null>(null);
+  const [comboCount, setComboCount] = useState(0);
+  const [activeTrivia, setActiveTrivia] = useState<CulturalTriviaItem | null>(null);
 
   useSpeechRecognitionEvent('result', (event) => {
     const text = event.results[0]?.transcript;
@@ -293,12 +297,19 @@ export default function LessonScreen({
       void triggerHaptic(result.passed ? 'success' : 'warning');
 
       if (result.passed) {
+        setComboCount((c) => {
+          const nextC = c + 1;
+          if (nextC === 3) void playEarcon('success');
+          else if (nextC >= 5) void playEarcon('fanfare');
+          return nextC;
+        });
         const nextCorrect = correctIds.includes(ex.item.id) ? correctIds : [...correctIds, ex.item.id];
         const nextWrong = wrongIds.filter((id) => id !== ex.item.id);
         setCorrectIds(nextCorrect);
         setWrongIds(nextWrong);
         persistCheckpoint(index, nextCorrect, nextWrong);
       } else {
+        setComboCount(0);
         const nextWrong = wrongIds.includes(ex.item.id) ? wrongIds : [...wrongIds, ex.item.id];
         const nextCorrect = correctIds.filter((id) => id !== ex.item.id);
         setWrongIds(nextWrong);
@@ -336,6 +347,12 @@ export default function LessonScreen({
       });
 
       if (isOk) {
+        setComboCount((c) => {
+          const nextC = c + 1;
+          if (nextC === 3) void playEarcon('success');
+          else if (nextC >= 5) void playEarcon('fanfare');
+          return nextC;
+        });
         void triggerHaptic('success');
         void playEarcon('success');
         const nextCorrect = correctIds.includes(ex.item.id) ? correctIds : [...correctIds, ex.item.id];
@@ -345,6 +362,7 @@ export default function LessonScreen({
         speak(ex.item);
         persistCheckpoint(index, nextCorrect, nextWrong);
       } else {
+        setComboCount(0);
         void triggerHaptic('error');
         void playEarcon('error');
         const nextWrong = wrongIds.includes(ex.item.id) ? wrongIds : [...wrongIds, ex.item.id];
@@ -366,6 +384,12 @@ export default function LessonScreen({
     });
 
     if (evalRes.ok) {
+      setComboCount((c) => {
+        const nextC = c + 1;
+        if (nextC === 3) void playEarcon('success');
+        else if (nextC >= 5) void playEarcon('fanfare');
+        return nextC;
+      });
       void triggerHaptic('success');
       void playEarcon('success');
       const nextCorrect = correctIds.includes(ex.item.id) ? correctIds : [...correctIds, ex.item.id];
@@ -375,6 +399,7 @@ export default function LessonScreen({
       speak(ex.item);
       persistCheckpoint(index, nextCorrect, nextWrong);
     } else {
+      setComboCount(0);
       void triggerHaptic('error');
       void playEarcon('error');
       const nextWrong = wrongIds.includes(ex.item.id) ? wrongIds : [...wrongIds, ex.item.id];
@@ -468,8 +493,21 @@ export default function LessonScreen({
           exerciseKind={ex.kind}
           state={companionState}
           characterIndex={index}
+          comboCount={comboCount}
           onPress={() => speak(ex.item, false)}
+          onOpenTrivia={() => setActiveTrivia(getCulturalTrivia(course.code, index))}
         />
+
+        <Pressable
+          style={s.triviaBadge}
+          onPress={() => {
+            void triggerHaptic('selection');
+            setActiveTrivia(getCulturalTrivia(course.code, index));
+          }}
+        >
+          <Text style={s.triviaBadgeIcon}>💡</Text>
+          <Text style={s.triviaBadgeText}>Cultural Etiquette Secret ›</Text>
+        </Pressable>
 
         <Text style={s.prompt}>{prompt}</Text>
         {ex.kind !== 'listen' && ex.kind !== 'intro' && ex.kind !== 'speak' && (
@@ -914,6 +952,45 @@ export default function LessonScreen({
           <Text style={s.encouragement}>ONE STEP CLOSER TO A NEW WORLD</Text>
         </View>
       </ScrollView>
+
+      {/* Cultural Etiquette & Trivia Modal */}
+      {activeTrivia && (
+        <Modal
+          transparent
+          animationType="fade"
+          visible={!!activeTrivia}
+          onRequestClose={() => setActiveTrivia(null)}
+        >
+          <View style={s.modalOverlay}>
+            <View style={s.triviaModalCard}>
+              <View style={s.triviaHeader}>
+                <View style={s.triviaCategoryPill}>
+                  <Text style={s.triviaCategoryText}>✦ {activeTrivia.category.toUpperCase().replace('_', ' ')}</Text>
+                </View>
+                <Pressable onPress={() => setActiveTrivia(null)} style={s.triviaClose}>
+                  <Text style={s.triviaCloseText}>×</Text>
+                </Pressable>
+              </View>
+
+              <Text style={s.triviaModalTitle}>{activeTrivia.title}</Text>
+              <Text style={s.triviaModalSummary}>{activeTrivia.summary}</Text>
+
+              <View style={s.triviaDeepDiveBox}>
+                <Text style={s.triviaDeepDiveText}>{activeTrivia.deepDive}</Text>
+              </View>
+
+              <View style={s.triviaTipBox}>
+                <Text style={s.triviaTipTitle}>PRACTICAL NATIVE TIP</Text>
+                <Text style={s.triviaTipText}>{activeTrivia.practicalTip}</Text>
+              </View>
+
+              <Pressable style={s.triviaDoneBtn} onPress={() => setActiveTrivia(null)}>
+                <Text style={s.triviaDoneText}>Got It · Continue Lesson</Text>
+              </Pressable>
+            </View>
+          </View>
+        </Modal>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -1296,4 +1373,80 @@ const s = StyleSheet.create({
   ctaDisabled: { backgroundColor: '#BDB7C5' },
   ctaText: { color: C.white, fontWeight: '900', fontSize: 13, letterSpacing: 0.6 },
   encouragement: { color: '#A59DAA', fontSize: 8, letterSpacing: 1.5, textAlign: 'center', marginTop: 14 },
+  triviaBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#FAF5ED',
+    borderWidth: 1,
+    borderColor: '#E8D5B7',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    alignSelf: 'flex-start',
+    marginBottom: 12,
+  },
+  triviaBadgeIcon: { fontSize: 12 },
+  triviaBadgeText: { color: '#7A5218', fontSize: 10, fontWeight: '800' },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(27, 21, 54, 0.65)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  triviaModalCard: {
+    width: '100%',
+    backgroundColor: C.white,
+    borderRadius: 20,
+    padding: 20,
+  },
+  triviaHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  triviaCategoryPill: {
+    backgroundColor: C.lilac,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  triviaCategoryText: { color: C.midnight, fontSize: 9, fontWeight: '800', letterSpacing: 1 },
+  triviaClose: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#F0EBF4',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  triviaCloseText: { color: C.midnight, fontSize: 16, lineHeight: 18 },
+  triviaModalTitle: { color: C.midnight, fontSize: 20, fontWeight: '800', marginBottom: 4 },
+  triviaModalSummary: { color: C.gold, fontSize: 12, fontWeight: '700', marginBottom: 12 },
+  triviaDeepDiveBox: {
+    backgroundColor: '#F8F6FA',
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 12,
+  },
+  triviaDeepDiveText: { color: C.ink, fontSize: 12, lineHeight: 18 },
+  triviaTipBox: {
+    backgroundColor: '#FAF5ED',
+    borderWidth: 1,
+    borderColor: '#E8D5B7',
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 16,
+  },
+  triviaTipTitle: { color: '#886230', fontSize: 9, fontWeight: '800', letterSpacing: 1, marginBottom: 2 },
+  triviaTipText: { color: '#5A3D14', fontSize: 11, lineHeight: 16, fontWeight: '600' },
+  triviaDoneBtn: {
+    backgroundColor: C.midnight,
+    borderRadius: 12,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  triviaDoneText: { color: C.white, fontSize: 13, fontWeight: '800' },
 });

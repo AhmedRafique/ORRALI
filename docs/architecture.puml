@@ -1,4 +1,4 @@
-@startuml ORRALI_Architecture_v6_3
+@startuml ORRALI_Architecture_v9_0
 !theme plain
 skinparam backgroundColor #F8F6F1
 skinparam defaultFontName Arial
@@ -6,50 +6,100 @@ skinparam packageBackgroundColor #FFFFFF
 skinparam packageBorderColor #1B1536
 skinparam componentStyle uml2
 
-title ORRALI Architecture (Version 8.0.0 — The Living Immersion)
+title ORRALI Architecture (Version 9.0.0 — Production-Ready Educational Platform)
 
-package "Presentation & UI Layer (React Native / Expo)" {
+package "Presentation & Navigation Layer (React Native / Expo)" {
   [App.tsx
-Root Orchestrator] as App
+Root Orchestrator & 4-Tab Navigation] as App
   
-  package "Screens & Dashboards" {
+  package "Screens & Tabs" {
     [HomeScreen
-Word of Day, Path & Hub] as HomeScreen
+Tab: Learn · Up-Next Hero, Daily Practice & A1-C1 Path] as HomeScreen
+    [PracticeScreen
+Tab: Practice · 4 Themed Immersion Studios] as PracticeScreen
     [ProgressScreen
-Journey & Course XP] as ProgressScreen
+Tab: Journey · CEFR Radar & Fluency Analytics] as ProgressScreen
     [ProfileScreen
-Diplomas, Cloud Sync & Goals] as ProfileScreen
+Tab: You · Goals, Diplomas, Backup & Theme] as ProfileScreen
     [LessonScreen
-Sentence Anatomy, Turtle Audio & Speech Lab] as LessonScreen
+Interactive Scaffolding, Sentence Anatomy & Speech Lab] as LessonScreen
   }
 
-  package "Interactive Modals" {
+  package "First-Run & Onboarding" {
+    [OnboardingModal
+3-Step Language, Goal & Placement Setup] as OnboardingModal
     [PlacementTestModal
 Adaptive CEFR Placement & Fast-Track] as PlacementModal
-    [CafeLibraryModal
+  }
+
+  package "Practice Studios Hub (src/screens/)" {
+    package "1. Speaking & Listening Lab" {
+      [EarTrainerModal
+Fast Native Speed & Ambient Noise Drill] as EarTrainerModalView
+      [PhonemeClinicModal
+Minimal Pairs & Mouth Mechanics Drill] as PhonemeClinicModalView
+      [ShadowStudioModal
+Mimicry Studio & Accent Cadence Matching] as ShadowModal
+      [CommuterAudioModal
+Hands-Free Pimsleur Audio Loop] as CommuterModal
+      [RadioLabModal
+Audio Dictation & Connected Speech Liaisons] as RadioModal
+    }
+
+    package "2. Conversational Immersion Studio" {
+      [MissionModal
+30 Branching Real-Life Scenarios] as MissionModalView
+      [RapidRetortModal
+10s Pressure Duel & Discourse Fillers] as RapidRetortModalView
+      [RoleplayModal
+Bistros, Transit & Emergency Dialogs] as RoleplayModal
+      [CharacterLoungeModal
+European Triad Friendship Lounge] as CharacterLoungeModalView
+      [CafeLibraryModal
 Tap-to-Read Stories & Audiobooks] as CafeModal
-    [ShadowStudioModal
-Mimicry Studio & Accent Tuning] as ShadowModal
-    [VerbGymModal
-Conjugation Slot-Machine] as VerbGymModal
+      [VideoLoungeModal
+Cultural Clips & Interactive Subtitles] as VideoLoungeModalView
+    }
+
+    package "3. Grammar & Sentence Workshop" {
+      [VerbGymModal
+Slot-Machine Conjugation Gym] as VerbGymModal
+      [MatrixDrillModal
+Sentence Forge & Slot Substitution] as MatrixDrillModalView
+      [SyntaxRadarModal
+Dependency Tree & Case Governance] as SyntaxRadarModalView
+      [WritingLabModal
+Interactive Writing Desk & 8-Point Feedback] as WritingLabModalView
+      [TutorModal
+Ask ORRALI AI Tutor] as TutorModal
+    }
+
+    package "4. Mastery, Review & Diplomas" {
+      [LexiconModal
+540-Item Dictionary & Flip Flashcards] as LexiconModal
+      [MistakeClinicModal
+Relational Error Remediation from SQLite] as ClinicModal
+      [SpeedRecallModal
+60s Speed Recall Arcade] as SpeedModal
+      [MilestoneExamModal
+CEFR Synthesis Exams & Gold Diplomas] as MilestoneModal
+      [MasterCertificationModal
+4-Pillar Accredited Master Diplomas] as MasterCertificationModalView
+    }
+  }
+
+  package "Quick Habit & Motivation Modals" {
     [ExpressReviewModal
 3-Minute Fast-Track SM-2 Deck] as ExpressModal
-    [RadioLabModal
-Audio Dictation & Liaisons] as RadioModal
-    [CommuterAudioModal
-Hands-Free Pimsleur Audio Loop] as CommuterModal
-    [MilestoneExamModal
-CEFR Milestone Exams] as MilestoneModal
-    [SpeedRecallModal
-60s Speed Arcade] as SpeedModal
-    [LexiconModal
-Smart Search & Dual-Speed Flashcards] as LexiconModal
-    [TutorModal
-Ask ORRALI Tutor] as TutorModal
-    [MistakeClinicModal
-Smart Mistake Clinic] as ClinicModal
-    [RoleplayModal
-Conversational Simulation] as RoleplayModal
+    [StreakVaultModal
+Streak Freeze Shields & 3-Question Recharge Sprint] as StreakVaultModalView
+  }
+
+  package "Animated Companion & In-Lesson Engagement" {
+    [QuestionCompanion.tsx
+Lively Animated Character, Physics & Combo Heat Engine] as AnimatedCompanionView
+    [trivia.ts
+European Cultural Etiquette & Trivia Engine] as CulturalTriviaEngine
   }
 }
 
@@ -103,7 +153,7 @@ Multi-turn State Machine (FR/DE/ES)] as RoleplayEngine
 
 package "Domain & Pedagogical Engine" {
   [exercises.ts
-Sentence Scramble, Distractors & Evaluation] as Exercises
+Optimized 24-Step Scaffolding & Distractors] as Exercises
   [scoring.ts
 Fuzzy Token Alignment & Leniency Engine] as Scoring
   [cloudSync.ts
@@ -117,9 +167,9 @@ Achievement Evaluation] as Badges
   [streak.ts
 Streak Shields & Freeze] as Streak
   [content/ (Modular Courses)
-Scalable CEFR A1-B2 Units & Stories] as Content
+90 Scalable CEFR A1-C1 Units & Stories] as Content
   [store.ts
-Dual-Write Repository] as Store
+Dual-Write Repository (SQLite + AsyncStorage)] as Store
 }
 
 package "Audio Engine & Acoustic Harmony" {
@@ -139,7 +189,7 @@ progress_store, attempts & learning_events" as SQLiteDB
   database "AsyncStorage (Backup)" as AsyncBackup
 }
 
-package "Learning Intelligence & Telemetry Engine (Phase 1)" {
+package "Learning Intelligence & Telemetry Engine" {
   [events.ts
 Standardized Learning Events & Error Taxonomy] as LearningEvents
   [learnerModel.ts
@@ -148,35 +198,29 @@ Multi-Domain Knowledge Profiles & Decoupled Mastery] as LearnerModel
 Explainable Recommender & Session Generator] as Recommender
 }
 
-package "Real-World Communication Engine (Phase 2 & 3)" {
+package "Real-World Communication Engine" {
   [missions/engine.ts
 Branching Missions & Multi-Metric Scoring] as MissionsEngine
   [missions/catalog.ts
 Travel, Everyday & Professional Catalog] as MissionsCatalog
-  [MissionModal.tsx
-5-Stage Interactive Mission Modal] as MissionModalView
   [writing/engine.ts
 Writing Correction Engine & 8-Point Feedback] as WritingEngine
   [writing/catalog.ts
 Multi-Format Writing Catalog] as WritingCatalog
-  [WritingLabModal.tsx
-Interactive Writing Desk Modal] as WritingLabModalView
 }
 
-package "Visual Personas & Friendship Lounge (Phase 7.2 & 8.7)" {
+package "Visual Personas & Friendship Lounge" {
   [personas/roster.ts
 European Triad Character Personas] as PersonaRoster
   [personas/emotionEngine.ts
 Performance-Driven Emotion Engine & Tiers] as EmotionEngine
   [personas/backstories.ts
 Cultural Backstories & Unlocked Anecdotes] as PersonaBackstories
-  [screens/CharacterLoungeModal.tsx
-European Triad Friendship Lounge View] as CharacterLoungeModalView
   [personas/VisualAvatar.tsx
 Visual Portrait & Animated Mood Ring] as VisualAvatarView
 }
 
-package "Interactive 2D World Map (Phase 7.3)" {
+package "Interactive 2D World Map" {
   [world/environmentEngine.ts
 Day/Night Cycle & Discovery Progress] as WorldEnvironmentEngine
   [world/cityCatalog.ts
@@ -185,66 +229,54 @@ European Triad Spatial City Map] as CityMapCatalog
 Interactive 2D Spatial City Map Canvas] as WorldMapView
 }
 
-package "Generative Emotional TTS (Phase 7.4)" {
+package "Generative Emotional TTS" {
   [audio/emotionalTts.ts
 Emotional Prosody Shaping & Persona Voices] as EmotionalTtsEngine
 }
 
-package "Acoustic Ear Trainer & Listening World 2.0 (Phase 8.8)" {
+package "Acoustic Ear Trainer & Listening World" {
   [audio/acousticEarTrainer.ts
 Speech Rate Scaling & Phonetic Liaison Engine] as AcousticEarTrainerEngine
-  [screens/EarTrainerModal.tsx
-Fast Native Speed & Ambient Noise Drill View] as EarTrainerModalView
 }
 
-package "Phoneme Diagnostic Clinic & Muscle Memory (Phase 8.9)" {
+package "Phoneme Diagnostic Clinic & Muscle Memory" {
   [audio/phonemeClinic.ts
 Minimal Pairs Catalog & Mouth Mechanics Engine] as PhonemeClinicEngine
-  [screens/PhonemeClinicModal.tsx
-Auditory Discrimination & Articulation Feedback View] as PhonemeClinicModalView
 }
 
-package "Visual Grammar Dependency Tree & Syntax Radar (Phase 8.10)" {
+package "Visual Grammar Dependency Tree & Syntax Radar" {
   [grammar/dependencyTree.ts
 Dependency Tree Catalog & Syntactic Constituents Engine] as DependencyTreeEngine
-  [screens/SyntaxRadarModal.tsx
-Interactive Tree Inspector & Governance Drill View] as SyntaxRadarModalView
 }
 
-package "Rapid Retort Conversational Duel & Pressure Drills (Phase 8.11)" {
+package "Rapid Retort Conversational Duel" {
   [coach/rapidRetort.ts
 10-Second Countdown & Discourse Filler Scoring Engine] as RapidRetortEngine
-  [screens/RapidRetortModal.tsx
-Real-Time Turn-Taking & Comeback Duel View] as RapidRetortModalView
 }
 
-package "Master Fluency Certification Ecosystem (Phase 9.0)" {
+package "Master Fluency Certification Ecosystem" {
   [milestones/certification.ts
 4-Pillar CEFR Simulation & Cryptographic Seal Engine] as MasterCertificationEngine
-  [screens/MasterCertificationModal.tsx
-Accredited Diploma & Relational Analytics View] as MasterCertificationModalView
 }
 
-package "Video Immersion Lounge & Cooperative Goals (Phase 7.5)" {
+package "Video Immersion Lounge & Cooperative Goals" {
   [video/loungeEngine.ts
 Interactive Subtitles & Community Milestones] as VideoLoungeEngine
   [video/catalog.ts
 Comprehensible Input Clips & Community Goals] as VideoCatalog
-  [VideoLoungeModal.tsx
-Video Viewport & Interactive Subtitles Modal] as VideoLoungeModalView
 }
 
-package "C1 Advanced Fluency & Living Immersion (Phase 8.0)" {
+package "C1 Advanced Fluency & Living Immersion" {
   [milestones.ts
 C1 Milestone Exam & Gold Diploma] as C1MilestoneEngine
 }
 
-package "Generative AI Coach & Streaming Voice (Phase 8.3)" {
+package "Generative AI Coach & Streaming Voice" {
   [coach/aiService.ts
 Live LLM Provider Routing & Pedagogical Guardrails] as AiCoachService
 }
 
-package "Combinatorial Sentence Matrix (Phase 8.5)" {
+package "Combinatorial Sentence Matrix" {
   [matrix/morphology.ts
 Trilingual Morphological Agreement Engine] as MatrixMorphology
   [matrix/templates.ts
@@ -253,37 +285,54 @@ Zero-Gap CEFR Sentence Matrix Templates] as MatrixTemplates
 Sentence Permutation & Substitution Generator] as MatrixGenerator
   [matrix/lexiconBank.ts
 2000+ Categorized Grammatical Lemmas] as MatrixLexicon
-  [MatrixDrillModal.tsx
-Sentence Forge & Live Matrix Substitution Modal] as MatrixDrillModalView
 }
 
-' Navigation & Screen Wiring
-App --> HomeScreen
-App --> ProgressScreen
-App --> ProfileScreen
-App --> LessonScreen
+' Navigation Wiring (App to Tabs)
+App --> HomeScreen : "⌂ Learn"
+App --> PracticeScreen : "⚡ Practice"
+App --> ProgressScreen : "✧ Journey"
+App --> ProfileScreen : "◉ You"
+App --> LessonScreen : "Active Session"
+App --> OnboardingModal : "First-Run"
+App --> PlacementModal : "Fast-Track Placement"
 App --> ThemeEngine
 
-HomeScreen --> MilestoneModal
-HomeScreen --> SpeedModal
-HomeScreen --> LexiconModal
-HomeScreen --> TutorModal
-HomeScreen --> ClinicModal
-HomeScreen --> RoleplayModal
-HomeScreen --> WordOfDayEngine
-HomeScreen --> MissionModalView
-HomeScreen --> WritingLabModalView
+' HomeScreen internal links
+HomeScreen --> ExpressModal
+HomeScreen --> StreakVaultModalView
 HomeScreen --> WorldMapView
-HomeScreen --> VideoLoungeModalView
-HomeScreen --> MatrixDrillModalView
-HomeScreen --> CharacterLoungeModalView
-HomeScreen --> EarTrainerModalView
-HomeScreen --> PhonemeClinicModalView
-HomeScreen --> SyntaxRadarModalView
-HomeScreen --> RapidRetortModalView
-HomeScreen --> MasterCertificationModalView
+HomeScreen --> WordOfDayEngine
+HomeScreen --> PracticeScreen : "Jump to Practice"
 
-' Modals to Engines
+' LessonScreen internal links
+LessonScreen --> AnimatedCompanionView
+LessonScreen --> CulturalTriviaEngine
+
+' PracticeScreen Studio Wiring
+PracticeScreen --> EarTrainerModalView
+PracticeScreen --> PhonemeClinicModalView
+PracticeScreen --> ShadowModal
+PracticeScreen --> CommuterModal
+PracticeScreen --> RadioModal
+PracticeScreen --> MissionModalView
+PracticeScreen --> RapidRetortModalView
+PracticeScreen --> RoleplayModal
+PracticeScreen --> CharacterLoungeModalView
+PracticeScreen --> CafeModal
+PracticeScreen --> VideoLoungeModalView
+PracticeScreen --> VerbGymModal
+PracticeScreen --> MatrixDrillModalView
+PracticeScreen --> SyntaxRadarModalView
+PracticeScreen --> WritingLabModalView
+PracticeScreen --> TutorModal
+PracticeScreen --> MasterCertificationModalView
+PracticeScreen --> ClinicModal
+PracticeScreen --> LexiconModal
+PracticeScreen --> SpeedModal
+PracticeScreen --> MilestoneModal
+PracticeScreen --> PlacementModal
+
+' Modals to Underlying Engines
 CharacterLoungeModalView --> PersonaBackstories
 CharacterLoungeModalView --> VisualAvatarView
 CharacterLoungeModalView --> EmotionalTtsEngine
