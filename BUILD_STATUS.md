@@ -1,4 +1,4 @@
-# Build status — ORRALI 9.4.0 (The FSRS Adaptive Memory & Contrastive Radar Release)
+# Build status — ORRALI 9.5.0 (The Offline-First Hardening & Telemetry Release)
 
 | Check | Result |
 |---|---|

@@ -17,6 +17,7 @@ import ProgressScreen from './src/screens/ProgressScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import OnboardingModal from './src/screens/OnboardingModal';
 import PlacementTestModal from './src/screens/PlacementTestModal';
+import ErrorBoundary from './src/errorBoundary';
 import { review, isDue, newCard } from './src/srs';
 import {
   recordAttemptToDb,
@@ -805,8 +806,9 @@ export default function App() {
   };
 
   return (
-    <SafeAreaView style={[s.root, { backgroundColor: theme.ivory }]}>
-      <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
+    <ErrorBoundary>
+      <SafeAreaView style={[s.root, { backgroundColor: theme.ivory }]}>
+        <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
       {session ? (
         <LessonScreen
           course={course}
@@ -987,9 +989,10 @@ export default function App() {
           onClose={() => setIsPlacementOpen(false)}
         />
       )}
-    </SafeAreaView>
-  );
-}
+      </SafeAreaView>
+      </ErrorBoundary>
+      );
+      }
 
 function TabButton({
   label,
