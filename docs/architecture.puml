@@ -1,4 +1,4 @@
-@startuml ORRALI_Architecture_v9_0
+@startuml ORRALI_Architecture_v10_0
 !theme plain
 skinparam backgroundColor #F8F6F1
 skinparam defaultFontName Arial
@@ -6,9 +6,11 @@ skinparam packageBackgroundColor #FFFFFF
 skinparam packageBorderColor #1B1536
 skinparam componentStyle uml2
 
-title ORRALI Architecture (Version 9.0.0 — Production-Ready Educational Platform)
+title ORRALI Architecture (Version 10.0.0 — Production Gold Release)
 
 package "Presentation & Navigation Layer (React Native / Expo)" {
+  [ErrorBoundary.tsx
+Self-Healing Global React Crash Guard] as ErrorBoundaryView
   [App.tsx
 Root Orchestrator & 4-Tab Navigation] as App
   
@@ -18,7 +20,7 @@ Tab: Learn · Up-Next Hero, Daily Practice & A1-C1 Path] as HomeScreen
     [PracticeScreen
 Tab: Practice · 4 Themed Immersion Studios] as PracticeScreen
     [ProgressScreen
-Tab: Journey · CEFR Radar & Fluency Analytics] as ProgressScreen
+Tab: Journey · CEFR Radar & Readiness Analytics] as ProgressScreen
     [ProfileScreen
 Tab: You · Goals, Diplomas, Backup & Theme] as ProfileScreen
     [LessonScreen
@@ -30,6 +32,11 @@ Interactive Scaffolding, Sentence Anatomy & Speech Lab] as LessonScreen
 3-Step Language, Goal & Placement Setup] as OnboardingModal
     [PlacementTestModal
 Adaptive CEFR Placement & Fast-Track] as PlacementModal
+  }
+
+  package "Gamification & Community" {
+    [LeaguesModal
+5-Tier European Cultural Fluency Leagues & Quests] as LeaguesModalView
   }
 
   package "Practice Studios Hub (src/screens/)" {
