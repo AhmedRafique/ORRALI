@@ -10,6 +10,8 @@ import { dayKey, getEffectiveStreak } from '../store';
 import { Course, Exercise, GrammarCapsule, LangCode, Progress, StoryScenario } from '../types';
 import ExpressReviewModal from './ExpressReviewModal';
 import StreakVaultModal from './StreakVaultModal';
+import LeaguesModal from './LeaguesModal';
+import { resolveLeagueTier } from '../leagues';
 import WorldMapView from '../world/WorldMapView';
 import { InteractiveMapBuilding } from '../world/types';
 
@@ -65,11 +67,15 @@ export default function HomeScreen({
   const [isSparkFlipped, setIsSparkFlipped] = useState(false);
   const [isExpressReviewOpen, setIsExpressReviewOpen] = useState(false);
   const [isStreakVaultOpen, setIsStreakVaultOpen] = useState(false);
+  const [isLeaguesOpen, setIsLeaguesOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
 
   const today = dayKey(new Date());
   const sparkWord = useMemo(() => getWordOfTheDay(course.code), [course.code]);
   const sparkClaimed = useMemo(() => isDailySparkClaimed(progress, today), [progress, today]);
+
+  const weeklyXp = Math.min(progress.xp, (progress.dailyXp || 25) * 5 + 65);
+  const currentLeagueTier = useMemo(() => resolveLeagueTier(weeklyXp), [weeklyXp]);
 
   const goal = progress.dailyGoal || 20;
   const todayXp = progress.dailyXpDay === today ? progress.dailyXp : 0;
@@ -150,18 +156,31 @@ export default function HomeScreen({
           </Text>
           <Text style={s.tagline}>Beyond the familiar.</Text>
         </View>
-        <Pressable
-          style={s.streakPill}
-          onPress={() => {
-            void triggerHaptic('selection');
-            setIsStreakVaultOpen(true);
-          }}
-        >
-          <Text style={s.streakIcon}>✦</Text>
-          <Text style={s.streakText}>
-            {getEffectiveStreak(progress)}d {shields > 0 ? `· 🛡️ ${shields}` : ''}
-          </Text>
-        </Pressable>
+        <View style={s.headerBadges}>
+          <Pressable
+            style={s.leaguePill}
+            onPress={() => {
+              void triggerHaptic('selection');
+              setIsLeaguesOpen(true);
+            }}
+          >
+            <Text style={s.leaguePillText}>
+              {currentLeagueTier.badge} {currentLeagueTier.title}
+            </Text>
+          </Pressable>
+          <Pressable
+            style={s.streakPill}
+            onPress={() => {
+              void triggerHaptic('selection');
+              setIsStreakVaultOpen(true);
+            }}
+          >
+            <Text style={s.streakIcon}>✦</Text>
+            <Text style={s.streakText}>
+              {getEffectiveStreak(progress)}d {shields > 0 ? `· 🛡️ ${shields}` : ''}
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       {/* Language World Switcher */}
@@ -673,6 +692,13 @@ export default function HomeScreen({
         onRechargeShield={() => onRechargeShield?.()}
         onClose={() => setIsStreakVaultOpen(false)}
       />
+
+      {/* European Cultural Leagues & Quests Modal */}
+      <LeaguesModal
+        visible={isLeaguesOpen}
+        progress={progress}
+        onClose={() => setIsLeaguesOpen(false)}
+      />
     </ScrollView>
   );
 }
@@ -681,10 +707,20 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.ivory },
   content: { padding: 20, paddingTop: 24, paddingBottom: 40 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  headerBadges: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   eyebrow: { color: C.muted, fontSize: 9, letterSpacing: 2, fontWeight: '800' },
   brand: { color: C.midnight, fontSize: 28, fontWeight: '800', marginTop: 2 },
   brandDot: { color: C.gold },
   tagline: { color: C.muted, fontSize: 11, marginTop: 1 },
+  leaguePill: {
+    backgroundColor: '#FAF5ED',
+    borderWidth: 1,
+    borderColor: '#E8D5B7',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  leaguePillText: { color: '#684514', fontSize: 11, fontWeight: '800' },
   streakPill: {
     flexDirection: 'row',
     alignItems: 'center',

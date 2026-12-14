@@ -1,4 +1,4 @@
-# ORRALI — Beyond the Familiar (v9.2.0)
+# ORRALI — Beyond the Familiar (v9.3.0)
 
 A high-performance, offline-first production language learning application for French, German, and Spanish, built with React Native / Expo, TypeScript, SQLite relational persistence, and pre-rendered studio-quality neural audio.
 

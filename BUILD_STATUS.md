@@ -1,4 +1,4 @@
-# Build status — ORRALI 9.2.0 (The Character Voice & Audio Immersion Release)
+# Build status — ORRALI 9.3.0 (The Cultural Fluency Leagues & Weekly Quests Release)
 
 | Check | Result |
 |---|---|
