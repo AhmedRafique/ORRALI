@@ -63,10 +63,10 @@
 
 *(Grammar progression rules, irregular verb conjugation tables, morphological error tags, and dynamic 12-tense timeline visualizer.)*
 
-- [ ] T016 [REQ-005] Implement grammar progression rules, irregular verb conjugation matrices, and morphological error classification (agreement, tense, mood) — `src/verbs.ts`, `src/tenses.ts` — Validate: `npm run typecheck`
-- [ ] T017 [REQ-006] Implement 12-tense timeline engine with temporal aspect mapping (past, present, future, continuous, perfect) and marker coordinate calculations — `src/tenses.ts` — Validate: `npm run typecheck`
-- [ ] T018 [REQ-005] Unit test verifying verb conjugation matrices, root-stem morphological transformations, and error categorization — `src/__tests__/verb-gym.test.ts` — Validate: `npx tsx --test src/__tests__/verb-gym.test.ts`
-- [ ] T019 [P] [REQ-006] Unit test verifying 12-tense timeline coordinate mapping, temporal aspect classification, and interactive timeline rendering — `src/__tests__/tenses-timeline-engine.test.ts` — Validate: `npx tsx --test src/__tests__/tenses-timeline-engine.test.ts`
+- [x] T016 [REQ-005] Implement grammar progression rules, irregular verb conjugation matrices, and morphological error classification (agreement, tense, mood) — `src/verbs.ts`, `src/tenses.ts` — Validate: `npm run typecheck`
+- [x] T017 [REQ-006] Implement 12-tense timeline engine with temporal aspect mapping (past, present, future, continuous, perfect) and marker coordinate calculations — `src/tenses.ts` — Validate: `npm run typecheck`
+- [x] T018 [REQ-005] Unit test verifying verb conjugation matrices, root-stem morphological transformations, and error categorization — `src/__tests__/verb-gym.test.ts` — Validate: `npx tsx --test src/__tests__/verb-gym.test.ts`
+- [x] T019 [P] [REQ-006] Unit test verifying 12-tense timeline coordinate mapping, temporal aspect classification, and interactive timeline rendering — `src/__tests__/tenses-timeline-engine.test.ts` — Validate: `npx tsx --test src/__tests__/tenses-timeline-engine.test.ts`
 
 ---
 
