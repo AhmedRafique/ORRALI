@@ -159,10 +159,10 @@
 
 *(Bilingual English/Arabic string catalogs, bidirectional UI layout mirroring, and automated 5-stage Content Quality Assurance bot simulation.)*
 
-- [ ] T056 [REQ-019] Implement bilingual English/Arabic localization catalogs, I18n translation resolver, and RTL layout mirroring transforms — `src/i18n.ts` — Validate: `npm run typecheck`
-- [ ] T057 [P] [REQ-020] Implement automated 5-stage Content Quality Assurance (CQA) playthrough bot simulator and curriculum audit scripts — `src/cqa.ts`, `scripts/audit_content.ts` — Validate: `npm run typecheck`
-- [ ] T058 [REQ-019] Unit test verifying localization key completeness, Arabic numeral formatting, and bidirectional RTL layout mirroring — `src/__tests__/localization-and-i18n.test.ts` — Validate: `npx tsx --test src/__tests__/localization-and-i18n.test.ts`
-- [ ] T059 [P] [REQ-020] Unit test verifying automated CQA bot playthrough simulation, untranslated token detection, and curriculum asset integrity — `src/__tests__/content-quality-pipeline.test.ts` — Validate: `npx tsx --test src/__tests__/content-quality-pipeline.test.ts`
+- [x] T056 [REQ-019] Implement bilingual English/Arabic localization catalogs, I18n translation resolver, and RTL layout mirroring transforms — `src/i18n.ts` — Validate: `npm run typecheck`
+- [x] T057 [P] [REQ-020] Implement automated 5-stage Content Quality Assurance (CQA) playthrough bot simulator and curriculum audit scripts — `src/cqa.ts`, `scripts/audit_content.ts` — Validate: `npm run typecheck`
+- [x] T058 [REQ-019] Unit test verifying localization key completeness, Arabic numeral formatting, and bidirectional RTL layout mirroring — `src/__tests__/localization-and-i18n.test.ts` — Validate: `npx tsx --test src/__tests__/localization-and-i18n.test.ts`
+- [x] T059 [P] [REQ-020] Unit test verifying automated CQA bot playthrough simulation, untranslated token detection, and curriculum asset integrity — `src/__tests__/content-quality-pipeline.test.ts` — Validate: `npx tsx --test src/__tests__/content-quality-pipeline.test.ts`
 
 ---
 
