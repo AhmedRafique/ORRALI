@@ -170,12 +170,12 @@
 
 *(SQLite WAL relational persistence, optimistic concurrency versioning, privacy-preserving event telemetry, and mobile heap performance budgets.)*
 
-- [ ] T060 [REQ-023] Implement SQLite WAL mode persistence, relational schema migrations (`progress_store`, `exercise_attempts`, `learning_events`), and repository optimistic concurrency versioning — `src/db.ts`, `src/repository.ts`, `src/store.ts`, `src/cloudSync.ts` — Validate: `npm run typecheck`
-- [ ] T061 [P] [REQ-024] Implement privacy-preserving telemetry event collector with local 100-event ring buffer and zero PII logging — `src/events.ts`, `src/telemetry.ts` — Validate: `npm run typecheck`
-- [ ] T062 [P] [REQ-022] Implement client JavaScript heap memory budget enforcement (<120MB), audio object unmount cleanup, and animation teardown — `src/audio.ts`, `src/theme.ts` — Validate: `npm run typecheck`
-- [ ] T063 [REQ-023] Unit test verifying SQLite relational operations, schema migration idempotency, optimistic concurrency conflict resolution, and offline sync state — `src/__tests__/repository.test.ts`, `src/__tests__/cloud-sync.test.ts` — Validate: `npx tsx --test src/__tests__/repository.test.ts src/__tests__/cloud-sync.test.ts`
-- [ ] T064 [P] [REQ-024] Unit test verifying telemetry event buffering, 100-event ring buffer capping, and zero-PII event sanitization — `src/__tests__/telemetry.test.ts`, `src/__tests__/learning-events.test.ts` — Validate: `npx tsx --test src/__tests__/telemetry.test.ts src/__tests__/learning-events.test.ts`
-- [ ] T065 [P] [REQ-022] Unit test verifying platform performance limits, memory heap thresholds, and rapid navigation teardown stability — `src/__tests__/production-gold-verification.test.ts` — Validate: `npx tsx --test src/__tests__/production-gold-verification.test.ts`
+- [x] T060 [REQ-023] Implement SQLite WAL mode persistence, relational schema migrations (`progress_store`, `exercise_attempts`, `learning_events`), and repository optimistic concurrency versioning — `src/db.ts`, `src/repository.ts`, `src/store.ts`, `src/cloudSync.ts` — Validate: `npm run typecheck`
+- [x] T061 [P] [REQ-024] Implement privacy-preserving telemetry event collector with local 100-event ring buffer and zero PII logging — `src/events.ts`, `src/telemetry.ts` — Validate: `npm run typecheck`
+- [x] T062 [P] [REQ-022] Implement client JavaScript heap memory budget enforcement (<120MB), audio object unmount cleanup, and animation teardown — `src/audio.ts`, `src/theme.ts` — Validate: `npm run typecheck`
+- [x] T063 [REQ-023] Unit test verifying SQLite relational operations, schema migration idempotency, optimistic concurrency conflict resolution, and offline sync state — `src/__tests__/repository.test.ts`, `src/__tests__/cloud-sync.test.ts` — Validate: `npx tsx --test src/__tests__/repository.test.ts src/__tests__/cloud-sync.test.ts`
+- [x] T064 [P] [REQ-024] Unit test verifying telemetry event buffering, 100-event ring buffer capping, and zero-PII event sanitization — `src/__tests__/telemetry.test.ts`, `src/__tests__/learning-events.test.ts` — Validate: `npx tsx --test src/__tests__/telemetry.test.ts src/__tests__/learning-events.test.ts`
+- [x] T065 [P] [REQ-022] Unit test verifying platform performance limits, memory heap thresholds, and rapid navigation teardown stability — `src/__tests__/production-gold-verification.test.ts` — Validate: `npx tsx --test src/__tests__/production-gold-verification.test.ts`
 
 ---
 
