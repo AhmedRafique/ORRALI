@@ -39,12 +39,12 @@
 
 *(Zero-to-mastery curriculum containment tree, alphabet phonics catalog, stroke tracing data, and early childhood acoustic calibration.)*
 
-- [ ] T006 [REQ-001] Implement seven-tier Level 0–6 curriculum hierarchy, pedagogical lesson phases (introduce, guided, free, produce, check), and age-band item caps (Little <= 4, Kids <= 6, Teens <= 8, Adults <= 10) — `src/content/index.ts`, `src/content/fr.ts`, `src/content/de.ts`, `src/content/es.ts` — Validate: `npm run typecheck`
-- [ ] T007 [P] [REQ-003] Implement alphabet phonics catalog, stroke tracing coordinates, letter audio bindings, and handwriting validation geometry — `src/alphabet.ts` — Validate: `npm run typecheck`
-- [ ] T008 [P] [REQ-031] Implement child acoustic calibration with fundamental pitch compensation (F0), syllable segmentation chunks, and intra-word pause tolerance — `src/speakNaturally.ts`, `src/alphabet.ts` — Validate: `npm run typecheck`
-- [ ] T009 [REQ-001] Unit test verifying continuous curriculum progression, age-band item caps, prerequisite unlock logic, and Level 0–6 integrity — `src/__tests__/curriculum-expansion.test.ts` — Validate: `npx tsx --test src/__tests__/curriculum-expansion.test.ts`
-- [ ] T010 [P] [REQ-003] Unit test verifying alphabet literacy, letter tracing stroke order, and phonics audio associations — `src/__tests__/alphabet-literacy.test.ts` — Validate: `npx tsx --test src/__tests__/alphabet-literacy.test.ts`
-- [ ] T011 [P] [REQ-031] Unit test verifying child speech recognition tolerances, pitch adjustment algorithms, and rhythmic syllable clap animations — `src/__tests__/real-speech.test.ts`, `src/__tests__/phoneme-clinic.test.ts` — Validate: `npx tsx --test src/__tests__/real-speech.test.ts src/__tests__/phoneme-clinic.test.ts`
+- [x] T006 [REQ-001] Implement seven-tier Level 0–6 curriculum hierarchy, pedagogical lesson phases (introduce, guided, free, produce, check), and age-band item caps (Little <= 4, Kids <= 6, Teens <= 8, Adults <= 10) — `src/content/index.ts`, `src/content/fr.ts`, `src/content/de.ts`, `src/content/es.ts` — Validate: `npm run typecheck`
+- [x] T007 [P] [REQ-003] Implement alphabet phonics catalog, stroke tracing coordinates, letter audio bindings, and handwriting validation geometry — `src/alphabet.ts` — Validate: `npm run typecheck`
+- [x] T008 [P] [REQ-031] Implement child acoustic calibration with fundamental pitch compensation (F0), syllable segmentation chunks, and intra-word pause tolerance — `src/speakNaturally.ts`, `src/alphabet.ts` — Validate: `npm run typecheck`
+- [x] T009 [REQ-001] Unit test verifying continuous curriculum progression, age-band item caps, prerequisite unlock logic, and Level 0–6 integrity — `src/__tests__/curriculum-expansion.test.ts` — Validate: `npx tsx --test src/__tests__/curriculum-expansion.test.ts`
+- [x] T010 [P] [REQ-003] Unit test verifying alphabet literacy, letter tracing stroke order, and phonics audio associations — `src/__tests__/alphabet-literacy.test.ts` — Validate: `npx tsx --test src/__tests__/alphabet-literacy.test.ts`
+- [x] T011 [P] [REQ-031] Unit test verifying child speech recognition tolerances, pitch adjustment algorithms, and rhythmic syllable clap animations — `src/__tests__/real-speech.test.ts`, `src/__tests__/phoneme-clinic.test.ts` — Validate: `npx tsx --test src/__tests__/real-speech.test.ts src/__tests__/phoneme-clinic.test.ts`
 
 ---
 
