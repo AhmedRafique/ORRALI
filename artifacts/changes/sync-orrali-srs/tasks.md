@@ -29,9 +29,9 @@
 
 *(Establishes shared data model contracts, curriculum hierarchies, exercise schemas, and profile interfaces in `src/types.ts`. Blocks consumer phases.)*
 
-- [ ] T003 Define core curriculum, lesson hierarchy, activity item, and exercise type definitions per design decision "Domain-Driven Separation of Functional Interfaces" — `src/types.ts` — Validate: `npm run typecheck`
-- [ ] T004 [P] Define audio coordination mutex, FSRS card state, and privacy telemetry event contracts per design decision "Centralized State Modeling" — `src/types.ts` — Validate: `npm run typecheck`
-- [ ] T005 Validate type exports and module bindings across root package index — `src/types.ts`, `index.ts` — Validate: `npm run typecheck`
+- [x] T003 Define core curriculum, lesson hierarchy, activity item, and exercise type definitions per design decision "Domain-Driven Separation of Functional Interfaces" — `src/types.ts` — Validate: `npm run typecheck`
+- [x] T004 [P] Define audio coordination mutex, FSRS card state, and privacy telemetry event contracts per design decision "Centralized State Modeling" — `src/types.ts` — Validate: `npm run typecheck`
+- [x] T005 Validate type exports and module bindings across root package index — `src/types.ts`, `index.ts` — Validate: `npm run typecheck`
 
 ---
 

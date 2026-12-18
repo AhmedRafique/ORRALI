@@ -493,3 +493,46 @@ export interface RepositoryRecord<T> {
   version: number;
 }
 
+/**
+ * Audio Coordinator Mutex & playback coordination contracts (REQ-008, REQ-027).
+ */
+export interface AudioMutexState {
+  isLocked: boolean;
+  activeStreamId?: string;
+  lockTimestamp: number;
+  preemptTimeoutMs: number;
+}
+
+export interface AudioPlaybackRequest {
+  id: string;
+  uri?: string;
+  asset?: any;
+  speed: number;
+  speechText?: string;
+  speechLang?: string;
+  priority: 'immediate' | 'high' | 'normal';
+}
+
+/**
+ * FSRS Memory Model Card State Contracts (REQ-013).
+ */
+export type { FSRSRating, FSRSCard } from './fsrs';
+
+/**
+ * Child Protection & Multi-Profile Contracts (REQ-002, REQ-021).
+ */
+export type { LearnerProfile } from './parentDashboard';
+
+/**
+ * Privacy-Preserving Telemetry Event Contracts (REQ-024).
+ */
+export interface PrivacyTelemetryRecord {
+  eventId: string;
+  category: 'learning' | 'system' | 'audio' | 'navigation';
+  action: string;
+  timestamp: number;
+  hasPii: false; // Strictly enforced zero-PII
+  metadata?: Record<string, string | number | boolean>;
+}
+
+
