@@ -120,17 +120,44 @@ export async function stopAllAudio(): Promise<void> {
   }
 }
 
+export interface NeuralVoiceProfile {
+  language: string;
+  rate: number;
+  pitch: number;
+}
+
+const VOICE_CACHE: Record<string, string | undefined> = {};
+
+/**
+ * Resolves natural prosody pacing and target BCP-47 speech language code.
+ * Paces speech at natural conversational tempo (0.92) avoiding rushed robotic cadence.
+ */
+export function resolveNeuralVoiceProfile(langCode: string): NeuralVoiceProfile {
+  const lang = langCode.toLowerCase().slice(0, 2);
+  const speechLang = lang === 'fr' ? 'fr-FR' : lang === 'de' ? 'de-DE' : 'es-ES';
+  return {
+    language: speechLang,
+    rate: 0.92,
+    pitch: 1.0,
+  };
+}
+
 /**
  * Discovers and ranks the highest-quality voice for a given language code.
  * Prioritizes Enhanced / Neural / WaveNet voices over robotic local engines.
  */
 export async function findBestVoiceForLanguage(langCode: string): Promise<string | undefined> {
+  const profile = resolveNeuralVoiceProfile(langCode);
+  if (VOICE_CACHE[profile.language]) {
+    return VOICE_CACHE[profile.language];
+  }
+
   try {
     const Speech = getSpeechModule();
     if (!Speech || !Speech.getAvailableVoicesAsync) return undefined;
 
     const voices = await Speech.getAvailableVoicesAsync();
-    const lang = langCode.toLowerCase();
+    const lang = profile.language.toLowerCase().slice(0, 2);
 
     const langVoices = voices.filter((v: any) => {
       const vLang = (v.language ?? '').toLowerCase();
@@ -147,10 +174,56 @@ export async function findBestVoiceForLanguage(langCode: string): Promise<string
       return isEnhanced || isNeural;
     });
 
-    if (neuralVoice) return neuralVoice.identifier;
-    return langVoices[0].identifier;
+    const chosen = neuralVoice ? neuralVoice.identifier : langVoices[0].identifier;
+    VOICE_CACHE[profile.language] = chosen;
+    return chosen;
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * High-Definition Natural Speech Engine:
+ * Preempts active audio, resolves highest-quality neural voice, and applies natural European prosody.
+ */
+export async function speakNaturalPhrase(
+  text: string,
+  langCode: string,
+  options?: { rate?: number; pitch?: number; onDone?: () => void; onError?: () => void }
+): Promise<void> {
+  await stopAllAudio();
+
+  const profile = resolveNeuralVoiceProfile(langCode);
+  const voiceId = await findBestVoiceForLanguage(profile.language);
+
+  const Speech = getSpeechModule();
+  if (Speech && Speech.speak) {
+    isSpeakingTts = true;
+    testHooks.onSpeechStart?.();
+    Speech.speak(text, {
+      language: profile.language,
+      voice: voiceId,
+      rate: options?.rate ?? profile.rate,
+      pitch: options?.pitch ?? profile.pitch,
+      onDone: () => {
+        isSpeakingTts = false;
+        testHooks.onSpeechStop?.();
+        options?.onDone?.();
+      },
+      onError: () => {
+        isSpeakingTts = false;
+        testHooks.onSpeechStop?.();
+        options?.onError?.();
+      },
+    });
+  } else {
+    isSpeakingTts = true;
+    testHooks.onSpeechStart?.();
+    setTimeout(() => {
+      isSpeakingTts = false;
+      testHooks.onSpeechStop?.();
+      options?.onDone?.();
+    }, 40);
   }
 }
 
@@ -221,13 +294,14 @@ export async function playPhraseAudio(
   }
 
   // 2. Play using enhanced speech synthesizer fallback
+  const voiceId = preferredVoiceId ?? (await findBestVoiceForLanguage(langCode));
   const Speech = getSpeechModule();
   if (Speech && Speech.speak) {
     isSpeakingTts = true;
     testHooks.onSpeechStart?.();
     Speech.speak(item.target, {
       language: langCode,
-      voice: preferredVoiceId,
+      voice: voiceId,
       rate: ttsRate,
       pitch: 1.0,
       onDone: () => {
@@ -287,6 +361,8 @@ export const AudioCoordinator = {
   playPhrase: playPhraseAudio,
   playEarcon,
   playSequenced: playSequencedFeedback,
+  speakNatural: speakNaturalPhrase,
+  resolveProfile: resolveNeuralVoiceProfile,
   getActiveCount: getActiveAudioChannelsCount,
   findBestVoice: findBestVoiceForLanguage,
 };

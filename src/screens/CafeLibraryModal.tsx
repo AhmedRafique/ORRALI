@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Speech from 'expo-speech';
+import { speakNaturalPhrase, stopAllAudio } from '../audio';
 import { WordAnatomy } from '../anatomy';
 import { playEarcon } from '../earcons';
 import {
@@ -53,13 +54,12 @@ export default function CafeLibraryModal({ visible, course, onFinish, onClose }:
   const handlePlayAudio = (rate: number) => {
     if (!story) return;
     void triggerHaptic('selection');
-    void Speech.stop();
+    void stopAllAudio();
 
     const fullText = story.paragraphs.join(' ');
     setIsReadingAudio(true);
 
-    void Speech.speak(fullText, {
-      language: course.speechLang,
+    void speakNaturalPhrase(fullText, course.code, {
       rate,
       onDone: () => setIsReadingAudio(false),
       onError: () => setIsReadingAudio(false),
@@ -68,7 +68,7 @@ export default function CafeLibraryModal({ visible, course, onFinish, onClose }:
 
   const handleStopAudio = () => {
     void triggerHaptic('light');
-    void Speech.stop();
+    void stopAllAudio();
     setIsReadingAudio(false);
   };
 

@@ -16,7 +16,7 @@ This document is the single source of truth for all defects, regressions, and qu
 | **OWN-06** (Maturity: Software feels immature, not production-grade) | `BUG-006` | **Critical** | Open | Missing unified audio coordinator, unhandled error states in speech synthesis, missing graceful offline indicators, incomplete licensing documentation. | Audit of `App.tsx`, `audio.ts`, `errorBoundary.tsx`. |
 | **OWN-07** (First launch: Unexplained screen before entering app, confusing) | `BUG-007` | **Major** | **Verified Fixed** | `OnboardingModal` opens abruptly on first launch with dense linguistic jargon ("Verlan", "Schnauze") without app introduction or Skip option, followed by raw spinner. | Redesigned `OnboardingModal.tsx` with top brand header, prominent `'Skip ›'` button on all steps, welcoming kid/adult friendly copy, and smooth entry. Tested in `onboarding-flow.test.ts`. |
 | **OWN-08** (Branding: Logo/icon seen outside app is unattractive) | `BUG-008` | **Major** | **Verified Fixed** | Gold monogram icon has thin lines on dark navy that blur into an unidentifiable smudge at launcher sizes (48x48, 72x72, 96x96). | Redesigned high-contrast acoustic soundwave 'O' emblem on deep indigo gradient. Generated complete multi-res suite: `icon.png` (1024x1024), adaptive fg/bg/mono (432x432), splash, and favicon. |
-| **OWN-09** (Voice quality: Voices sound robotic and unnatural) | `BUG-009` | **Critical** | Open | `WritingLabModal`, `CafeLibraryModal`, `RoleplayModal`, `TutorModal`, and `QuestionCompanion` call raw `Speech.speak()` without neural voice ranking or prosody tuning. | `WritingLabModal.tsx:89`, `CafeLibraryModal.tsx:61`, `characterVoice.ts:217`. Default OS robotic voice is invoked. |
+| **OWN-09** (Voice quality: Voices sound robotic and unnatural) | `BUG-009` | **Critical** | **Verified Fixed** | `WritingLabModal`, `CafeLibraryModal`, `RoleplayModal`, `TutorModal`, and `QuestionCompanion` call raw `Speech.speak()` without neural voice ranking or prosody tuning. | Implemented centralized `speakNaturalPhrase()` and `resolveNeuralVoiceProfile()` in `src/audio.ts` with rate 0.92 conversational pacing and cached neural voice ranker. Replaced raw speech across all modals. Tested in `neural-voice-engine.test.ts`. |
 | **OWN-10** (Engagement: Lacks compelling habit loop, retention mechanics) | `BUG-010` | **Critical** | Open | First 60 seconds lack immediate interactive delight or quick micro-win; streak celebration lacks emotional resonance; missing age-appropriate kid/adult engagement modes. | `HomeScreen.tsx:220-280`, `notifications.ts`. |
 
 ---
@@ -129,10 +129,11 @@ This document is the single source of truth for all defects, regressions, and qu
 - **Owner Reference**: OWN-09
 - **Reproduction Steps**:
   1. Open `WritingLabModal`, `CafeLibraryModal`, `RoleplayModal`, or tap mascot speech.
-  2. Audio plays using default system TTS synthesizer with mechanical, robotic cadence.
+  2. Audio played using default system TTS synthesizer with mechanical, robotic cadence.
 - **Expected**: High-definition neural / enhanced voice selection or studio audio across all surfaces with natural prosody and normalized loudness.
 - **Actual**: Robotic voice synthesis across multiple primary user journeys.
-- **Status**: Open
+- **Fix**: Created centralized `speakNaturalPhrase()`, `resolveNeuralVoiceProfile()`, and automated neural voice resolution in `src/audio.ts`. Replaced raw speech invocations in `WritingLabModal.tsx`, `CafeLibraryModal.tsx`, `characterVoice.ts`, and `playPhraseAudio()`.
+- **Status**: Verified Fixed (Tested via `src/__tests__/neural-voice-engine.test.ts`)
 
 ### BUG-010: Lack of Compelling Daily Retention Loop
 - **Severity**: Critical

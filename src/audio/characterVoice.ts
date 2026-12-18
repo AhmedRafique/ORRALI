@@ -202,6 +202,8 @@ export function getCharacterVoiceLine(
 /**
  * Speaks a character voice line aloud using expo-speech with native language and pitch modulation.
  */
+import { speakNaturalPhrase } from '../audio';
+
 export async function speakCharacterLine(
   characterId: string,
   occasion: VoiceOccasion,
@@ -211,15 +213,10 @@ export async function speakCharacterLine(
   const line = getCharacterVoiceLine(characterId, occasion, index);
 
   try {
-    const speech = getSpeech();
-    if (speech) {
-      speech.stop();
-      speech.speak(line.text, {
-        language: profile.speechLang,
-        pitch: profile.pitch,
-        rate: profile.rate,
-      });
-    }
+    await speakNaturalPhrase(line.text, profile.lang, {
+      pitch: profile.pitch,
+      rate: profile.rate,
+    });
   } catch {
     // Non-blocking fallback
   }

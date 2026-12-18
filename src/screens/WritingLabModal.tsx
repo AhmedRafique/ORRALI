@@ -11,6 +11,7 @@ import {
 import * as Speech from 'expo-speech';
 import { playEarcon } from '../earcons';
 import { triggerHaptic } from '../sensory';
+import { speakNaturalPhrase } from '../audio';
 import { Course } from '../types';
 import {
   WritingChallenge,
@@ -85,9 +86,7 @@ export default function WritingLabModal({
   const norm = useMemo(() => normalizeText(submissionText), [submissionText]);
 
   function speakText(text: string) {
-    try {
-      Speech.speak(text, { language: course.speechLang, rate: 0.92 });
-    } catch {}
+    void speakNaturalPhrase(text, course.code);
   }
 
   function handleSubmit() {
