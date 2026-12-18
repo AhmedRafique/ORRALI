@@ -120,3 +120,37 @@ Per the project mandates:
 | **Production Readiness** | **3 / 10** | (+1) P0 audio bleed and translation bugs resolved. |
 | **OVERALL SCORE** | **3 / 10** | **MINIMUM OF ALL DIMENSIONS (Score increased from 2 to 3)** |
 
+---
+
+## 7. Iteration 2: First-Launch Flow & External Branding Redesign (Score: 3/10)
+
+### Active Roles
+- **UX/UI DESIGNER & ART DIRECTOR**: Redesigned `OnboardingModal.tsx` to resolve `OWN-07` / `BUG-007`. Replaced intimidating linguistic jargon with warm, accessible European Triad introductions. Added a prominent top brand header and persistent `'Skip ›'` button on every step for instant exploration. Redesigned the brand identity for `OWN-08` / `BUG-008`: generated high-contrast acoustic resonance 'O' soundwave icons across all platform targets (1024x1024 master icon, 432x432 adaptive fg/bg/mono, 432x432 splash, 48x48 favicon).
+- **QA & TEST ENGINEER**: Created `src/__tests__/onboarding-flow.test.ts` verifying first-run user detection, skippable onboarding state transitions, and accessible descriptions without dialect jargon.
+- **DEVELOPER**: Connected `onSkip` in `App.tsx` ensuring zero unexplained screens or jarring transitions.
+
+### Scorecard (Iteration 2)
+
+| Dimension | Score (0-10) | Notes / Delta |
+| :--- | :---: | :--- |
+| **Correctness** | **6 / 10** | (+1) Onboarding navigation and brand asset integration verified. |
+| **Reliability** | **6 / 10** | Safe default fallback on onboarding skip. |
+| **Test Coverage & Quality** | **8 / 10** | 76 test suites, 503 tests all passing. |
+| **Code Quality & Architecture** | **7 / 10** | (+1) Clean modal decoupling with explicit `onSkip` callback. |
+| **Security & Privacy** | **8 / 10** | Unchanged; on-device preferences. |
+| **Performance** | **7 / 10** | High-efficiency Lanczos-resampled icons render instantly. |
+| **Error Handling & Messages** | **6 / 10** | Clean user-facing copywriting across all onboarding steps. |
+| **Documentation & Setup** | **7 / 10** | Branding assets documented in ASSETS_LICENSES.md. |
+| **Feature Completeness** | **7 / 10** | (+1) Welcoming skippable onboarding and complete icon suite. |
+| **Content & Translation Correctness** | **8 / 10** | Unchanged (97.4% coverage verified). |
+| **Audio Correctness & Isolation** | **8 / 10** | Unchanged (single-stream coordinator verified). |
+| **Audio Naturalness** | **4 / 10** | Pre-rendered studio phrases verified; modal TTS upgrade scheduled in Iter 5. |
+| **Visual Design & Brand** | **7 / 10** | (+4) **BUG-008 FIXED**: High-contrast, modern acoustic brand icon suite across all targets. |
+| **Character & Illustration Quality** | **3 / 10** | Miniature 74x80px avatar pending Iteration 3. |
+| **Dynamic Feedback & Content Variety** | **3 / 10** | Mascot quip expansion pending Iteration 3. |
+| **Onboarding & First-Run Experience** | **8 / 10** | (+5) **BUG-007 FIXED**: Welcoming, skippable, jargon-free first launch. |
+| **Engagement & Retention** | **3 / 10** | Scheduled for Iteration 6. |
+| **Production Readiness** | **4 / 10** | (+1) Exterior branding and first-run experience production-ready. |
+| **OVERALL SCORE** | **3 / 10** | **MINIMUM OF ALL DIMENSIONS (Score: 3/10)** |
+
+

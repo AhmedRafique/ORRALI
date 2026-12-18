@@ -22,9 +22,10 @@ interface Props {
   visible: boolean;
   courses: Course[];
   onFinish: (selectedLang: LangCode, dailyGoal: number, takePlacement: boolean) => void;
+  onSkip?: () => void;
 }
 
-export default function OnboardingModal({ visible, courses, onFinish }: Props) {
+export default function OnboardingModal({ visible, courses, onFinish, onSkip }: Props) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedLang, setSelectedLang] = useState<LangCode>('fr');
   const [dailyGoal, setDailyGoal] = useState<number>(20);
@@ -33,6 +34,15 @@ export default function OnboardingModal({ visible, courses, onFinish }: Props) {
   if (!visible) return null;
 
   const currentCourse = courses.find((c) => c.code === selectedLang) ?? courses[0];
+
+  const handleSkip = () => {
+    void triggerHaptic('selection');
+    if (onSkip) {
+      onSkip();
+    } else {
+      onFinish('fr', 20, false);
+    }
+  };
 
   const handleNext = () => {
     void triggerHaptic('selection');
@@ -50,8 +60,17 @@ export default function OnboardingModal({ visible, courses, onFinish }: Props) {
   return (
     <Modal visible={visible} animationType="fade" transparent={false}>
       <View style={s.root}>
-        {/* Progress indicator at top */}
+        {/* Top Header with Brand and Skippable Button */}
         <View style={s.header}>
+          <View style={s.topNavRow}>
+            <View style={s.brandRow}>
+              <Text style={s.brandMonogram}>✦</Text>
+              <Text style={s.brandWordmark}>ORRALI</Text>
+            </View>
+            <Pressable style={s.skipBtn} onPress={handleSkip} hitSlop={12}>
+              <Text style={s.skipText}>Skip ›</Text>
+            </Pressable>
+          </View>
           <View style={s.stepPills}>
             <View style={[s.stepPill, step >= 1 && s.stepPillActive]} />
             <View style={[s.stepPill, step >= 2 && s.stepPillActive]} />
@@ -63,10 +82,10 @@ export default function OnboardingModal({ visible, courses, onFinish }: Props) {
         {/* STEP 1: Choose Language */}
         {step === 1 && (
           <View style={s.stepBody}>
-            <Text style={s.eyebrow}>WELCOME TO ORRALI</Text>
-            <Text style={s.heroTitle}>Choose your world.</Text>
+            <Text style={s.eyebrow}>SPEAK FROM DAY ONE · EUROPEAN TRIAD</Text>
+            <Text style={s.heroTitle}>Welcome to ORRALI.</Text>
             <Text style={s.subtitle}>
-              Master authentic spoken language through acoustic cadence, street fluency, and deep cultural nuance.
+              Learn to speak French, German, or Spanish naturally through acoustic rhythm, studio audio, and friendly cultural mascots.
             </Text>
 
             <View style={s.optionsList}>
@@ -74,10 +93,19 @@ export default function OnboardingModal({ visible, courses, onFinish }: Props) {
                 const isSelected = selectedLang === course.code;
                 const details =
                   course.code === 'fr'
-                    ? { tag: 'PARISIAN STREET FLUENCY', desc: 'Liaisons, authentic verlan slang & natural cadence.' }
+                    ? {
+                        tag: 'PARISIAN FLUENCY',
+                        desc: 'Everyday conversational fluency from Parisian streets to bistros',
+                      }
                     : course.code === 'de'
-                    ? { tag: 'BERLINER SCHNAUZE', desc: 'Modal particles, noun case governance & spoken rhythm.' }
-                    : { tag: 'CASTILIAN URBAN RHYTHM', desc: 'Everyday idioms, subjunctive triggers & conversational retorts.' };
+                    ? {
+                        tag: 'CLEAR SPOKEN RHYTHM',
+                        desc: 'Authentic spoken rhythm, clear pronunciation & real-world German',
+                      }
+                    : {
+                        tag: 'VIBRANT CONVERSATION',
+                        desc: 'Expressive Castilian rhythm, lively conversation & cultural dialogs',
+                      };
 
                 return (
                   <Pressable
@@ -110,10 +138,10 @@ export default function OnboardingModal({ visible, courses, onFinish }: Props) {
         {/* STEP 2: Daily Commitment */}
         {step === 2 && (
           <View style={s.stepBody}>
-            <Text style={s.eyebrow}>DAILY HABIT ENGINE</Text>
-            <Text style={s.heroTitle}>Set your commitment.</Text>
+            <Text style={s.eyebrow}>DAILY MICRO-PRACTICE</Text>
+            <Text style={s.heroTitle}>Choose your pace.</Text>
             <Text style={s.subtitle}>
-              Consistent daily micro-practice prevents memory decay and activates long-term fluency.
+              Just 5 to 15 minutes of daily spoken micro-practice builds lasting acoustic fluency.
             </Text>
 
             <View style={s.optionsList}>
@@ -123,7 +151,7 @@ export default function OnboardingModal({ visible, courses, onFinish }: Props) {
                   emoji: '☕',
                   name: 'Casual',
                   time: '~5 mins / day',
-                  desc: 'A light morning spark. Ideal for busy travelers and relaxed learners.',
+                  desc: 'A light, relaxed daily spark. Great for kids and busy schedules.',
                 },
                 {
                   xp: 20,
@@ -135,9 +163,9 @@ export default function OnboardingModal({ visible, courses, onFinish }: Props) {
                 {
                   xp: 30,
                   emoji: '🚀',
-                  name: 'Serious',
+                  name: 'Immersive',
                   time: '~15 mins / day',
-                  desc: 'Fast-track immersion. Rapid mastery of grammar and conversational retorts.',
+                  desc: 'Fast-track oral fluency. Rapid conversational retorts and story comprehension.',
                 },
               ].map((g) => {
                 const isSelected = dailyGoal === g.xp;
@@ -171,10 +199,10 @@ export default function OnboardingModal({ visible, courses, onFinish }: Props) {
         {/* STEP 3: Starting Point */}
         {step === 3 && (
           <View style={s.stepBody}>
-            <Text style={s.eyebrow}>CEFR LEVEL PLACEMENT</Text>
+            <Text style={s.eyebrow}>EXPERIENCE LEVEL</Text>
             <Text style={s.heroTitle}>Where are you starting?</Text>
             <Text style={s.subtitle}>
-              We personalize your journey in {currentCourse.name} from your very first tap.
+              Whether you are a curious child, a beginner, or refreshing your skills, we personalize your path.
             </Text>
 
             <View style={s.optionsList}>
@@ -189,9 +217,9 @@ export default function OnboardingModal({ visible, courses, onFinish }: Props) {
                   <Text style={s.cardFlag}>🌱</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={s.cardTitle}>I am starting from scratch</Text>
+                  <Text style={s.cardTitle}>Starting from scratch</Text>
                   <Text style={s.cardDesc}>
-                    Begin at Unit 1: Foundations. We'll guide you step-by-step through core vocabulary and pronunciation.
+                    Begin at Unit 1 with guided speech, acoustic pronunciation, and helpful tap-to-inspect word translations.
                   </Text>
                 </View>
               </Pressable>
@@ -214,7 +242,7 @@ export default function OnboardingModal({ visible, courses, onFinish }: Props) {
                     </View>
                   </View>
                   <Text style={s.cardDesc}>
-                    Take a quick 2-minute adaptive placement test to test out of basics and unlock higher units with retroactive XP!
+                    Take a 2-minute adaptive placement check to test out of basics and unlock higher units with bonus XP!
                   </Text>
                 </View>
               </Pressable>
@@ -241,15 +269,31 @@ export default function OnboardingModal({ visible, courses, onFinish }: Props) {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.ivory, padding: 24, justifyContent: 'space-between' },
-  header: { marginTop: 32, marginBottom: 20 },
+  header: { marginTop: 24, marginBottom: 16 },
+  topNavRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  brandMonogram: { color: C.gold, fontSize: 18, fontWeight: '800' },
+  brandWordmark: { color: C.midnight, fontSize: 16, fontWeight: '900', letterSpacing: 2 },
+  skipBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: C.lilac,
+  },
+  skipText: { color: C.midnight, fontSize: 12, fontWeight: '700' },
   stepPills: { flexDirection: 'row', gap: 6, marginBottom: 8 },
   stepPill: { flex: 1, height: 4, borderRadius: 2, backgroundColor: '#E5DFEB' },
   stepPillActive: { backgroundColor: C.midnight },
   stepCounter: { color: C.muted, fontSize: 10, letterSpacing: 1.5, fontWeight: '800' },
   stepBody: { flex: 1, justifyContent: 'center' },
   eyebrow: { color: C.gold, fontSize: 10, letterSpacing: 2, fontWeight: '800', marginBottom: 4 },
-  heroTitle: { color: C.midnight, fontSize: 32, fontWeight: '800', marginBottom: 8 },
-  subtitle: { color: C.muted, fontSize: 14, lineHeight: 21, marginBottom: 24 },
+  heroTitle: { color: C.midnight, fontSize: 28, fontWeight: '800', marginBottom: 8 },
+  subtitle: { color: C.muted, fontSize: 14, lineHeight: 21, marginBottom: 20 },
   optionsList: { gap: 12 },
   optionCard: {
     backgroundColor: C.cardBg,

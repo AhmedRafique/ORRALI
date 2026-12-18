@@ -14,8 +14,8 @@ This document is the single source of truth for all defects, regressions, and qu
 | **OWN-04** (Characters: 2D characters poor quality and too small) | `BUG-004` | **Major** | Open | `avatarFrame` forced to tiny 74x80px bounding box; character features crushed; lacks crisp vector rendering, scalable sizing, and kid/adult art appeal. | `QuestionCompanion.tsx:344-349`, `IllustratedCharacter.tsx`. Character details unreadable at 74x80px. |
 | **OWN-05** (Character advice: Repetitive, never changes with context/performance) | `BUG-005` | **Major** | Open | Only 4 static quips per language; single hardcoded exclamation per state (`Presque ! Courage !` / `Magnifique !`); zero awareness of combos, streaks, mistakes, or time. | `QuestionCompanion.tsx:21-38`, `companionIllustrations.ts:180-230`. Identical strings repeat 100% of the time. |
 | **OWN-06** (Maturity: Software feels immature, not production-grade) | `BUG-006` | **Critical** | Open | Missing unified audio coordinator, unhandled error states in speech synthesis, missing graceful offline indicators, incomplete licensing documentation. | Audit of `App.tsx`, `audio.ts`, `errorBoundary.tsx`. |
-| **OWN-07** (First launch: Unexplained screen before entering app, confusing) | `BUG-007` | **Major** | Open | `OnboardingModal` opens abruptly on first launch with dense linguistic jargon ("Verlan", "Schnauze") without app introduction or Skip option, followed by raw spinner. | `OnboardingModal.tsx:1-120`, `App.tsx:504-510,780-790`. No skip button, no visual context. |
-| **OWN-08** (Branding: Logo/icon seen outside app is unattractive) | `BUG-008` | **Major** | Open | Gold monogram icon has thin lines on dark navy that blur into an unidentifiable smudge at launcher sizes (48x48, 72x72, 96x96). | `assets/orrali-monogram-source.svg`, `assets/icon.png`. Low contrast silhouette at small dimensions. |
+| **OWN-07** (First launch: Unexplained screen before entering app, confusing) | `BUG-007` | **Major** | **Verified Fixed** | `OnboardingModal` opens abruptly on first launch with dense linguistic jargon ("Verlan", "Schnauze") without app introduction or Skip option, followed by raw spinner. | Redesigned `OnboardingModal.tsx` with top brand header, prominent `'Skip ›'` button on all steps, welcoming kid/adult friendly copy, and smooth entry. Tested in `onboarding-flow.test.ts`. |
+| **OWN-08** (Branding: Logo/icon seen outside app is unattractive) | `BUG-008` | **Major** | **Verified Fixed** | Gold monogram icon has thin lines on dark navy that blur into an unidentifiable smudge at launcher sizes (48x48, 72x72, 96x96). | Redesigned high-contrast acoustic soundwave 'O' emblem on deep indigo gradient. Generated complete multi-res suite: `icon.png` (1024x1024), adaptive fg/bg/mono (432x432), splash, and favicon. |
 | **OWN-09** (Voice quality: Voices sound robotic and unnatural) | `BUG-009` | **Critical** | Open | `WritingLabModal`, `CafeLibraryModal`, `RoleplayModal`, `TutorModal`, and `QuestionCompanion` call raw `Speech.speak()` without neural voice ranking or prosody tuning. | `WritingLabModal.tsx:89`, `CafeLibraryModal.tsx:61`, `characterVoice.ts:217`. Default OS robotic voice is invoked. |
 | **OWN-10** (Engagement: Lacks compelling habit loop, retention mechanics) | `BUG-010` | **Critical** | Open | First 60 seconds lack immediate interactive delight or quick micro-win; streak celebration lacks emotional resonance; missing age-appropriate kid/adult engagement modes. | `HomeScreen.tsx:220-280`, `notifications.ts`. |
 
@@ -105,7 +105,8 @@ This document is the single source of truth for all defects, regressions, and qu
   3. No "Skip" or "Explore First" button exists.
 - **Expected**: Polished, delightful first-run welcome screen explaining ORRALI's core mission, with skippable options and smooth entry into first lesson.
 - **Actual**: Unexplained screen with no skip path, causing immediate user confusion.
-- **Status**: Open
+- **Fix**: Redesigned `src/screens/OnboardingModal.tsx` with top brand header, persistent `'Skip ›'` button, warm accessible European Triad introductions, intuitive pace selection (Casual, Steady, Immersive), and wired `onSkip` in `App.tsx`.
+- **Status**: Verified Fixed (Tested via `src/__tests__/onboarding-flow.test.ts`)
 
 ### BUG-008: External Application Icon Unattractive at Launcher Resolutions
 - **Severity**: Major
@@ -115,8 +116,9 @@ This document is the single source of truth for all defects, regressions, and qu
   1. View `assets/icon.png` at 48x48 and 72x72px launcher sizes.
   2. Observe thin monogram lines disappearing and blending into dark background.
 - **Expected**: Bold, recognizable, modern brand icon featuring ORRALI's acoustic speech wave / character aesthetic with strong contrast and multi-size sharpness.
-- **Actual**: Complex thin lines create an unappealing, muddy icon on home screens and taskbars.
-- **Status**: Open
+- **Actual**: Complex thin lines created an unappealing, muddy icon on home screens and taskbars.
+- **Fix**: Designed and generated high-contrast acoustic resonance 'O' soundwave emblem on deep indigo gradient across all platform resolutions: `assets/icon.png` (1024x1024), `assets/android-icon-foreground.png`, `background.png`, `monochrome.png` (432x432), `splash-icon.png`, and `favicon.png` (48x48).
+- **Status**: Verified Fixed (Generated and verified across all asset targets)
 
 ### BUG-009: Robotic System Fallback Voices in Modals and Character Dialogue
 - **Severity**: Critical

@@ -974,6 +974,7 @@ export default function App() {
         visible={isNewUser}
         courses={courses}
         onFinish={handleFinishOnboarding}
+        onSkip={() => handleFinishOnboarding('fr', 20, false)}
       />
 
       {/* Fast-Track Placement Test Modal */}
