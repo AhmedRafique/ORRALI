@@ -87,10 +87,10 @@
 
 *(Graded bilingual readers, synchronized sentence highlighting, progressive writing path, and 8-point composition assessment.)*
 
-- [ ] T026 [REQ-009] Implement graded bilingual reading passages, synchronized sentence audio highlighting, tap-to-gloss popups, and comprehension checks — `src/cafeLibrary.ts` — Validate: `npm run typecheck`
-- [ ] T027 [P] [REQ-010] Implement progressive writing composition engine, orthographic error detection, and 8-point compositional rubric evaluation — `src/writing/engine.ts`, `src/writing/catalog.ts` — Validate: `npm run typecheck`
-- [ ] T028 [REQ-009] Unit test verifying reading passage level progression, audio-text sync highlighting, and bilingual reading comprehension scoring — `src/__tests__/cafe-library.test.ts` — Validate: `npx tsx --test src/__tests__/cafe-library.test.ts`
-- [ ] T029 [P] [REQ-010] Unit test verifying writing composition rubrics, orthographic correction feedback, and writing catalog integrity — `src/__tests__/writing-lab.test.ts` — Validate: `npx tsx --test src/__tests__/writing-lab.test.ts`
+- [x] T026 [REQ-009] Implement graded bilingual reading passages, synchronized sentence audio highlighting, tap-to-gloss popups, and comprehension checks — `src/cafeLibrary.ts` — Validate: `npm run typecheck`
+- [x] T027 [P] [REQ-010] Implement progressive writing composition engine, orthographic error detection, and 8-point compositional rubric evaluation — `src/writing/engine.ts`, `src/writing/catalog.ts` — Validate: `npm run typecheck`
+- [x] T028 [REQ-009] Unit test verifying reading passage level progression, audio-text sync highlighting, and bilingual reading comprehension scoring — `src/__tests__/cafe-library.test.ts` — Validate: `npx tsx --test src/__tests__/cafe-library.test.ts`
+- [x] T029 [P] [REQ-010] Unit test verifying writing composition rubrics, orthographic correction feedback, and writing catalog integrity — `src/__tests__/writing-lab.test.ts` — Validate: `npx tsx --test src/__tests__/writing-lab.test.ts`
 
 ---
 
