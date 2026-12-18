@@ -296,6 +296,36 @@ Sentence Permutation & Substitution Generator] as MatrixGenerator
 2000+ Categorized Grammatical Lemmas] as MatrixLexicon
 }
 
+package "SRS SWE.1 Phonics & Alphabet Foundation (ORR-ALP-*)" {
+  [alphabet.ts
+Level 0 Phonics, Stroke Tracing, Minimal Pairs & L1 Contrasts] as AlphabetEngine
+}
+
+package "SRS SWE.1 Internationalization & Arabic RTL (ORR-LOC-*, ORR-ACC-009)" {
+  [i18n.ts
+ICU Pluralization, Arabic RTL Mirroring, Eastern Numerals & Pseudo-Loc] as I18nEngine
+}
+
+package "SRS SWE.1 Parent Protection & Child Safety (ORR-PAR-*, ORR-SEC-*)" {
+  [parentDashboard.ts
+Parent Gate Arithmetic, Multi-Profile (Max 6), Quiet Hours & COPPA Export] as ParentEngine
+}
+
+package "SRS SWE.1 Accessibility & WCAG 2.2 AA (ORR-ACC-*)" {
+  [accessibility.ts
+WCAG 2.2 Contrast Calculator, Dyslexia Typography & Triple Non-Color Indicators] as AccessibilityEngine
+}
+
+package "SRS SWE.1 Tenses, Timelines & Morphology (ORR-TNS-*, ORR-GRM-*)" {
+  [tenses.ts
+12-Tense Registry, Animated Timelines, Contrast Drills & Morphological Analyzer] as TensesEngine
+}
+
+package "SRS SWE.1 Content Quality Assurance Pipeline (ORR-CQA-*)" {
+  [cqa.ts
+5-Stage Lifecycle Gate, Cognate Whitelist & Automated QA Playthrough Bot] as CqaEngine
+}
+
 ' Navigation Wiring (App to Tabs)
 App --> HomeScreen : "⌂ Learn"
 App --> PracticeScreen : "⚡ Practice"
