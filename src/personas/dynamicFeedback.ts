@@ -206,19 +206,21 @@ export function resolveDynamicFeedback(query: FeedbackQuery): DynamicFeedbackIte
   } else if (query.state === 'incorrect') {
     targetCategory = 'recovery';
   } else {
-    // Waiting or evaluating
-    const hour = query.hourOfDay ?? new Date().getHours();
-    if (Math.random() < 0.25) {
-      targetCategory = 'cultural_wisdom';
-    } else if (hour < 11 && Math.random() < 0.3) {
-      targetCategory = 'time_of_day';
-    } else {
-      targetCategory = 'general_waiting';
-    }
+    // Waiting or evaluating: pool all waiting, wisdom, and time-of-day items together
+    targetCategory = 'general_waiting';
   }
 
   // Filter pool candidates by target category
-  let candidates = pool.filter((item) => item.category === targetCategory);
+  let candidates =
+    targetCategory === 'general_waiting'
+      ? pool.filter(
+          (item) =>
+            item.category === 'general_waiting' ||
+            item.category === 'cultural_wisdom' ||
+            item.category === 'time_of_day'
+        )
+      : pool.filter((item) => item.category === targetCategory);
+
   if (candidates.length === 0) {
     candidates = pool;
   }
