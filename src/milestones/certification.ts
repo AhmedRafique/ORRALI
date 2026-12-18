@@ -1,5 +1,5 @@
 import { LangCode } from '../types';
-import { CEFRLevel, MILESTONE_DEFS } from '../milestones';
+import { CEFRLevel, ALL_MILESTONE_DEFS } from '../milestones';
 
 export type MasterPillar =
   | 'listening'
@@ -164,7 +164,7 @@ export function generateMasterCertificate(params: {
   );
   const honorsTier = calculateHonorsTier(overallScorePct);
 
-  const def = MILESTONE_DEFS.find((d) => d.level === params.level);
+  const def = ALL_MILESTONE_DEFS.find((d) => d.level === params.level);
   const levelTitle = def ? def.title : `CEFR ${params.level} Diploma`;
 
   const dateStr = new Date(timestamp).toISOString().split('T')[0] ?? '2026-11-22';

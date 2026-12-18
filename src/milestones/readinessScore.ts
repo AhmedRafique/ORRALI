@@ -16,6 +16,7 @@ export const LEVEL_UNIT_MAP: Record<CEFRLevel, { start: number; end: number }> =
   B1: { start: 21, end: 25 },
   B2: { start: 26, end: 28 },
   C1: { start: 29, end: 30 },
+  C2: { start: 29, end: 30 },
 };
 
 /**

@@ -12,6 +12,7 @@ import ExpressReviewModal from './ExpressReviewModal';
 import StreakVaultModal from './StreakVaultModal';
 import LeaguesModal from './LeaguesModal';
 import GoalCelebrationModal from './GoalCelebrationModal';
+import AlphabetModal from './AlphabetModal';
 import { resolveLeagueTier } from '../leagues';
 import WorldMapView from '../world/WorldMapView';
 import { InteractiveMapBuilding } from '../world/types';
@@ -72,6 +73,7 @@ export default function HomeScreen({
   const [isStreakVaultOpen, setIsStreakVaultOpen] = useState(false);
   const [isLeaguesOpen, setIsLeaguesOpen] = useState(false);
   const [isGoalCelebrationOpen, setIsGoalCelebrationOpen] = useState(false);
+  const [isAlphabetOpen, setIsAlphabetOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
 
   const today = dayKey(new Date());
@@ -415,6 +417,31 @@ export default function HomeScreen({
         </Pressable>
       )}
 
+      {/* Level 0 Alphabet & Phonics Foundation Card (ORR-ALP-001) */}
+      <Pressable
+        style={s.alphabetHeroCard}
+        onPress={() => {
+          void triggerHaptic('selection');
+          setIsAlphabetOpen(true);
+        }}
+      >
+        <View style={s.alphabetHeroTop}>
+          <View style={s.alphabetIconWrap}>
+            <Text style={s.alphabetHeroIcon}>🔤</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={s.alphabetBadgeRow}>
+              <Text style={s.alphabetBadge}>LEVEL 0 · PHONICS FOUNDATION</Text>
+            </View>
+            <Text style={s.alphabetCardTitle}>{course.name} Alphabet & Sounds</Text>
+            <Text style={s.alphabetCardSub}>
+              Start from zero: Letter shapes, sounds, accents & finger handwriting.
+            </Text>
+          </View>
+          <Text style={s.alphabetArrow}>›</Text>
+        </View>
+      </Pressable>
+
       {/* Learning Path Header */}
       <View style={s.sectionHeader}>
         <View>
@@ -722,6 +749,13 @@ export default function HomeScreen({
         onClose={() => setIsGoalCelebrationOpen(false)}
         onSetLearnerMode={onSetLearnerMode}
       />
+
+      {/* Level 0 Alphabet & Literacy Studio Modal */}
+      <AlphabetModal
+        visible={isAlphabetOpen}
+        course={course}
+        onClose={() => setIsAlphabetOpen(false)}
+      />
     </ScrollView>
   );
 }
@@ -923,6 +957,36 @@ const s = StyleSheet.create({
   studiosBannerTitle: { color: C.purple, fontSize: 16, fontWeight: '800' },
   studiosBannerSub: { color: C.muted, fontSize: 12, marginTop: 2 },
   studiosBannerArrow: { color: C.purple, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  alphabetHeroCard: {
+    backgroundColor: '#FAF5FD',
+    borderRadius: 20,
+    padding: 18,
+    borderWidth: 1.5,
+    borderColor: '#D8C5ED',
+    marginBottom: 20,
+    shadowColor: C.midnight,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  alphabetHeroTop: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  alphabetIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#D8C5ED',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  alphabetHeroIcon: { fontSize: 24 },
+  alphabetBadgeRow: { marginBottom: 3 },
+  alphabetBadge: { color: C.purple, fontSize: 10, fontWeight: '900', letterSpacing: 1.2 },
+  alphabetCardTitle: { color: C.midnight, fontSize: 17, fontWeight: '800' },
+  alphabetCardSub: { color: C.muted, fontSize: 12, lineHeight: 17, marginTop: 2 },
+  alphabetArrow: { color: C.purple, fontSize: 22, fontWeight: '700' },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 10 },
   sectionTitle: { color: C.midnight, fontSize: 20, fontWeight: '800' },
   sectionSub: { color: C.muted, fontSize: 13, marginTop: 2 },

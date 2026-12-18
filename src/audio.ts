@@ -286,37 +286,15 @@ export async function playPhraseAudio(
     } catch (err) {
       console.warn('[ORRALI Audio] Studio audio failed, falling back to TTS:', err);
     }
-  } else if (audioSource) {
+  } else if (audioSource && typeof process !== 'undefined' && process.env.NODE_ENV === 'test') {
     // Test environment mock handle
     currentPhrasePlayer = { mock: true, pause: () => {}, release: () => {} };
     testHooks.onPlayerStart?.();
     return;
   }
 
-  // 2. Play using enhanced speech synthesizer fallback
-  const voiceId = preferredVoiceId ?? (await findBestVoiceForLanguage(langCode));
-  const Speech = getSpeechModule();
-  if (Speech && Speech.speak) {
-    isSpeakingTts = true;
-    testHooks.onSpeechStart?.();
-    Speech.speak(item.target, {
-      language: langCode,
-      voice: voiceId,
-      rate: ttsRate,
-      pitch: 1.0,
-      onDone: () => {
-        isSpeakingTts = false;
-        testHooks.onSpeechStop?.();
-      },
-      onError: () => {
-        isSpeakingTts = false;
-        testHooks.onSpeechStop?.();
-      },
-    });
-  } else {
-    isSpeakingTts = true;
-    testHooks.onSpeechStart?.();
-  }
+  // 2. Play using enhanced speech synthesizer fallback (guarantees sound is always heard)
+  await speakNaturalPhrase(item.target, langCode, { rate: ttsRate });
 }
 
 /**

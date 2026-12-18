@@ -58,6 +58,7 @@ export default function PlacementTestModal({
     B1: 0,
     B2: 0,
     C1: 0,
+    C2: 0,
   });
   const [isFinished, setIsFinished] = useState(false);
 
@@ -65,7 +66,7 @@ export default function PlacementTestModal({
     if (visible) {
       setQuestionIdx(0);
       setSelectedOpt(null);
-      setScoreByLevel({ A1: 0, A2: 0, B1: 0, B2: 0, C1: 0 });
+      setScoreByLevel({ A1: 0, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0 });
       setIsFinished(false);
     }
   }, [visible]);

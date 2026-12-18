@@ -1,7 +1,7 @@
 import { selectPlausibleDistractors, shuffle } from './exercises';
 import { Course, Exercise, Item } from './types';
 
-export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
+export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 
 export interface MilestoneDef {
   level: CEFRLevel;
@@ -54,6 +54,17 @@ export const MILESTONE_DEFS: MilestoneDef[] = [
     xpReward: 75,
   },
 ];
+
+export const C2_MILESTONE_DEF: MilestoneDef = {
+  level: 'C2',
+  title: 'CEFR C2 Native Mastery & Cultural Living Diploma',
+  subtitle: 'Comprehensive capstone exam: street retorts, high-speed ambient decoding, and full native living fluency',
+  passingScorePct: 85,
+  questionCount: 16,
+  xpReward: 100,
+};
+
+export const ALL_MILESTONE_DEFS: MilestoneDef[] = [...MILESTONE_DEFS, C2_MILESTONE_DEF];
 
 export function getMilestoneDefs(): MilestoneDef[] {
   return MILESTONE_DEFS;

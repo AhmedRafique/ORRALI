@@ -23,6 +23,7 @@ export function buildPlacementQuestionPool(course: Course): PlacementQuestionPoo
     B1: course.lessons.filter((l) => !!l.level?.startsWith('B1')).flatMap((l) => l.items),
     B2: course.lessons.filter((l) => !!l.level?.startsWith('B2')).flatMap((l) => l.items),
     C1: course.lessons.filter((l) => !!l.level?.startsWith('C1')).flatMap((l) => l.items),
+    C2: course.lessons.filter((l) => !!l.level?.startsWith('C2') || !!l.level?.startsWith('C1')).flatMap((l) => l.items),
   };
 
   const allItems = course.lessons.flatMap((l) => l.items);
@@ -33,9 +34,10 @@ export function buildPlacementQuestionPool(course: Course): PlacementQuestionPoo
     B1: [],
     B2: [],
     C1: [],
+    C2: [],
   };
 
-  for (const level of ['A1', 'A2', 'B1', 'B2', 'C1'] as const) {
+  for (const level of ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const) {
     if (!poolByLevel[level] || poolByLevel[level].length === 0) continue;
     const levelItems = shuffle(poolByLevel[level]).slice(0, 3);
     result[level] = levelItems.map((item) => {
@@ -70,6 +72,7 @@ export function evaluatePlacementLevel(
   const passedB1 = (scoreByLevel.B1 ?? 0) >= 2;
   const passedB2 = (scoreByLevel.B2 ?? 0) >= 2;
 
+  if (passedA1 && passedA2 && passedB1 && passedB2 && (scoreByLevel.C1 ?? 0) >= 2 && (scoreByLevel.C2 ?? 0) >= 2) return 'C2';
   if (passedA1 && passedA2 && passedB1 && passedB2 && (scoreByLevel.C1 ?? 0) >= 2) return 'C1';
   if (passedA1 && passedA2 && passedB1) return 'B2';
   if (passedA1 && passedA2) return 'B1';

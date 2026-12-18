@@ -122,7 +122,7 @@ export default function LessonScreen({
   const progress = (index + (feedback ? 1 : 0)) / Math.max(1, exercises.length);
 
   const anatomyTokens = useMemo(
-    () => (ex?.item ? breakdownSentence(ex.item.target, course.code) : []),
+    () => (ex?.item ? breakdownSentence(ex.item.target, course.code, ex.item.en) : []),
     [ex?.item, course.code]
   );
 
@@ -704,6 +704,50 @@ export default function LessonScreen({
             {ex.item.phonetic && <Text style={s.speakPhonetic}>/{ex.item.phonetic}/</Text>}
             <Text style={s.speakMeaning}>{ex.item.en}</Text>
 
+            {/* Word Anatomy Explorer: Tap any word for translation & grammar role */}
+            <View style={s.anatomyRow}>
+              {anatomyTokens.map((t, idx) => {
+                const palette = t.gender ? getGenderPalette(t.gender) : null;
+                const isSelected = inspectedWord?.word === t.word;
+                return (
+                  <Pressable
+                    key={`speak-${t.word}-${idx}`}
+                    style={[
+                      s.wordPillInteractive,
+                      palette && {
+                        backgroundColor: palette.badgeBg,
+                        borderColor: palette.border,
+                      },
+                      isSelected && s.wordPillInspected,
+                    ]}
+                    onPress={() => {
+                      void triggerHaptic('light');
+                      setInspectedWord(isSelected ? null : t);
+                    }}
+                  >
+                    <Text
+                      style={[
+                        s.wordPillInteractiveText,
+                        isSelected && s.wordPillInspectedText,
+                      ]}
+                    >
+                      {t.word}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {inspectedWord && (
+              <View style={s.anatomyPopover}>
+                <View style={s.popoverTop}>
+                  <Text style={s.popoverWord}>{inspectedWord.cleanWord}</Text>
+                  <Text style={s.popoverRole}>{inspectedWord.role}</Text>
+                </View>
+                <Text style={s.popoverMeaning}>Translation: {inspectedWord.meaningEn}</Text>
+              </View>
+            )}
+
             <View style={s.audioRow}>
               <Pressable style={s.playButton} onPress={() => speak(ex.item, false)}>
                 <Text style={s.playIcon}>▶</Text>
@@ -928,14 +972,29 @@ export default function LessonScreen({
         {/* Phase 4: Listen & Write */}
         {ex.kind === 'listen' && (
           <View style={s.listenPanel}>
+            <Pressable
+              style={s.listenAudioCard}
+              onPress={() => speak(ex.item, false)}
+              accessibilityRole="button"
+              accessibilityLabel="Tap to listen to native pronunciation"
+            >
+              <View style={s.soundIconCircle}>
+                <Text style={s.soundIconGlyph}>🔊</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={s.soundCardTitle}>Tap to Listen</Text>
+                <Text style={s.soundCardSub}>Native European acoustic pronunciation</Text>
+              </View>
+            </Pressable>
+
             <View style={s.audioRow}>
               <Pressable style={s.playButton} onPress={() => speak(ex.item, false)}>
                 <Text style={s.playIcon}>▶</Text>
-                <Text style={s.playText}>Normal</Text>
+                <Text style={s.playText}>Normal (1.0x)</Text>
               </Pressable>
               <Pressable style={s.turtleButton} onPress={() => speak(ex.item, true)}>
                 <Text style={s.turtleIcon}>🐢</Text>
-                <Text style={s.turtleText}>Slow</Text>
+                <Text style={s.turtleText}>Turtle Slow (0.75x)</Text>
               </Pressable>
             </View>
             <Text style={s.listenHint}>Listen to the pronunciation, then write the phrase.</Text>
@@ -1386,6 +1445,35 @@ const s = StyleSheet.create({
   optionTextPicked: { color: C.midnight },
   optionLetter: { color: '#A69DAC', fontSize: 10, fontWeight: '800', marginLeft: 10 },
   listenPanel: { marginTop: 12 },
+  listenAudioCard: {
+    backgroundColor: C.white,
+    borderRadius: 20,
+    padding: 18,
+    borderWidth: 1.5,
+    borderColor: '#DFD5EB',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    marginBottom: 16,
+    shadowColor: C.midnight,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  soundIconCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: '#FAF5FD',
+    borderWidth: 1.5,
+    borderColor: '#D2BFE8',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  soundIconGlyph: { fontSize: 24 },
+  soundCardTitle: { color: C.midnight, fontSize: 17, fontWeight: '800' },
+  soundCardSub: { color: C.muted, fontSize: 12, marginTop: 2 },
   audioRow: {
     alignSelf: 'center',
     flexDirection: 'row',

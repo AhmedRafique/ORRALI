@@ -17,6 +17,7 @@ import {
 } from '../audio/acousticEarTrainer';
 import { playEmotionalSpeech } from '../audio/emotionalTts';
 import { playEarcon } from '../earcons';
+import { speakNaturalPhrase } from '../audio';
 import { triggerHaptic } from '../sensory';
 import { Course } from '../types';
 
@@ -85,10 +86,8 @@ export default function EarTrainerModal({
   const handlePlayAudio = () => {
     if (!challenge) return;
     triggerHaptic('light');
-    void playEarcon('success');
-    void playEmotionalSpeech(challenge.targetPhrase, {
-      languageId: course.code,
-      overrideRate: challenge.playbackRate,
+    void speakNaturalPhrase(challenge.targetPhrase, course.code, {
+      rate: challenge.playbackRate,
     });
   };
 

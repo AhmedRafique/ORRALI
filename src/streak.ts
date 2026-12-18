@@ -1,5 +1,4 @@
 import { Progress } from './types';
-
 export const emptyProgress = (): Progress => ({
   xp: 0,
   courseXp: {},
@@ -10,11 +9,11 @@ export const emptyProgress = (): Progress => ({
   dailyXp: 0,
   dailyXpDay: '',
   completed: {},
-  completedStories: {},
   cards: {},
   checkpoints: {},
   badges: {},
   hasCompletedOnboarding: false,
+  learnerMode: 'standard',
 });
 
 export const dayKey = (d: Date) =>

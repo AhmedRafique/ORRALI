@@ -501,12 +501,8 @@ export default function App() {
     [courses, updateProgress],
   );
 
-  const isNewUser = Boolean(
-    progress &&
-      !progress.hasCompletedOnboarding &&
-      Object.keys(progress.completed || {}).length === 0 &&
-      progress.xp === 0,
-  );
+  // App opens directly into the main interface without blocking onboarding modals
+  const isNewUser = false;
 
   const handleFinishOnboarding = useCallback(
     (selectedLang: LangCode, chosenGoal: number, takePlacement: boolean) => {
@@ -783,10 +779,8 @@ export default function App() {
 
   if (!progress) {
     return (
-      <SafeAreaView style={s.loading}>
+      <SafeAreaView style={[s.loading, { backgroundColor: C.ivory }]}>
         <StatusBar style="dark" />
-        <ActivityIndicator color={C.midnight} size="large" />
-        <Text style={s.loadingText}>Preparing your ORRALI world…</Text>
       </SafeAreaView>
     );
   }

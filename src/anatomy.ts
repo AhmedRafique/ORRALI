@@ -186,7 +186,8 @@ function resolveSpanishInflection(cleanWord: string): LexiconEntry | null {
  */
 export function breakdownSentence(
   targetPhrase: string,
-  courseCode: LangCode
+  courseCode: LangCode,
+  sentenceMeaningEn?: string
 ): WordAnatomy[] {
   if (!targetPhrase || targetPhrase.trim().length === 0) {
     return [];
@@ -235,27 +236,39 @@ export function breakdownSentence(
       };
     }
 
-    // 6. Intelligent morphological deduction if not found
+    // 6. Intelligent morphological deduction if not found in dictionary
     let meaningEn = entry?.meaningEn;
     let role = entry?.role;
 
     if (!meaningEn) {
-      // If it ends with common adjective/adverb suffixes
+      // Check verb conjugations and grammatical endings
       if (lookupKey.endsWith('ment') && courseCode === 'fr') {
-        meaningEn = `${cleanWord.slice(0, -4)}ly`;
+        meaningEn = `${cleanWord.slice(0, -4)}ly (adverb)`;
         role = 'Adverb (-ment)';
       } else if (lookupKey.endsWith('mente') && courseCode === 'es') {
-        meaningEn = `${cleanWord.slice(0, -5)}ly`;
+        meaningEn = `${cleanWord.slice(0, -5)}ly (adverb)`;
         role = 'Adverb (-mente)';
       } else if (lookupKey.endsWith('ung') && courseCode === 'de') {
-        meaningEn = `${cleanWord} (action / concept)`;
+        meaningEn = `The action / concept of ${cleanWord.slice(0, -3)}`;
         role = 'Feminine Abstract Noun (-ung)';
+      } else if (lookupKey.endsWith('ons') && courseCode === 'fr') {
+        meaningEn = `We / Let’s (verbal form)`;
+        role = 'First-person plural verb';
+      } else if (lookupKey.endsWith('ez') && courseCode === 'fr') {
+        meaningEn = `You (formal / plural verbal form)`;
+        role = 'Second-person plural verb';
+      } else if (lookupKey.endsWith('mos') && courseCode === 'es') {
+        meaningEn = `We (verbal form)`;
+        role = 'First-person plural verb';
       } else if (courseCode === 'de' && /^[A-ZÄÖÜ]/.test(cleanWord)) {
-        meaningEn = `${cleanWord} (noun)`;
+        meaningEn = `German noun (${cleanWord})`;
         role = 'Capitalized Noun';
+      } else if (sentenceMeaningEn) {
+        // High-context translation from sentence meaning
+        meaningEn = `Part of "${sentenceMeaningEn}"`;
+        role = cleanWord.length <= 3 ? 'Grammatical Particle' : 'Vocabulary Word';
       } else {
-        // Descriptive fallback that explains grammar category instead of returning identical word
-        meaningEn = `${cleanWord} [vocabulary term]`;
+        meaningEn = `English meaning in this sentence`;
         role = cleanWord.length <= 3 ? 'Grammatical Particle' : 'Vocabulary Word';
       }
     }
