@@ -87,10 +87,11 @@ end
 alt Answer is Correct
   Lesson -> Companion : Spring Jump, Waggle Physics & Floating Particle Burst (✨ ⭐)
   Lesson -> Lesson : Increment comboCount (🔥 3x Combo, ⚡ 5x Hyper, 🏆 8x Flawless)
-  Lesson -> Audio : Play earcon chime + victory fanfare at milestones
+  Lesson -> Audio : playSequencedFeedback(earcon, phrase, langCode, voiceId) [Zero Audio Bleed]
 else Answer is Incorrect
   Lesson -> Companion : Empathetic tilt, supportive headshake & encouraging speech bubble
   Lesson -> Lesson : Reset comboCount to 0
+  Lesson -> Audio : playEarcon('error') [Isolated Preemption]
 end
 
 == Early Exit (Mid-Lesson Pause) ==

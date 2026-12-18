@@ -127,8 +127,8 @@ Dictation Cloze & Connected Speech] as RadioEngine
 Hands-Free Sequencing & Queue] as CommuterEngine
   [gender.ts
 Chromatic Gender Immersion] as GenderEngine
-  [anatomy.ts
-Sentence Anatomy & Word Breakdown] as AnatomyEngine
+  [anatomy.ts & lexiconData.ts
+Sentence Anatomy & 97%+ Comprehensive Lexicon Engine] as AnatomyEngine
   [wordOfDay.ts
 Daily Idiom Pool & Micro-Spark] as WordOfDayEngine
   [milestones.ts
@@ -181,13 +181,13 @@ Dual-Write Repository (SQLite + AsyncStorage)] as Store
 
 package "Audio Engine & Acoustic Harmony" {
   [audio.ts
-expo-audio Playback & Recording] as AudioEngine
+AudioCoordinator, Single-Stream Isolation & Sequenced Feedback] as AudioEngine
   [audioSpeed.ts
 Dual-Speed Rate Engine (Normal & Turtle)] as AudioSpeed
   [audioMap.ts
-360 Pre-Rendered Studio MP3s] as AudioMap
+540 Pre-Rendered Studio MP3s] as AudioMap
   [earcons.ts
-Acoustic Chimes & Victory Fanfare] as EarconEngine
+Acoustic Chimes & Preemption] as EarconEngine
 }
 
 package "Offline Persistence Layer" {

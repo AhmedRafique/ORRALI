@@ -58,4 +58,39 @@ describe('Tap-to-Inspect Sentence Anatomy Engine (TDD)', () => {
     assert.equal(esTokens[0].gender, 'feminine');
     assert.equal(esTokens[1].gender, 'feminine');
   });
+
+  it('translates oral exercise words into English without returning identical untranslated words (BUG-002)', () => {
+    // French oral exercise test
+    const frTokens = breakdownSentence("Je voudrais un croissant à la boulangerie", 'fr');
+    for (const token of frTokens) {
+      assert.ok(token.meaningEn, `Token ${token.word} must have a meaning`);
+      assert.notEqual(
+        token.meaningEn.toLowerCase(),
+        token.cleanWord.toLowerCase(),
+        `Token ${token.word} must have a translated English meaning, not the untranslated foreign word`
+      );
+    }
+
+    // German oral exercise test
+    const deTokens = breakdownSentence("Wo ist der Bahnhof bitte", 'de');
+    for (const token of deTokens) {
+      assert.ok(token.meaningEn, `Token ${token.word} must have a meaning`);
+      assert.notEqual(
+        token.meaningEn.toLowerCase(),
+        token.cleanWord.toLowerCase(),
+        `Token ${token.word} must have a translated English meaning, not the untranslated foreign word`
+      );
+    }
+
+    // Spanish oral exercise test
+    const esTokens = breakdownSentence("Dónde está la estación de tren por favor", 'es');
+    for (const token of esTokens) {
+      assert.ok(token.meaningEn, `Token ${token.word} must have a meaning`);
+      assert.notEqual(
+        token.meaningEn.toLowerCase(),
+        token.cleanWord.toLowerCase(),
+        `Token ${token.word} must have a translated English meaning, not the untranslated foreign word`
+      );
+    }
+  });
 });

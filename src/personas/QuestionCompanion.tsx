@@ -115,7 +115,6 @@ export default function QuestionCompanion({
   // 3. Dynamic Reaction Animations on State Change
   useEffect(() => {
     if (state === 'correct') {
-      void speakCharacterLine(theme.characterId, 'celebration', characterIndex);
       // High-energy celebratory bounce + waggle + particle burst
       Animated.parallel([
         Animated.sequence([
@@ -163,7 +162,6 @@ export default function QuestionCompanion({
         ]),
       ]).start();
     } else if (state === 'incorrect') {
-      void speakCharacterLine(theme.characterId, 'encouragement', characterIndex);
       // Gentle empathetic reassurance shake
       Animated.sequence([
         Animated.timing(shakeAnim, { toValue: 6, duration: 60, useNativeDriver: true }),

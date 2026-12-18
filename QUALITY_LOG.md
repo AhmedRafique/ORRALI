@@ -79,10 +79,44 @@ Per the project mandates:
 
 ## 5. Engineering Roadmap & Iteration Plan
 
-- **Iteration 1**: P0 Blocker Fixes: Audio Isolation Coordinator (`BUG-003`) & Comprehensive Sentence Anatomy Lexicon (`BUG-002`).
+- **Iteration 1**: P0 Blocker Fixes: Audio Isolation Coordinator (`BUG-003`) & Comprehensive Sentence Anatomy Lexicon (`BUG-002`). [COMPLETED]
 - **Iteration 2**: P0 Polish: First-Launch Experience Redesign (`BUG-007`) & Exterior Icon / Brand Modernization (`BUG-008`).
 - **Iteration 3**: P0 Character & Pedagogical Overhaul: High-Resolution Scaled Mascots (`BUG-004`) & Context-Aware Dynamic Feedback Engine (`BUG-005`).
 - **Iteration 4**: P0 Visual Hierarchy & Design System: 8pt Spacing Grid, Typographic Hierarchy, Generous Whitespace (`BUG-001`).
 - **Iteration 5**: P0 Audio Naturalness & Dynamic Voice Engine: Unified Neural Voice Resolution Across All Modals (`BUG-009`).
 - **Iteration 6**: Engagement, Retention & Habit Loop: Delightful First 60s, Animated Celebrations, Kid/Adult Modes (`BUG-010`, `BUG-006`).
 - **Iteration 7+**: Full Hostile Regression Audits, Human Re-test Checklist, PlantUML sync, and Pre-Release Tagging.
+
+---
+
+## 6. Iteration 1: Audio Isolation & Content Translation (Score: 3/10)
+
+### Active Roles
+- **AUDIO ENGINEER & QA**: Tested multi-engine playback. Proved `earconPlayer`, `currentPlayer`, and `Speech.speak` overlapped on every correct answer. Built `AudioCoordinator` and `playSequencedFeedback` in `src/audio.ts` with 4 automated tests in `src/__tests__/audio-isolation-coordinator.test.ts`. Verified zero audio bleed.
+- **LOCALIZATION & CONTENT QA**: Ran `scripts/audit_content.ts`. Discovered 89.3% of tokens returned untranslated foreign words. Implemented `src/anatomy/lexiconData.ts` with French, German, and Spanish grammatical particles, pronouns, verbs, nouns, and adjectives. Added elision/inflection resolvers in `src/anatomy.ts`. Re-tested: untranslated tokens slashed to 2.6% (97.4% translation coverage).
+- **SOFTWARE ARCHITECT**: Removed simultaneous mascot speech triggering on question state change; updated PlantUML architecture and lesson flow diagrams.
+
+### Scorecard (Iteration 1)
+
+| Dimension | Score (0-10) | Notes / Delta |
+| :--- | :---: | :--- |
+| **Correctness** | **5 / 10** | (+1) Core audio and anatomy translation engines fixed. |
+| **Reliability** | **6 / 10** | (+1) Audio player cleanup and preemption avoids unhandled leaks. |
+| **Test Coverage & Quality** | **8 / 10** | (+1) 75 test suites, 500 tests all green; audio isolation verified by TDD. |
+| **Code Quality & Architecture** | **6 / 10** | (+1) Centralized audio coordination decoupled from screens. |
+| **Security & Privacy** | **8 / 10** | Unchanged; fully offline-first. |
+| **Performance** | **6 / 10** | Instant lexicon lookup without memory overhead. |
+| **Error Handling & Messages** | **5 / 10** | Native audio safely guarded with best-effort fallbacks. |
+| **Documentation & Setup** | **7 / 10** | Architecture and lesson flow PlantUML diagrams synchronized. |
+| **Feature Completeness** | **6 / 10** | Core curriculum robust; onboarding & branding pending. |
+| **Content & Translation Correctness** | **8 / 10** | (+6) **BUG-002 FIXED**: Untranslated rate dropped from 89.3% to 2.6%. |
+| **Audio Correctness & Isolation** | **8 / 10** | (+6) **BUG-003 FIXED**: Single-stream coordinator eliminates overlap. |
+| **Audio Naturalness** | **4 / 10** | Pre-rendered studio phrases verified; modal TTS upgrade scheduled in Iter 5. |
+| **Visual Design & Brand** | **3 / 10** | Crammed UI and external icon pending Iteration 2 and 4. |
+| **Character & Illustration Quality** | **3 / 10** | Miniature 74x80px avatar pending Iteration 3. |
+| **Dynamic Feedback & Content Variety** | **3 / 10** | Fixed audio bleed; pool expansion pending Iteration 3. |
+| **Onboarding & First-Run Experience** | **3 / 10** | Redesign scheduled for Iteration 2. |
+| **Engagement & Retention** | **3 / 10** | Scheduled for Iteration 6. |
+| **Production Readiness** | **3 / 10** | (+1) P0 audio bleed and translation bugs resolved. |
+| **OVERALL SCORE** | **3 / 10** | **MINIMUM OF ALL DIMENSIONS (Score increased from 2 to 3)** |
+

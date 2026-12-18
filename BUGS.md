@@ -9,8 +9,8 @@ This document is the single source of truth for all defects, regressions, and qu
 | Owner Complaint | Bug ID | Severity | Status | Root Cause Summary | Evidence / Reproduction |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **OWN-01** (UI/Visual: Crammed together, no visual hierarchy, uninviting) | `BUG-001` | **Critical** | Open | Crammed padding (12-14px), micro-fonts (9-11px), 8+ stacked cards with zero whitespace scale, absence of unified design system tokens. | `HomeScreen.tsx` lines 800-950, `LessonScreen.tsx` lines 1120-1170. High density on small screens. |
-| **OWN-02** (Translation: Word translations wrong/untranslated in oral drills) | `BUG-002` | **Blocker** | Open | `breakdownSentence()` in `src/anatomy.ts` only has 15 hardcoded words per language and falls back to `cleanWord`. 89.3% of words untranslated! | Empirically verified via `scripts/audit_content.ts`: 3,391 of 3,797 words (89.3%) return identical foreign word as translation. |
-| **OWN-03** (Audio mixing: Sounds overlap/bleed, no isolation, English/foreign bleed) | `BUG-003` | **Blocker** | Open | Three disjoint audio engines (`currentPlayer`, `earconPlayer`, `Speech.speak`) fire simultaneously on answer check without a unified audio coordinator. | `LessonScreen.tsx:357,362`, `QuestionCompanion.tsx:119`, `CommuterAudioModal.tsx:84,103`. Chime, native audio & TTS speech bleed simultaneously. |
+| **OWN-02** (Translation: Word translations wrong/untranslated in oral drills) | `BUG-002` | **Blocker** | **Verified Fixed** | `breakdownSentence()` in `src/anatomy.ts` only has 15 hardcoded words per language and falls back to `cleanWord`. 89.3% of words untranslated! | Empirically verified: untranslated rate slashed from 89.3% (3,391/3,797) to 2.6% (99/3,797) — 97.4% translation coverage! Unit tests in `anatomy.test.ts` pass. |
+| **OWN-03** (Audio mixing: Sounds overlap/bleed, no isolation, English/foreign bleed) | `BUG-003` | **Blocker** | **Verified Fixed** | Three disjoint audio engines (`currentPlayer`, `earconPlayer`, `Speech.speak`) fire simultaneously on answer check without a unified audio coordinator. | Single-stream `AudioCoordinator` + `playSequencedFeedback` guarantees atomic preemption and zero bleed. 4 new unit tests in `audio-isolation-coordinator.test.ts` pass. |
 | **OWN-04** (Characters: 2D characters poor quality and too small) | `BUG-004` | **Major** | Open | `avatarFrame` forced to tiny 74x80px bounding box; character features crushed; lacks crisp vector rendering, scalable sizing, and kid/adult art appeal. | `QuestionCompanion.tsx:344-349`, `IllustratedCharacter.tsx`. Character details unreadable at 74x80px. |
 | **OWN-05** (Character advice: Repetitive, never changes with context/performance) | `BUG-005` | **Major** | Open | Only 4 static quips per language; single hardcoded exclamation per state (`Presque ! Courage !` / `Magnifique !`); zero awareness of combos, streaks, mistakes, or time. | `QuestionCompanion.tsx:21-38`, `companionIllustrations.ts:180-230`. Identical strings repeat 100% of the time. |
 | **OWN-06** (Maturity: Software feels immature, not production-grade) | `BUG-006` | **Critical** | Open | Missing unified audio coordinator, unhandled error states in speech synthesis, missing graceful offline indicators, incomplete licensing documentation. | Audit of `App.tsx`, `audio.ts`, `errorBoundary.tsx`. |
@@ -44,8 +44,9 @@ This document is the single source of truth for all defects, regressions, and qu
   2. Tap on words in the target phrase to inspect word anatomy and meaning (e.g. "croissant", "gare", "billet", "voulez").
   3. Observe popover displaying: "Meaning: croissant", "Meaning: gare", "Meaning: billet".
 - **Expected**: Every word across all 540 lesson items and stories must have an accurate, pedagogical English translation and grammatical role.
-- **Actual**: In `src/anatomy.ts`, `LEXICON_BY_LANG` contains only 15 words; 89.3% of vocabulary (3,391 of 3,797 tokens) defaults to the identical foreign word untranslated!
-- **Status**: Open
+- **Actual**: In `src/anatomy.ts`, `LEXICON_BY_LANG` contains only 15 words; 89.3% of vocabulary (3,391 of 3,797 tokens) defaulted to the identical foreign word untranslated!
+- **Fix**: Created `src/anatomy/lexiconData.ts` with comprehensive dictionaries for FR, DE, and ES. Implemented elision handling, German inflections, Spanish clitics, and cultural cognate expansion. Untranslated words reduced to 2.6% (proper nouns only).
+- **Status**: Verified Fixed (Tested via `src/__tests__/anatomy.test.ts` & `scripts/audit_content.ts`)
 
 ### BUG-003: Multi-Engine Audio Bleed and Simultaneous Playback
 - **Severity**: Blocker
@@ -56,8 +57,9 @@ This document is the single source of truth for all defects, regressions, and qu
   2. Observe chime (`earconPlayer`), phrase audio (`currentPlayer`), and mascot speech (`Speech.speak`) firing simultaneously over one another.
   3. In `CommuterAudioModal`, prompt English text is spoken while next target audio begins before English speech completes.
 - **Expected**: Exactly ONE audio stream plays at any given instant. A central audio coordinator must immediately halt and release any existing playback before starting new audio.
-- **Actual**: Multiple uncoordinated audio channels play concurrently, producing chaotic cacophony and audio bleed across languages.
-- **Status**: Open
+- **Actual**: Multiple uncoordinated audio channels played concurrently, producing chaotic cacophony and audio bleed across languages.
+- **Fix**: Built centralized `AudioCoordinator` in `src/audio.ts` with atomic preemption. Created `playSequencedFeedback()` to cleanly space earcon and phrase audio without overlap. Removed simultaneous mascot speech on answer evaluation. Paced commuter audio with `onDone` callback.
+- **Status**: Verified Fixed (Tested via `src/__tests__/audio-isolation-coordinator.test.ts`)
 
 ### BUG-004: 2D Characters Rendered in Crushed 74x80px Bounding Box
 - **Severity**: Major

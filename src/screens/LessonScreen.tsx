@@ -22,7 +22,12 @@ import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
 } from 'expo-speech-recognition';
-import { findBestVoiceForLanguage, playPhraseAudio, stopAllAudio } from '../audio';
+import {
+  findBestVoiceForLanguage,
+  playPhraseAudio,
+  playSequencedFeedback,
+  stopAllAudio,
+} from '../audio';
 import { buildExercises, evaluateAnswer, evaluateScramble } from '../exercises';
 import { breakdownSentence, WordAnatomy } from '../anatomy';
 import { detectWordGender, getGenderPalette } from '../gender';
@@ -347,19 +352,19 @@ export default function LessonScreen({
       });
 
       if (isOk) {
-        setComboCount((c) => {
-          const nextC = c + 1;
-          if (nextC === 3) void playEarcon('success');
-          else if (nextC >= 5) void playEarcon('fanfare');
-          return nextC;
-        });
+        const nextCombo = comboCount + 1;
+        setComboCount(nextCombo);
         void triggerHaptic('success');
-        void playEarcon('success');
         const nextCorrect = correctIds.includes(ex.item.id) ? correctIds : [...correctIds, ex.item.id];
         const nextWrong = wrongIds.filter((id) => id !== ex.item.id);
         setCorrectIds(nextCorrect);
         setWrongIds(nextWrong);
-        speak(ex.item);
+        void playSequencedFeedback(
+          nextCombo >= 5 ? 'fanfare' : 'success',
+          ex.item,
+          course.code,
+          voiceId
+        );
         persistCheckpoint(index, nextCorrect, nextWrong);
       } else {
         setComboCount(0);
@@ -384,19 +389,19 @@ export default function LessonScreen({
     });
 
     if (evalRes.ok) {
-      setComboCount((c) => {
-        const nextC = c + 1;
-        if (nextC === 3) void playEarcon('success');
-        else if (nextC >= 5) void playEarcon('fanfare');
-        return nextC;
-      });
+      const nextCombo = comboCount + 1;
+      setComboCount(nextCombo);
       void triggerHaptic('success');
-      void playEarcon('success');
       const nextCorrect = correctIds.includes(ex.item.id) ? correctIds : [...correctIds, ex.item.id];
       const nextWrong = wrongIds.filter((id) => id !== ex.item.id);
       setCorrectIds(nextCorrect);
       setWrongIds(nextWrong);
-      speak(ex.item);
+      void playSequencedFeedback(
+        nextCombo >= 5 ? 'fanfare' : 'success',
+        ex.item,
+        course.code,
+        voiceId
+      );
       persistCheckpoint(index, nextCorrect, nextWrong);
     } else {
       setComboCount(0);
