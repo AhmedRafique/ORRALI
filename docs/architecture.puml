@@ -103,8 +103,8 @@ Streak Freeze Shields & 3-Question Recharge Sprint] as StreakVaultModalView
   }
 
   package "Animated Companion & In-Lesson Engagement" {
-    [QuestionCompanion.tsx
-Lively Animated Character, Physics & Combo Heat Engine] as AnimatedCompanionView
+    [QuestionCompanion.tsx & dynamicFeedback.ts
+High-Resolution 102x114 Scaled Mascots & Dynamic Recency Feedback] as AnimatedCompanionView
     [trivia.ts
 European Cultural Etiquette & Trivia Engine] as CulturalTriviaEngine
   }
