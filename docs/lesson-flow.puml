@@ -5,7 +5,7 @@ skinparam defaultFontName Arial
 skinparam sequenceParticipantBackgroundColor #FFFFFF
 skinparam sequenceParticipantBorderColor #1B1536
 
-title Lesson Flow, Scaffolding & Resumption Checkpoint (ORRALI 9.0.0 — Production Ready)
+title Lesson Flow, Scaffolding & Resumption Checkpoint (ORRALI 10.0.0 — SWE.1 Specification Baseline)
 
 actor Learner
 participant "HomeScreen
@@ -107,7 +107,7 @@ end
 Learner -> Lesson : Complete final exercise & tap "Finish lesson"
 Lesson -> App : onFinish({ correctIds, wrongIds, earnedXp })
 App -> Storage : Clear checkpoint for lessonId
-App -> Storage : Update XP, courseXp, streak, completed chapters & SM-2 cards
+App -> Storage : Update XP, courseXp, streak, completed chapters & FSRS/SM-2 cards
 App -> "events.ts" as Events : recordLearningEvent(createLearningEvent(...))
 Events -> Storage : Persist event to SQLite learning_events table
 App -> Home : Return to Home with completed status & streak fanfare

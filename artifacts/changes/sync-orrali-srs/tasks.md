@@ -183,11 +183,11 @@
 
 *(Full adversarial bug-hunter stress testing across all 31 REQs, PlantUML diagram synchronization, full typecheck, and full automated test suite pass.)*
 
-- [ ] T066 [REQ-026] Execute multi-device adversarial bug-hunter stress suite validating distractor uniqueness, zero audio stream bleed, and extreme input strings across all 31 requirements — `src/__tests__/adversarial-audit.test.ts`, `src/__tests__/round1-adversarial-audit.test.ts`, `src/__tests__/round2-adversarial-audit.test.ts`, `src/__tests__/round3-adversarial-audit.test.ts` — Validate: `npx tsx --test src/__tests__/adversarial-audit.test.ts src/__tests__/round1-adversarial-audit.test.ts src/__tests__/round2-adversarial-audit.test.ts src/__tests__/round3-adversarial-audit.test.ts`
-- [ ] T067 [REQ-026] Synchronize PlantUML architecture and lesson flow diagrams with SWE.1 specification baseline per project memory instructions — `docs/architecture.puml`, `docs/lesson-flow.puml` — Validate: manual check of PlantUML component declarations against `design.md` Component Architecture
-- [ ] T068 [REQ-026] Execute full repository static analysis across all application source files, type contracts, and test suites — `tsconfig.json` — Validate: `npm run typecheck`
-- [ ] T069 [REQ-026] Run complete automated test suite to verify 100% pass rate across all 86 test suites — `package.json`, `src/__tests__/` — Validate: `npm test`
-- [ ] T070 [REQ-026] Verify requirements traceability matrix and confirm every REQ acceptance criterion is satisfied by automated test suites — `artifacts/changes/sync-orrali-srs/requirements.md` — Validate: manual inspection of Traceability table and test mapping
+- [x] T066 [REQ-026] Execute multi-device adversarial bug-hunter stress suite validating distractor uniqueness, zero audio stream bleed, and extreme input strings across all 31 requirements — `src/__tests__/adversarial-audit.test.ts`, `src/__tests__/round1-adversarial-audit.test.ts`, `src/__tests__/round2-adversarial-audit.test.ts`, `src/__tests__/round3-adversarial-audit.test.ts` — Validate: `npx tsx --test src/__tests__/adversarial-audit.test.ts src/__tests__/round1-adversarial-audit.test.ts src/__tests__/round2-adversarial-audit.test.ts src/__tests__/round3-adversarial-audit.test.ts`
+- [x] T067 [REQ-026] Synchronize PlantUML architecture and lesson flow diagrams with SWE.1 specification baseline per project memory instructions — `docs/architecture.puml`, `docs/lesson-flow.puml` — Validate: manual check of PlantUML component declarations against `design.md` Component Architecture
+- [x] T068 [REQ-026] Execute full repository static analysis across all application source files, type contracts, and test suites — `tsconfig.json` — Validate: `npm run typecheck`
+- [x] T069 [REQ-026] Run complete automated test suite to verify 100% pass rate across all 86 test suites — `package.json`, `src/__tests__/` — Validate: `npm test`
+- [x] T070 [REQ-026] Verify requirements traceability matrix and confirm every REQ acceptance criterion is satisfied by automated test suites — `artifacts/changes/sync-orrali-srs/requirements.md` — Validate: manual inspection of Traceability table and test mapping
 
 ---
 

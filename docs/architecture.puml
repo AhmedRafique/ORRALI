@@ -326,6 +326,21 @@ package "SRS SWE.1 Content Quality Assurance Pipeline (ORR-CQA-*)" {
 5-Stage Lifecycle Gate, Cognate Whitelist & Automated QA Playthrough Bot] as CqaEngine
 }
 
+package "SRS SWE.1 Free Spaced Repetition Scheduler (ORR-ADP-*, REQ-013)" {
+  [fsrs.ts
+DSR Memory Model, Stability & Retrievability Decay Curves] as FSRSEngine
+}
+
+package "SRS SWE.1 Natural Speech Cadence & Intonation (ORR-SPK-*, REQ-007, REQ-031)" {
+  [speakNaturally.ts
+WPM Cadence, Intonation Variance & Child Acoustic Calibration] as SpeakNaturallyEngine
+}
+
+package "SRS SWE.1 Bounded Diagnostic Telemetry (ORR-ANL-*, REQ-024)" {
+  [telemetry.ts
+Zero-PII 100-Event Ring Buffer & Error Reporting] as DiagnosticTelemetryEngine
+}
+
 ' Navigation Wiring (App to Tabs)
 App --> HomeScreen : "⌂ Learn"
 App --> PracticeScreen : "⚡ Practice"
@@ -423,14 +438,18 @@ LessonScreen --> AudioEngine
 LessonScreen --> AudioSpeed
 LessonScreen --> EarconEngine
 LessonScreen --> SensoryEngine
+LessonScreen --> SpeakNaturallyEngine
 ProfileScreen --> ThemeEngine
 ProfileScreen --> SensoryEngine
 ProfileScreen --> CloudSync
+ErrorBoundaryView --> DiagnosticTelemetryEngine
 
 ' Domain to Persistence
 Store --> SQLiteDB
 Store --> AsyncBackup
 Exercises --> Content
+Exercises --> FSRSEngine
+FSRSEngine --> Store
 AudioEngine --> AudioMap
 AudioEngine --> AudioSpeed
 SRS --> Store
