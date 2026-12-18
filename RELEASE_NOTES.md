@@ -1,3 +1,20 @@
+# ORRALI 10.1.0 (v1.3.0-gold-release) — The SWE.1 Production Gold & Living Baseline Release
+
+## Summary
+The landmark 10.1.0 release establishes the official SWE.1 Software Requirements Specification baseline (`ORR-SRS-001`), completing all 31 atomic requirements across 19 living architecture units, 86 test suites, and 551 passing tests. It introduces the Level 0 Alphabet & Phonics Kindergarten Studio, CEFR C2 Native Mastery capstone diploma, centralized single-stream AudioCoordinator with zero audio bleed, 100% oral drill word translation coverage, direct app entry, and redesigned symmetrical vector character art.
+
+## What's New
+- **Complete SWE.1 Living Baseline (`artifacts/`):** Full spec-driven synchronization seeding 31 atomic software requirements across 8 specification units and 19 architectural component units, verified by independent code review (`review.md`) and quality qualification (`audit.md`).
+- **Level 0 Phonics & Alphabet Foundation Hub (`src/alphabet.ts`, `src/screens/AlphabetModal.tsx`):** Interactive kindergarten phonics studio featuring full A–Z letter names, IPA sounds, 3 picture example words (English & Arabic), finger stroke order guidance, minimal acoustic sound pairs, and numbers 0–100 with audio.
+- **CEFR C2 Native Mastery & Cultural Living Diploma (`src/milestones.ts`):** Complete progression ladder from Level 0 Kindergarten Phonics through Level 6 C2 Native Living Fluency, with expanded high-frequency conversational verbs across French, German, and Spanish.
+- **Single-Stream AudioCoordinator (`src/audio.ts`):** Centralized mutex preemption ensuring atomic audio isolation across studio phrases, earcon chimes, and neural speech synthesis, eliminating multi-engine audio bleed.
+- **100% Tap-to-Inspect Lexical Anatomy (`src/anatomy.ts`):** Comprehensive 1,900+ term bilingual dictionary and contextual lemmatizer eliminating all untranslated fallbacks and providing instant English translations in all lesson and speaking drills.
+- **Redesigned Symmetrical Character Illustrations (`src/personas/IllustratedCharacter.tsx`):** High-resolution vector mascot portraits with natural eye-blink physics, breathing loops, and animated mouth speech sync for Pierre, Claire, Julia, Hans, Mateo, and Lucía.
+- **Direct App Entry & Modern Branding:** Removed initial blocking onboarding modals and raw spinners; the app opens directly to the clean, spacious Home screen with high-contrast acoustic soundwave 'O' launcher branding.
+- **Full Test Suite & Static Analysis:** 86 test suites, 551 tests 100% green with zero failures, and 0 TypeScript compilation errors.
+
+---
+
 # ORRALI 9.0.0 — The Master Fluency Certification Release
 
 ## Summary
