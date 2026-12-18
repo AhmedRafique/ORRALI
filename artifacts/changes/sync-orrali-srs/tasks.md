@@ -74,12 +74,12 @@
 
 *(Centralized AudioCoordinator, acoustic mutual exclusion with sub-25ms preemption, earcon sequencing, and phoneme-level speech drills.)*
 
-- [ ] T020 [REQ-008] Implement centralized `AudioCoordinator` with atomic lock mutex, playback speed scaling (0.75x, 1.0x, 1.25x), and audio map resolution — `src/audio.ts`, `src/audioSpeed.ts`, `src/audioMap.ts` — Validate: `npm run typecheck`
-- [ ] T021 [REQ-027] Implement sub-25ms acoustic preemption (`AUDIO_PREEMPT_TIMEOUT_MS = 25`) and earcon-to-phrase audio sequencing — `src/audio.ts`, `src/earcons.ts` — Validate: `npm run typecheck`
-- [ ] T022 [P] [REQ-007] Implement phoneme-level pronunciation scoring, shadow recording buffer capture, and acoustic waveform comparison — `src/speakNaturally.ts`, `src/shadowStudio.ts` — Validate: `npm run typecheck`
-- [ ] T023 [REQ-008] Unit test verifying single-stream audio coordinator isolation, zero stream overlap, and speed multiplier accuracy — `src/__tests__/audio-isolation-coordinator.test.ts`, `src/__tests__/audio-speed.test.ts` — Validate: `npx tsx --test src/__tests__/audio-isolation-coordinator.test.ts src/__tests__/audio-speed.test.ts`
-- [ ] T024 [P] [REQ-027] Unit test verifying acoustic mutual exclusion, <100ms preemption cutoff, and sequential earcon playback — `src/__tests__/audio-isolation-coordinator.test.ts`, `src/__tests__/acoustic-ear-trainer.test.ts` — Validate: `npx tsx --test src/__tests__/audio-isolation-coordinator.test.ts src/__tests__/acoustic-ear-trainer.test.ts`
-- [ ] T025 [P] [REQ-007] Unit test verifying pronunciation evaluation scoring, phonemic accuracy analysis, and shadow studio audio comparison — `src/__tests__/real-speech.test.ts`, `src/__tests__/shadow-studio.test.ts` — Validate: `npx tsx --test src/__tests__/real-speech.test.ts src/__tests__/shadow-studio.test.ts`
+- [x] T020 [REQ-008] Implement centralized `AudioCoordinator` with atomic lock mutex, playback speed scaling (0.75x, 1.0x, 1.25x), and audio map resolution — `src/audio.ts`, `src/audioSpeed.ts`, `src/audioMap.ts` — Validate: `npm run typecheck`
+- [x] T021 [REQ-027] Implement sub-25ms acoustic preemption (`AUDIO_PREEMPT_TIMEOUT_MS = 25`) and earcon-to-phrase audio sequencing — `src/audio.ts`, `src/earcons.ts` — Validate: `npm run typecheck`
+- [x] T022 [P] [REQ-007] Implement phoneme-level pronunciation scoring, shadow recording buffer capture, and acoustic waveform comparison — `src/speakNaturally.ts`, `src/shadowStudio.ts` — Validate: `npm run typecheck`
+- [x] T023 [REQ-008] Unit test verifying single-stream audio coordinator isolation, zero stream overlap, and speed multiplier accuracy — `src/__tests__/audio-isolation-coordinator.test.ts`, `src/__tests__/audio-speed.test.ts` — Validate: `npx tsx --test src/__tests__/audio-isolation-coordinator.test.ts src/__tests__/audio-speed.test.ts`
+- [x] T024 [P] [REQ-027] Unit test verifying acoustic mutual exclusion, <100ms preemption cutoff, and sequential earcon playback — `src/__tests__/audio-isolation-coordinator.test.ts`, `src/__tests__/acoustic-ear-trainer.test.ts` — Validate: `npx tsx --test src/__tests__/audio-isolation-coordinator.test.ts src/__tests__/acoustic-ear-trainer.test.ts`
+- [x] T025 [P] [REQ-007] Unit test verifying pronunciation evaluation scoring, phonemic accuracy analysis, and shadow studio audio comparison — `src/__tests__/real-speech.test.ts`, `src/__tests__/shadow-studio.test.ts` — Validate: `npx tsx --test src/__tests__/real-speech.test.ts src/__tests__/shadow-studio.test.ts`
 
 ---
 
