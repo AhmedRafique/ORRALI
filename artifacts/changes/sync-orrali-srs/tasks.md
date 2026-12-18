@@ -148,10 +148,10 @@
 
 *(Mathematical contrast ratio validation (>= 4.5:1), TalkBack/VoiceOver semantic labels, reduced motion, dyslexia fonts, and multi-sensory accommodations.)*
 
-- [ ] T052 [REQ-018] Implement WCAG 2.2 Level AA relative luminance contrast validation (>= 4.5:1), color-blind triple indicators, and screen reader accessibility properties — `src/accessibility.ts` — Validate: `npm run typecheck`
-- [ ] T053 [P] [REQ-030] Implement multi-sensory accommodations, dyslexia font typography scaling, high-contrast themes, and haptic feedback pattern toggles — `src/accessibility.ts`, `src/sensory.ts` — Validate: `npm run typecheck`
-- [ ] T054 [REQ-018] Unit test verifying WCAG 2.2 AA relative luminance formulas, minimum contrast compliance, and accessibility announcement bindings — `src/__tests__/accessibility-engine.test.ts` — Validate: `npx tsx --test src/__tests__/accessibility-engine.test.ts`
-- [ ] T055 [P] [REQ-030] Unit test verifying multi-sensory accommodations, dyslexia font options, and haptic trigger patterns — `src/__tests__/accessibility-engine.test.ts`, `src/__tests__/sensory.test.ts` — Validate: `npx tsx --test src/__tests__/accessibility-engine.test.ts src/__tests__/sensory.test.ts`
+- [x] T052 [REQ-018] Implement WCAG 2.2 Level AA relative luminance contrast validation (>= 4.5:1), color-blind triple indicators, and screen reader accessibility properties — `src/accessibility.ts` — Validate: `npm run typecheck`
+- [x] T053 [P] [REQ-030] Implement multi-sensory accommodations, dyslexia font typography scaling, high-contrast themes, and haptic feedback pattern toggles — `src/accessibility.ts`, `src/sensory.ts` — Validate: `npm run typecheck`
+- [x] T054 [REQ-018] Unit test verifying WCAG 2.2 AA relative luminance formulas, minimum contrast compliance, and accessibility announcement bindings — `src/__tests__/accessibility-engine.test.ts` — Validate: `npx tsx --test src/__tests__/accessibility-engine.test.ts`
+- [x] T055 [P] [REQ-030] Unit test verifying multi-sensory accommodations, dyslexia font options, and haptic trigger patterns — `src/__tests__/accessibility-engine.test.ts`, `src/__tests__/sensory.test.ts` — Validate: `npx tsx --test src/__tests__/accessibility-engine.test.ts src/__tests__/sensory.test.ts`
 
 ---
 
