@@ -1,0 +1,88 @@
+# ORRALI — Autonomous Quality Loop & Engineering Ledger (QUALITY_LOG.md)
+
+---
+
+## 1. Product Definition & Target Users
+
+### What is ORRALI?
+ORRALI is an offline-first, speech-centric language learning application for European languages (French 🇫🇷, German 🇩🇪, and Spanish 🇪🇸). Built with React Native, Expo, and SQLite, ORRALI bridges the gap between mechanical grammar drills and real-world acoustic street fluency. It targets both **curious children** and **ambitious adults** through natural speech recognition, pre-rendered studio neural audio, and expressive 2D cultural mascots.
+
+### Target Users
+1. **Young Learners & Children (Ages 7–14)**:
+   - Need clear, friendly visual hierarchy, playful mascot companions with varied and encouraging dialogue, intuitive touch interactions, zero confusing cognitive overload, and rewarding progression (streaks, badges, sound design).
+   - Non-negotiable safety: No data tracking, no external ads, safe offline-first environment.
+2. **Adults & Professionals (Ages 15–65+)**:
+   - Need sophisticated linguistic insights (phonetic liaisons, grammatical gender palettes, CEFR A1–C1 progression, contrastive grammar capsules), realistic street fluency scenarios, and high-efficiency spaced repetition (FSRS).
+   - Demand mature, polished, production-grade aesthetics without childish clutter or patronizing repetition.
+
+### Core User Journeys
+1. **First-Run Discovery**: Launch app -> Clean, skippable welcome -> Select target language & goal -> Smooth entry into Unit 1 or Placement Test.
+2. **Daily Spoken Practice**: Open Learn tab -> "Up Next" lesson -> Scaffolding flow (Intro -> Choice -> Scramble -> Listen -> Speak -> Type) with isolated audio and encouraging dynamic mascot feedback -> Complete lesson -> Earn XP and advance streak.
+3. **Immersive Audio Review**: Open Practice tab -> Express 3-Minute Review / Shadow Studio / Commuter Audio -> Pitch-preserved slow/normal studio speech -> Immediate pronunciation scoring.
+4. **Cultural Fluency & Retention**: Word of the Day spark -> Cultural story dialogs -> European Fluency Leagues -> FSRS Spaced Repetition review.
+
+---
+
+## 2. Ground Truth: Initial Real-User Verdict Calibration
+
+The project owner tested ORRALI and issued a ground-truth rating of **2/10**, stating: *"not something I can call production-ready."*
+
+Per the project mandates:
+- The owner's rating is **GROUND TRUTH**.
+- The Iteration 0 baseline scorecard is strictly calibrated to **2/10 overall** (matching the lowest dimension score).
+- Every single complaint (OWN-01 through OWN-10) is reproduced with empirical code evidence and mapped to active bug tickets in `BUGS.md`.
+
+---
+
+## 3. Owner Complaint Traceability Table
+
+| Owner Complaint | Bug ID | Status | Empirical Evidence / Reproduction |
+| :--- | :--- | :--- | :--- |
+| **OWN-01** (UI/Visual: Crammed together, no visual hierarchy) | `BUG-001` | Open | `HomeScreen.tsx`: 8+ stacked cards with 10-12px padding and 9-11px text. No design system tokens or whitespace scale. |
+| **OWN-02** (Translation: Word translations wrong/untranslated in oral drills) | `BUG-002` | Open | `src/anatomy.ts`: `breakdownSentence()` only has 15 words; `audit_content.ts` proves 89.3% (3,391/3,797) of words return identical untranslated token! |
+| **OWN-03** (Audio mixing: Sounds overlap/bleed, no isolation) | `BUG-003` | Open | Parallel triggers of `playEarcon('success')`, `playPhraseAudio()`, and `speakCharacterLine()` cause simultaneous audio cacophony; `stopAllAudio()` fails to stop earcons or speech. |
+| **OWN-04** (Characters: 2D characters poor quality, too small) | `BUG-004` | Open | `QuestionCompanion.tsx`: Mascot locked into tiny 74x80px bounding box; facial details and expressions illegible and crushed. |
+| **OWN-05** (Character advice: Repetitive, never changes) | `BUG-005` | Open | `CHARACTER_QUIPS` has only 4 lines; `dialogueExclamation` has exactly 1 static string per pose; zero context, combo, or performance sensitivity. |
+| **OWN-06** (Maturity: Feels immature, not production-grade) | `BUG-006` | Open | Uncoordinated audio subsystems, lack of unified design system, unhandled edge cases in speech recognition, unverified licenses. |
+| **OWN-07** (First launch: Unexplained screen before app, confusing) | `BUG-007` | Open | First launch presents unintroduced modal with technical linguistic jargon ("Verlan", "Schnauze") and no Skip button, followed by raw spinner. |
+| **OWN-08** (Branding: External app icon unattractive) | `BUG-008` | Open | Monogram icon uses thin gold lines on dark navy that blur into an illegible smudge at 48x48 and 72x72px launcher sizes. |
+| **OWN-09** (Voice quality: Voices sound robotic and unnatural) | `BUG-009` | Open | Modals (`WritingLab`, `CafeLibrary`, `Roleplay`, `Tutor`, `QuestionCompanion`) use raw `Speech.speak()` without neural voice ranking. |
+| **OWN-10** (Engagement: Lacks habit loop, retention mechanics) | `BUG-010` | Open | First 60 seconds lack immediate micro-win; goal celebration is plain text; missing age-appropriate kid/adult habit hooks. |
+
+---
+
+## 4. Calibrated Baseline Scorecard (Iteration 0)
+
+| Dimension | Score (0-10) | Evidence & Audit Findings |
+| :--- | :---: | :--- |
+| **Correctness** | **4 / 10** | Core lesson state machines function, but audio bleeding and translation failures undermine core exercises. |
+| **Reliability** | **5 / 10** | ErrorBoundary and SQLite fallback exist, but audio player lifecycle leaks and speech synthesis throws unhandled states. |
+| **Test Coverage & Quality** | **7 / 10** | 74 test suites, 495 tests all passing, but tests lacked checks for audio bleed isolation and anatomy translation coverage. |
+| **Code Quality & Architecture** | **5 / 10** | TypeScript clean, but three disconnected audio players and hardcoded quips violate separation of concerns. |
+| **Security & Privacy** | **8 / 10** | Offline-first SQLite, no third-party tracking, child-safe on-device speech processing. |
+| **Performance** | **6 / 10** | Fast SQLite queries, but unmemoized card lists and overlapping audio instances consume excess memory. |
+| **Error Handling & Messages** | **5 / 10** | User-facing alerts in audio recording, but generic modal fallbacks and silent TTS failures. |
+| **Documentation & Setup** | **6 / 10** | Comprehensive README, but missing detailed ASSETS_LICENSES.md and quality engineering ledger. |
+| **Feature Completeness** | **6 / 10** | Extensive curriculum (540 items), but missing skippable onboarding, kid/adult modes, and proper audio isolation. |
+| **Content & Translation Correctness** | **2 / 10** | **CRITICAL FAILURE (BUG-002)**: Tap-to-inspect anatomy has 89.3% untranslated words (3,391 / 3,797 tokens). |
+| **Audio Correctness & Isolation** | **2 / 10** | **CRITICAL FAILURE (BUG-003)**: Earcons, studio audio, and mascot speech play simultaneously; sounds bleed across questions. |
+| **Audio Naturalness** | **4 / 10** | Studio recordings are high quality, but all dynamic modals and mascot dialogue use robotic default system TTS. |
+| **Visual Design & Brand** | **3 / 10** | **CRITICAL FAILURE (BUG-001 & BUG-008)**: Crammed UI, 9-11px micro-fonts, no whitespace hierarchy, launcher icon illegible. |
+| **Character & Illustration Quality** | **3 / 10** | **CRITICAL FAILURE (BUG-004)**: Characters crushed into 74x80px boxes, unreadable on mobile screens. |
+| **Dynamic Feedback & Content Variety** | **2 / 10** | **CRITICAL FAILURE (BUG-005)**: Only 4 quips per language, static single-phrase responses, zero context sensitivity. |
+| **Onboarding & First-Run Experience** | **3 / 10** | **CRITICAL FAILURE (BUG-007)**: Abrupt jargon-heavy modal on first launch with no skip option or warm welcome. |
+| **Engagement & Retention** | **3 / 10** | **CRITICAL FAILURE (BUG-010)**: Weak first-60-seconds delight, plain text goal celebrations, missing kid/adult retention hooks. |
+| **Production Readiness** | **2 / 10** | **CRITICAL FAILURE (BUG-006)**: Not shippable in current state due to audio bleed, untranslated words, and crammed UI. |
+| **OVERALL SCORE** | **2 / 10** | **MINIMUM OF ALL DIMENSIONS (strictly calibrated to Ground Truth)** |
+
+---
+
+## 5. Engineering Roadmap & Iteration Plan
+
+- **Iteration 1**: P0 Blocker Fixes: Audio Isolation Coordinator (`BUG-003`) & Comprehensive Sentence Anatomy Lexicon (`BUG-002`).
+- **Iteration 2**: P0 Polish: First-Launch Experience Redesign (`BUG-007`) & Exterior Icon / Brand Modernization (`BUG-008`).
+- **Iteration 3**: P0 Character & Pedagogical Overhaul: High-Resolution Scaled Mascots (`BUG-004`) & Context-Aware Dynamic Feedback Engine (`BUG-005`).
+- **Iteration 4**: P0 Visual Hierarchy & Design System: 8pt Spacing Grid, Typographic Hierarchy, Generous Whitespace (`BUG-001`).
+- **Iteration 5**: P0 Audio Naturalness & Dynamic Voice Engine: Unified Neural Voice Resolution Across All Modals (`BUG-009`).
+- **Iteration 6**: Engagement, Retention & Habit Loop: Delightful First 60s, Animated Celebrations, Kid/Adult Modes (`BUG-010`, `BUG-006`).
+- **Iteration 7+**: Full Hostile Regression Audits, Human Re-test Checklist, PlantUML sync, and Pre-Release Tagging.
