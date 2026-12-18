@@ -107,10 +107,10 @@
 
 *(15-item CEFR adaptive placement testing engine and continuous FSRS DSR memory retrievability scheduling.)*
 
-- [ ] T032 [REQ-012] Implement 15-item adaptive CEFR placement engine, question branching difficulty, and competency milestone unlock logic — `src/placement.ts`, `src/milestones.ts` — Validate: `npm run typecheck`
-- [ ] T033 [P] [REQ-013] Implement Free Spaced Repetition Scheduler (FSRS) DSR memory modeling, retrievability decay curves, and next-review interval calculation — `src/fsrs.ts`, `src/learnerModel.ts`, `src/srs.ts` — Validate: `npm run typecheck`
-- [ ] T034 [REQ-012] Unit test verifying CEFR placement convergence, milestone unlocking, and diagnostic proficiency assessment — `src/__tests__/placement.test.ts`, `src/__tests__/milestones.test.ts` — Validate: `npx tsx --test src/__tests__/placement.test.ts src/__tests__/milestones.test.ts`
-- [ ] T035 [P] [REQ-013] Unit test verifying FSRS DSR scheduling intervals, stability calculations, and spaced repetition review queues — `src/__tests__/fsrs.test.ts`, `src/__tests__/learner-model.test.ts` — Validate: `npx tsx --test src/__tests__/fsrs.test.ts src/__tests__/learner-model.test.ts`
+- [x] T032 [REQ-012] Implement 15-item adaptive CEFR placement engine, question branching difficulty, and competency milestone unlock logic — `src/placement.ts`, `src/milestones.ts` — Validate: `npm run typecheck`
+- [x] T033 [P] [REQ-013] Implement Free Spaced Repetition Scheduler (FSRS) DSR memory modeling, retrievability decay curves, and next-review interval calculation — `src/fsrs.ts`, `src/learnerModel.ts`, `src/srs.ts` — Validate: `npm run typecheck`
+- [x] T034 [REQ-012] Unit test verifying CEFR placement convergence, milestone unlocking, and diagnostic proficiency assessment — `src/__tests__/placement.test.ts`, `src/__tests__/milestones.test.ts` — Validate: `npx tsx --test src/__tests__/placement.test.ts src/__tests__/milestones.test.ts`
+- [x] T035 [P] [REQ-013] Unit test verifying FSRS DSR scheduling intervals, stability calculations, and spaced repetition review queues — `src/__tests__/fsrs.test.ts`, `src/__tests__/learner-model.test.ts` — Validate: `npx tsx --test src/__tests__/fsrs.test.ts src/__tests__/learner-model.test.ts`
 
 ---
 
