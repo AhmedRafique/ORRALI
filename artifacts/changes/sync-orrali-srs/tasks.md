@@ -20,8 +20,8 @@
 
 *(Validates TypeScript compiler environment, package dependencies, and test runner harness. Blocks subsequent phases.)*
 
-- [ ] T001 Validate TypeScript environment, compiler configuration, and package dependencies — `package.json`, `tsconfig.json` — Validate: `npm run typecheck`
-- [ ] T002 [P] Verify test runner harness and existing test suite baseline — `src/__tests__/build-verification.test.ts` — Validate: `npx tsx --test src/__tests__/build-verification.test.ts`
+- [x] T001 Validate TypeScript environment, compiler configuration, and package dependencies — `package.json`, `tsconfig.json` — Validate: `npm run typecheck`
+- [x] T002 [P] Verify test runner harness and existing test suite baseline — `src/__tests__/build-verification.test.ts` — Validate: `npx tsx --test src/__tests__/build-verification.test.ts`
 
 ---
 
