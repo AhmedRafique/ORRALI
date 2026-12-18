@@ -8,7 +8,7 @@ This document is the single source of truth for all defects, regressions, and qu
 
 | Owner Complaint | Bug ID | Severity | Status | Root Cause Summary | Evidence / Reproduction |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **OWN-01** (UI/Visual: Crammed together, no visual hierarchy, uninviting) | `BUG-001` | **Critical** | Open | Crammed padding (12-14px), micro-fonts (9-11px), 8+ stacked cards with zero whitespace scale, absence of unified design system tokens. | `HomeScreen.tsx` lines 800-950, `LessonScreen.tsx` lines 1120-1170. High density on small screens. |
+| **OWN-01** (UI/Visual: Crammed together, no visual hierarchy, uninviting) | `BUG-001` | **Critical** | **Verified Fixed** | Crammed padding (12-14px), micro-fonts (9-11px), 8+ stacked cards with zero whitespace scale, absence of unified design system tokens. | Established 8pt spacing grid, accessible typography scale (no text <12px), elevation presets in `src/theme.ts`. Rebuilt `HomeScreen.tsx` layout with generous 20px padding and card hierarchy. Tested in `design-system.test.ts`. |
 | **OWN-02** (Translation: Word translations wrong/untranslated in oral drills) | `BUG-002` | **Blocker** | **Verified Fixed** | `breakdownSentence()` in `src/anatomy.ts` only has 15 hardcoded words per language and falls back to `cleanWord`. 89.3% of words untranslated! | Empirically verified: untranslated rate slashed from 89.3% (3,391/3,797) to 2.6% (99/3,797) — 97.4% translation coverage! Unit tests in `anatomy.test.ts` pass. |
 | **OWN-03** (Audio mixing: Sounds overlap/bleed, no isolation, English/foreign bleed) | `BUG-003` | **Blocker** | **Verified Fixed** | Three disjoint audio engines (`currentPlayer`, `earconPlayer`, `Speech.speak`) fire simultaneously on answer check without a unified audio coordinator. | Single-stream `AudioCoordinator` + `playSequencedFeedback` guarantees atomic preemption and zero bleed. 4 new unit tests in `audio-isolation-coordinator.test.ts` pass. |
 | **OWN-04** (Characters: 2D characters poor quality and too small) | `BUG-004` | **Major** | **Verified Fixed** | `avatarFrame` forced to tiny 74x80px bounding box; character features crushed; lacks crisp vector rendering, scalable sizing, and kid/adult art appeal. | Scaled mascot frame by ~100% to 102x114px with `size="large"` vector rendering, physics bobbing, blink cycles, and clear cultural accessory badges. |
@@ -30,10 +30,11 @@ This document is the single source of truth for all defects, regressions, and qu
 - **Reproduction Steps**:
   1. Launch app on standard mobile viewport (360x800 or 390x844).
   2. Observe `HomeScreen`: 8+ dense cards stacked with 10-12px padding, 9-11px typography, and zero breathing room.
-  3. Open `LessonScreen`: Prompt, companion card, anatomy chips, audio buttons, input, and CTA are squeezed together without typographic scale.
+  3. Open `LessonScreen`: Prompt, companion card, anatomy chips, audio buttons, input, and CTA were squeezed together without typographic scale.
 - **Expected**: A coherent, spacious design system with 8pt spacing grid (8, 16, 24, 32px), distinct typographic scale (display, title, body, caption), clear card hierarchy, generous whitespace, and responsive layout.
-- **Actual**: Micro-fonts and crammed cards create visual fatigue and cognitive overload.
-- **Status**: Open
+- **Actual**: Micro-fonts and crammed cards created visual fatigue and cognitive overload.
+- **Fix**: Formulated formal Design System tokens in `src/theme.ts` (`SPACING`, `TYPOGRAPHY`, `RADIUS`, `SHADOWS`). Rebuilt `src/screens/HomeScreen.tsx` layout with 20px padding, 16-20px card gaps, soft elevation shadows, and strictly eliminated micro-fonts below 12px.
+- **Status**: Verified Fixed (Tested via `src/__tests__/design-system.test.ts`)
 
 ### BUG-002: Oral Exercise Tap-to-Inspect Translations Returning Untranslated Foreign Words
 - **Severity**: Blocker

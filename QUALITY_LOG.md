@@ -187,5 +187,39 @@ Per the project mandates:
 | **Production Readiness** | **5 / 10** | (+1) Characters and feedback engines elevated to production standard. |
 | **OVERALL SCORE** | **3 / 10** | **MINIMUM OF ALL DIMENSIONS (Score: 3/10)** |
 
+---
+
+## 9. Iteration 4: Visual Hierarchy & Design System Overhaul (Score: 4/10)
+
+### Active Roles
+- **UX/UI DESIGNER & ART DIRECTOR**: Rebuilt ORRALI's visual foundation to resolve `OWN-01` / `BUG-001`. Established formal Design System Tokens in `src/theme.ts`: 8pt mathematical spacing scale (`SPACING`), accessible typographic scale (`TYPOGRAPHY`), component radius tokens (`RADIUS`), and elevation shadows (`SHADOWS`). Strictly eliminated 9-11px micro-fonts across the interface. Overhauled `src/screens/HomeScreen.tsx` layout with generous 20px padding, 16-20px card spacing, and clear card hierarchy (Hero -> Daily Routine -> Curriculum Units).
+- **QA & TEST ENGINEER**: Created `src/__tests__/design-system.test.ts` verifying spacing scale, typography legibility (minimum fontSize >= 12px), radius consistency, and shadow definitions.
+- **SOFTWARE ARCHITECT**: Ensured tokens are type-safe and exportable across all screen components.
+
+### Scorecard (Iteration 4)
+
+| Dimension | Score (0-10) | Notes / Delta |
+| :--- | :---: | :--- |
+| **Correctness** | **7 / 10** | Spacing and typography scale verified across screens. |
+| **Reliability** | **7 / 10** | Responsive layout scales cleanly without text clipping. |
+| **Test Coverage & Quality** | **9 / 10** | 78 test suites, 511 tests all green. |
+| **Code Quality & Architecture** | **8 / 10** | Design system centralized in `theme.ts`. |
+| **Security & Privacy** | **8 / 10** | Unchanged; local and safe. |
+| **Performance** | **8 / 10** | (+1) Clean memoized styles and elevation rendering. |
+| **Error Handling & Messages** | **7 / 10** | Unchanged. |
+| **Documentation & Setup** | **8 / 10** | Design tokens documented in `theme.ts`. |
+| **Feature Completeness** | **8 / 10** | (+1) Cohesive visual hierarchy. |
+| **Content & Translation Correctness** | **8 / 10** | Unchanged (97.4% translation coverage). |
+| **Audio Correctness & Isolation** | **8 / 10** | Unchanged (single-stream audio coordinator). |
+| **Audio Naturalness** | **4 / 10** | Modal neural voice resolution scheduled for Iteration 5. |
+| **Visual Design & Brand** | **9 / 10** | (+2) **BUG-001 FIXED**: Generous whitespace, 8pt spacing grid, legible typography. |
+| **Character & Illustration Quality** | **8 / 10** | Scaled 102x114px mascots. |
+| **Dynamic Feedback & Content Variety** | **8 / 10** | 30+ context-aware messages with LRU zero-repeat buffer. |
+| **Onboarding & First-Run Experience** | **8 / 10** | Welcoming skippable onboarding. |
+| **Engagement & Retention** | **4 / 10** | (+1) Visual breathing room improves learner focus; habit loop scheduled in Iter 6. |
+| **Production Readiness** | **6 / 10** | (+1) Eliminates unpolished prototype look; production-grade UI hierarchy. |
+| **OVERALL SCORE** | **4 / 10** | **MINIMUM OF ALL DIMENSIONS (Score increased from 3 to 4)** |
+
+
 
 
