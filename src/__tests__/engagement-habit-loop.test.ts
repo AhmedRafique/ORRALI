@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { Progress } from '../types';
-import { emptyProgress, isDailyGoalMet, checkStreakOnLaunch } from '../streak';
+import { emptyProgress, isDailyGoalMet, checkStreakOnLaunch, dayKey } from '../streak';
 import { claimDailySpark, isDailySparkClaimed } from '../wordOfDay';
 
 describe('Engagement Habit Loops & Learner Modes (BUG-010 / OWN-10 TDD)', () => {
@@ -51,7 +51,7 @@ describe('Engagement Habit Loops & Learner Modes (BUG-010 / OWN-10 TDD)', () => 
   it('safely preserves streak across single missed day using streak shield freeze', () => {
     const twoDaysAgo = new Date();
     twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
-    const twoDaysAgoKey = twoDaysAgo.toISOString().split('T')[0];
+    const twoDaysAgoKey = dayKey(twoDaysAgo);
 
     const progressWithShield: Progress = {
       ...emptyProgress(),

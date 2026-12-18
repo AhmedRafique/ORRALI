@@ -118,12 +118,12 @@
 
 *(8pt grid design system tokens, vector mascot emotion states, streak protection shields, and 5-tier cultural leagues.)*
 
-- [ ] T036 [REQ-014] Implement 8pt grid layout tokens, color palettes, typography scales, and minimum touch target geometry (>= 48x48dp) — `src/theme.ts` — Validate: `npm run typecheck`
-- [ ] T037 [P] [REQ-015] Implement articulated mascot companion emotion states (idle, encouraging, celebrating, thinking), speech bubbles, and animation state transitions — `src/companion/`, `src/personas/` — Validate: `npm run typecheck`
-- [ ] T038 [P] [REQ-016] Implement streak shield freeze protection, 5-tier cultural leagues (Bronze to Diamond), weekly quests, and milestone badges — `src/leagues.ts`, `src/quests.ts`, `src/badges.ts`, `src/streak.ts` — Validate: `npm run typecheck`
-- [ ] T039 [REQ-014] Unit test verifying design system tokens, touch target dimensions, and visual hierarchy constants — `src/__tests__/design-system.test.ts` — Validate: `npx tsx --test src/__tests__/design-system.test.ts`
-- [ ] T040 [P] [REQ-015] Unit test verifying mascot emotion state machine triggers, contextual feedback delivery, and persona behaviors — `src/__tests__/dynamic-feedback.test.ts`, `src/__tests__/animated-companion.test.ts` — Validate: `npx tsx --test src/__tests__/dynamic-feedback.test.ts src/__tests__/animated-companion.test.ts`
-- [ ] T041 [P] [REQ-016] Unit test verifying gamification league promotions, streak freeze consumption, and weekly quest reward fulfillment — `src/__tests__/leagues.test.ts`, `src/__tests__/quests.test.ts`, `src/__tests__/streak-vault.test.ts` — Validate: `npx tsx --test src/__tests__/leagues.test.ts src/__tests__/quests.test.ts src/__tests__/streak-vault.test.ts`
+- [x] T036 [REQ-014] Implement 8pt grid layout tokens, color palettes, typography scales, and minimum touch target geometry (>= 48x48dp) — `src/theme.ts` — Validate: `npm run typecheck`
+- [x] T037 [P] [REQ-015] Implement articulated mascot companion emotion states (idle, encouraging, celebrating, thinking), speech bubbles, and animation state transitions — `src/companion/`, `src/personas/` — Validate: `npm run typecheck`
+- [x] T038 [P] [REQ-016] Implement streak shield freeze protection, 5-tier cultural leagues (Bronze to Diamond), weekly quests, and milestone badges — `src/leagues.ts`, `src/quests.ts`, `src/badges.ts`, `src/streak.ts` — Validate: `npm run typecheck`
+- [x] T039 [REQ-014] Unit test verifying design system tokens, touch target dimensions, and visual hierarchy constants — `src/__tests__/design-system.test.ts` — Validate: `npx tsx --test src/__tests__/design-system.test.ts`
+- [x] T040 [P] [REQ-015] Unit test verifying mascot emotion state machine triggers, contextual feedback delivery, and persona behaviors — `src/__tests__/dynamic-feedback.test.ts`, `src/__tests__/animated-companion.test.ts` — Validate: `npx tsx --test src/__tests__/dynamic-feedback.test.ts src/__tests__/animated-companion.test.ts`
+- [x] T041 [P] [REQ-016] Unit test verifying gamification league promotions, streak freeze consumption, and weekly quest reward fulfillment — `src/__tests__/leagues.test.ts`, `src/__tests__/quests.test.ts`, `src/__tests__/streak-vault.test.ts` — Validate: `npx tsx --test src/__tests__/leagues.test.ts src/__tests__/quests.test.ts src/__tests__/streak-vault.test.ts`
 
 ---
 
