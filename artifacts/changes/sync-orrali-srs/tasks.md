@@ -131,16 +131,16 @@
 
 *(Multi-profile management, arithmetic parent security gate, quiet hours curfew, COPPA child privacy boundaries, and ethical monetization firewall.)*
 
-- [ ] T042 [REQ-002] Implement guided onboarding flow with age-band gate and multi-profile registry supporting up to 6 isolated learner profiles — `src/parentDashboard.ts` — Validate: `npm run typecheck`
-- [ ] T043 [REQ-029] Implement arithmetic parent challenge generator (a * b - c), 30-second TTL verification token, and 3-attempt cooldown lockout — `src/parentDashboard.ts` — Validate: `npm run typecheck`
-- [ ] T044 [REQ-017] Implement parent dashboard oversight, quiet hours curfew schedule enforcement, and daily screen-time limit tracking — `src/parentDashboard.ts` — Validate: `npm run typecheck`
-- [ ] T045 [REQ-021] Implement COPPA, GDPR, and Law 151 zero-PII data quarantine, local-only progress storage, and consent audit logging — `src/parentDashboard.ts`, `src/events.ts` — Validate: `npm run typecheck`
-- [ ] T046 [REQ-025] Implement ethical monetization perimeter preventing in-app purchases, advertisements, and commercial upsells on child profiles — `src/parentDashboard.ts` — Validate: `npm run typecheck`
-- [ ] T047 [REQ-002] Unit test verifying guided onboarding walkthrough, maximum 6-profile capacity limit, and isolated profile state — `src/__tests__/onboarding-flow.test.ts` — Validate: `npx tsx --test src/__tests__/onboarding-flow.test.ts`
-- [ ] T048 [P] [REQ-029] Unit test verifying arithmetic parent gate challenge generation, solution verification, token TTL expiry, and lockout cooldown — `src/__tests__/parent-teacher-dashboard.test.ts` — Validate: `npx tsx --test src/__tests__/parent-teacher-dashboard.test.ts`
-- [ ] T049 [P] [REQ-017] Unit test verifying parent dashboard metrics, quiet hours curfew cutoff, and screen time duration alerts — `src/__tests__/parent-teacher-dashboard.test.ts` — Validate: `npx tsx --test src/__tests__/parent-teacher-dashboard.test.ts`
-- [ ] T050 [P] [REQ-021] Unit test verifying child privacy protections, COPPA zero-PII data quarantine, and local-only persistence guarantees — `src/__tests__/parent-teacher-dashboard.test.ts` — Validate: `npx tsx --test src/__tests__/parent-teacher-dashboard.test.ts`
-- [ ] T051 [P] [REQ-025] Unit test verifying commercial monetization firewall, suppression of ad networks, and external link protection — `src/__tests__/parent-teacher-dashboard.test.ts` — Validate: `npx tsx --test src/__tests__/parent-teacher-dashboard.test.ts`
+- [x] T042 [REQ-002] Implement guided onboarding flow with age-band gate and multi-profile registry supporting up to 6 isolated learner profiles — `src/parentDashboard.ts` — Validate: `npm run typecheck`
+- [x] T043 [REQ-029] Implement arithmetic parent challenge generator (a * b - c), 30-second TTL verification token, and 3-attempt cooldown lockout — `src/parentDashboard.ts` — Validate: `npm run typecheck`
+- [x] T044 [REQ-017] Implement parent dashboard oversight, quiet hours curfew schedule enforcement, and daily screen-time limit tracking — `src/parentDashboard.ts` — Validate: `npm run typecheck`
+- [x] T045 [REQ-021] Implement COPPA, GDPR, and Law 151 zero-PII data quarantine, local-only progress storage, and consent audit logging — `src/parentDashboard.ts`, `src/events.ts` — Validate: `npm run typecheck`
+- [x] T046 [REQ-025] Implement ethical monetization perimeter preventing in-app purchases, advertisements, and commercial upsells on child profiles — `src/parentDashboard.ts` — Validate: `npm run typecheck`
+- [x] T047 [REQ-002] Unit test verifying guided onboarding walkthrough, maximum 6-profile capacity limit, and isolated profile state — `src/__tests__/onboarding-flow.test.ts` — Validate: `npx tsx --test src/__tests__/onboarding-flow.test.ts`
+- [x] T048 [P] [REQ-029] Unit test verifying arithmetic parent gate challenge generation, solution verification, token TTL expiry, and lockout cooldown — `src/__tests__/parent-teacher-dashboard.test.ts` — Validate: `npx tsx --test src/__tests__/parent-teacher-dashboard.test.ts`
+- [x] T049 [P] [REQ-017] Unit test verifying parent dashboard metrics, quiet hours curfew cutoff, and screen time duration alerts — `src/__tests__/parent-teacher-dashboard.test.ts` — Validate: `npx tsx --test src/__tests__/parent-teacher-dashboard.test.ts`
+- [x] T050 [P] [REQ-021] Unit test verifying child privacy protections, COPPA zero-PII data quarantine, and local-only persistence guarantees — `src/__tests__/parent-teacher-dashboard.test.ts` — Validate: `npx tsx --test src/__tests__/parent-teacher-dashboard.test.ts`
+- [x] T051 [P] [REQ-025] Unit test verifying commercial monetization firewall, suppression of ad networks, and external link protection — `src/__tests__/parent-teacher-dashboard.test.ts` — Validate: `npx tsx --test src/__tests__/parent-teacher-dashboard.test.ts`
 
 ---
 
