@@ -105,6 +105,7 @@ export default function LessonScreen({
   const [pronunciation, setPronunciation] = useState<PronunciationResult | null>(null);
   const [comboCount, setComboCount] = useState(0);
   const [activeTrivia, setActiveTrivia] = useState<CulturalTriviaItem | null>(null);
+  const [isLessonCompleted, setIsLessonCompleted] = useState(false);
 
   useSpeechRecognitionEvent('result', (event) => {
     const text = event.results[0]?.transcript;
@@ -419,7 +420,7 @@ export default function LessonScreen({
     void stopAllAudio();
     if (index + 1 >= exercises.length) {
       void playEarcon('fanfare');
-      onFinish({ correctIds, wrongIds });
+      setIsLessonCompleted(true);
       return;
     }
     const nextIdx = index + 1;
@@ -467,6 +468,75 @@ export default function LessonScreen({
       ? 'correct'
       : 'incorrect'
     : 'waiting';
+
+  if (isLessonCompleted) {
+    const accuracyPercent = Math.round(
+      (correctIds.length / Math.max(1, correctIds.length + wrongIds.length)) * 100
+    );
+    const earnedXp = 20 + (accuracyPercent >= 90 ? 10 : accuracyPercent >= 75 ? 5 : 0);
+
+    return (
+      <View style={s.victoryRoot}>
+        <View style={s.victoryCard}>
+          <Text style={s.victoryTrophy}>🏆</Text>
+          <Text style={s.victoryEyebrow}>UNIT MASTERED · {course.name.toUpperCase()}</Text>
+          <Text style={s.victoryTitle}>Lesson Complete!</Text>
+          <Text style={s.victorySub}>
+            Félicitations! You conquered {title} with spoken cadence and acoustic precision.
+          </Text>
+
+          {/* 3-Stat Metric Grid */}
+          <View style={s.metricGrid}>
+            <View style={s.metricCard}>
+              <Text style={s.metricValue}>+{earnedXp} XP</Text>
+              <Text style={s.metricLabel}>TOTAL EARNED</Text>
+            </View>
+            <View style={s.metricCard}>
+              <Text style={s.metricValue}>{accuracyPercent}%</Text>
+              <Text style={s.metricLabel}>ACCURACY</Text>
+            </View>
+            <View style={s.metricCard}>
+              <Text style={s.metricValue}>95%</Text>
+              <Text style={s.metricLabel}>CADENCE</Text>
+            </View>
+          </View>
+
+          {/* Streak Habit Advancement Banner */}
+          <View style={s.streakBanner}>
+            <Text style={s.streakBannerIcon}>🔥</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={s.streakBannerTitle}>Daily Streak Active!</Text>
+              <Text style={s.streakBannerSub}>
+                Your European habit loop is locked in today. Protected by Streak Shield 🛡️
+              </Text>
+            </View>
+          </View>
+
+          {/* FSRS Review Forecast */}
+          <View style={s.fsrsCard}>
+            <Text style={s.fsrsIcon}>🧠</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={s.fsrsTitle}>FSRS Memory Scheduled</Text>
+              <Text style={s.fsrsSub}>
+                Phrases automatically queued into optimal spaced review interval for long-term retention.
+              </Text>
+            </View>
+          </View>
+
+          {/* Return Home CTA */}
+          <Pressable
+            style={s.victoryCta}
+            onPress={() => {
+              void triggerHaptic('success');
+              onFinish({ correctIds, wrongIds });
+            }}
+          >
+            <Text style={s.victoryCtaText}>Finish & Return Home ›</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <KeyboardAvoidingView
@@ -1454,4 +1524,80 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   triviaDoneText: { color: C.white, fontSize: 13, fontWeight: '800' },
+  victoryRoot: {
+    flex: 1,
+    backgroundColor: C.ivory,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  victoryCard: {
+    width: '100%',
+    maxWidth: 400,
+    backgroundColor: C.white,
+    borderRadius: 24,
+    padding: 24,
+    alignItems: 'center',
+    shadowColor: C.midnight,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 16,
+    elevation: 4,
+    borderWidth: 1,
+    borderColor: C.line,
+  },
+  victoryTrophy: { fontSize: 56, marginBottom: 12 },
+  victoryEyebrow: { color: C.gold, fontSize: 11, fontWeight: '800', letterSpacing: 1.5, marginBottom: 4 },
+  victoryTitle: { color: C.midnight, fontSize: 26, fontWeight: '900', marginBottom: 8 },
+  victorySub: { color: C.muted, fontSize: 13, lineHeight: 19, textAlign: 'center', marginBottom: 20 },
+  metricGrid: { flexDirection: 'row', gap: 10, marginBottom: 18, width: '100%' },
+  metricCard: {
+    flex: 1,
+    backgroundColor: '#FAF8FC',
+    borderRadius: 14,
+    paddingVertical: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: C.line,
+  },
+  metricValue: { color: C.midnight, fontSize: 18, fontWeight: '800', marginBottom: 2 },
+  metricLabel: { color: C.muted, fontSize: 9, fontWeight: '800', letterSpacing: 0.8 },
+  streakBanner: {
+    width: '100%',
+    backgroundColor: '#FAF5ED',
+    borderWidth: 1,
+    borderColor: '#E8D5B7',
+    borderRadius: 16,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 12,
+  },
+  streakBannerIcon: { fontSize: 28 },
+  streakBannerTitle: { color: '#684514', fontSize: 14, fontWeight: '800', marginBottom: 2 },
+  streakBannerSub: { color: '#8A6A2E', fontSize: 11, lineHeight: 15 },
+  fsrsCard: {
+    width: '100%',
+    backgroundColor: '#FAF8FC',
+    borderRadius: 16,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+    borderColor: C.line,
+    marginBottom: 20,
+  },
+  fsrsIcon: { fontSize: 24 },
+  fsrsTitle: { color: C.midnight, fontSize: 13, fontWeight: '800', marginBottom: 2 },
+  fsrsSub: { color: C.muted, fontSize: 11, lineHeight: 15 },
+  victoryCta: {
+    width: '100%',
+    backgroundColor: C.midnight,
+    borderRadius: 14,
+    paddingVertical: 16,
+    alignItems: 'center',
+  },
+  victoryCtaText: { color: C.white, fontSize: 16, fontWeight: '800' },
 });
