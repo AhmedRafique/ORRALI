@@ -159,3 +159,19 @@ export function getWordOfTheDay(courseCode: LangCode, date = new Date()): DailyS
 export function isDailySparkClaimed(progress: Progress, todayKey: string): boolean {
   return progress.dailySparkClaimedDay === todayKey;
 }
+
+/**
+ * Claims today's daily spark bonus (+5 XP) and records the claim date.
+ * Acts as the instant first-60-seconds engagement hook.
+ */
+export function claimDailySpark(progress: Progress, todayKey: string, bonusXp = 5): Progress {
+  if (isDailySparkClaimed(progress, todayKey)) return progress;
+
+  return {
+    ...progress,
+    xp: progress.xp + bonusXp,
+    dailyXp: (progress.dailyXpDay === todayKey ? progress.dailyXp : 0) + bonusXp,
+    dailyXpDay: todayKey,
+    dailySparkClaimedDay: todayKey,
+  };
+}

@@ -100,6 +100,8 @@ CEFR Synthesis Exams & Gold Diplomas] as MilestoneModal
 3-Minute Fast-Track SM-2 Deck] as ExpressModal
     [StreakVaultModal
 Streak Freeze Shields & 3-Question Recharge Sprint] as StreakVaultModalView
+    [GoalCelebrationModal
+Daily Goal Fanfare, Trophy Burst & Learner Modes] as GoalCelebrationModalView
   }
 
   package "Animated Companion & In-Lesson Engagement" {

@@ -78,3 +78,12 @@ export function getEffectiveStreak(p: Progress, now = new Date()): number {
 
   return 0;
 }
+
+export function isDailyGoalMet(p: Progress): boolean {
+  const goal = p.dailyGoal || 20;
+  return p.xp >= goal;
+}
+
+export function checkStreakOnLaunch(p: Progress, now = new Date()): number {
+  return getEffectiveStreak(p, now);
+}

@@ -11,6 +11,7 @@ import { Course, Exercise, GrammarCapsule, LangCode, Progress, StoryScenario } f
 import ExpressReviewModal from './ExpressReviewModal';
 import StreakVaultModal from './StreakVaultModal';
 import LeaguesModal from './LeaguesModal';
+import GoalCelebrationModal from './GoalCelebrationModal';
 import { resolveLeagueTier } from '../leagues';
 import WorldMapView from '../world/WorldMapView';
 import { InteractiveMapBuilding } from '../world/types';
@@ -44,6 +45,7 @@ interface Props {
   onCompleteExpressReview?: (result: { correctIds: string[]; wrongIds: string[]; earnedXp: number }) => void;
   onNavigateToPractice?: () => void;
   onRechargeShield?: () => void;
+  onSetLearnerMode?: (mode: 'kid' | 'adult_pro' | 'standard') => void;
 }
 
 export default function HomeScreen({
@@ -59,6 +61,7 @@ export default function HomeScreen({
   onCompleteExpressReview,
   onNavigateToPractice,
   onRechargeShield,
+  onSetLearnerMode,
 }: Props) {
   const [activeCapsule, setActiveCapsule] = useState<GrammarCapsule | null>(null);
   const [activeStory, setActiveStory] = useState<StoryScenario | null>(null);
@@ -68,6 +71,7 @@ export default function HomeScreen({
   const [isExpressReviewOpen, setIsExpressReviewOpen] = useState(false);
   const [isStreakVaultOpen, setIsStreakVaultOpen] = useState(false);
   const [isLeaguesOpen, setIsLeaguesOpen] = useState(false);
+  const [isGoalCelebrationOpen, setIsGoalCelebrationOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
 
   const today = dayKey(new Date());
@@ -294,11 +298,21 @@ export default function HomeScreen({
           <View style={[s.trackFill, { width: `${goalProgress * 100}%` }]} />
         </View>
         <View style={s.goalBottom}>
-          <Text style={s.goalHint}>
-            {goalProgress >= 1
-              ? 'Daily goal complete. Excellent work!'
-              : `${Math.max(0, goal - todayXp)} XP left to reach your goal`}
-          </Text>
+          {goalProgress >= 1 ? (
+            <Pressable
+              style={s.celebratePill}
+              onPress={() => {
+                void triggerHaptic('success');
+                setIsGoalCelebrationOpen(true);
+              }}
+            >
+              <Text style={s.celebratePillText}>🎉 Goal Met · Celebrate 🏆</Text>
+            </Pressable>
+          ) : (
+            <Text style={s.goalHint}>
+              {`${Math.max(0, goal - todayXp)} XP left to reach your goal`}
+            </Text>
+          )}
           <View style={s.goalControls}>
             {[10, 20, 30].map((v) => (
               <Pressable
@@ -699,6 +713,15 @@ export default function HomeScreen({
         progress={progress}
         onClose={() => setIsLeaguesOpen(false)}
       />
+
+      {/* Daily Habit Goal Celebration Modal */}
+      <GoalCelebrationModal
+        visible={isGoalCelebrationOpen}
+        progress={progress}
+        course={course}
+        onClose={() => setIsGoalCelebrationOpen(false)}
+        onSetLearnerMode={onSetLearnerMode}
+      />
     </ScrollView>
   );
 }
@@ -825,6 +848,19 @@ const s = StyleSheet.create({
   trackFill: { height: 8, backgroundColor: C.gold, borderRadius: 4 },
   goalBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   goalHint: { color: C.muted, fontSize: 12, flex: 1 },
+  celebratePill: {
+    backgroundColor: '#FAF5ED',
+    borderWidth: 1.5,
+    borderColor: '#E8D5B7',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  celebratePillText: {
+    color: '#8A6A2E',
+    fontSize: 12,
+    fontWeight: '800',
+  },
   goalControls: { flexDirection: 'row', gap: 6 },
   goalChoice: {
     paddingHorizontal: 10,

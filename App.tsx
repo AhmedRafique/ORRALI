@@ -835,6 +835,10 @@ export default function App() {
                 onPickCourse={pickCourse}
                 onStartLesson={startLesson}
                 onSetDailyGoal={(goal) => updateProgress({ ...progress, dailyGoal: goal })}
+                onSetLearnerMode={(mode) => {
+                  const current = progress ?? emptyProgress();
+                  updateProgress({ ...current, learnerMode: mode });
+                }}
                 onCompleteStory={completeStory}
                 onClaimDailySpark={claimDailySpark}
                 onCompleteExpressReview={completeExpressReview}

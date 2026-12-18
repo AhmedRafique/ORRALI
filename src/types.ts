@@ -199,9 +199,10 @@ export interface Progress {
   checkpoints?: Record<string, LessonCheckpoint>;
   badges?: Record<string, number>;
   diplomas?: Record<string, number>;
-  dailySparkClaimedDay?: string;
-  completedMissions?: Record<string, number>;
   hasCompletedOnboarding?: boolean;
+  dailySparkClaimedDay?: string;
+  learnerMode?: 'kid' | 'adult_pro' | 'standard';
+  completedMissions?: Record<string, number>;
 }
 
 export type LearningActivityKind =

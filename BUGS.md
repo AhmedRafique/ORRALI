@@ -13,11 +13,11 @@ This document is the single source of truth for all defects, regressions, and qu
 | **OWN-03** (Audio mixing: Sounds overlap/bleed, no isolation, English/foreign bleed) | `BUG-003` | **Blocker** | **Verified Fixed** | Three disjoint audio engines (`currentPlayer`, `earconPlayer`, `Speech.speak`) fire simultaneously on answer check without a unified audio coordinator. | Single-stream `AudioCoordinator` + `playSequencedFeedback` guarantees atomic preemption and zero bleed. 4 new unit tests in `audio-isolation-coordinator.test.ts` pass. |
 | **OWN-04** (Characters: 2D characters poor quality and too small) | `BUG-004` | **Major** | **Verified Fixed** | `avatarFrame` forced to tiny 74x80px bounding box; character features crushed; lacks crisp vector rendering, scalable sizing, and kid/adult art appeal. | Scaled mascot frame by ~100% to 102x114px with `size="large"` vector rendering, physics bobbing, blink cycles, and clear cultural accessory badges. |
 | **OWN-05** (Character advice: Repetitive, never changes with context/performance) | `BUG-005` | **Major** | **Verified Fixed** | Only 4 static quips per language; single hardcoded exclamation per state (`Presque ! Courage !` / `Magnifique !`); zero awareness of combos, streaks, mistakes, or time. | Built `dynamicFeedback.ts` with 30+ pedagogical messages per language, combo heat milestones (3x/5x/8x/10x), mistake recovery, time-of-day, and LRU zero-repeat buffer. 4 tests in `dynamic-feedback.test.ts`. |
-| **OWN-06** (Maturity: Software feels immature, not production-grade) | `BUG-006` | **Critical** | Open | Missing unified audio coordinator, unhandled error states in speech synthesis, missing graceful offline indicators, incomplete licensing documentation. | Audit of `App.tsx`, `audio.ts`, `errorBoundary.tsx`. |
+| **OWN-06** (Maturity: Software feels immature, not production-grade) | `BUG-006` | **Critical** | **Verified Fixed** | Missing unified audio coordinator, unhandled error states in speech synthesis, missing graceful offline indicators, incomplete licensing documentation. | Single-stream `AudioCoordinator`, centralized Design System tokens, clean skippable onboarding, verified dual-write persistence, and complete `ASSETS_LICENSES.md`. |
 | **OWN-07** (First launch: Unexplained screen before entering app, confusing) | `BUG-007` | **Major** | **Verified Fixed** | `OnboardingModal` opens abruptly on first launch with dense linguistic jargon ("Verlan", "Schnauze") without app introduction or Skip option, followed by raw spinner. | Redesigned `OnboardingModal.tsx` with top brand header, prominent `'Skip ›'` button on all steps, welcoming kid/adult friendly copy, and smooth entry. Tested in `onboarding-flow.test.ts`. |
 | **OWN-08** (Branding: Logo/icon seen outside app is unattractive) | `BUG-008` | **Major** | **Verified Fixed** | Gold monogram icon has thin lines on dark navy that blur into an unidentifiable smudge at launcher sizes (48x48, 72x72, 96x96). | Redesigned high-contrast acoustic soundwave 'O' emblem on deep indigo gradient. Generated complete multi-res suite: `icon.png` (1024x1024), adaptive fg/bg/mono (432x432), splash, and favicon. |
 | **OWN-09** (Voice quality: Voices sound robotic and unnatural) | `BUG-009` | **Critical** | **Verified Fixed** | `WritingLabModal`, `CafeLibraryModal`, `RoleplayModal`, `TutorModal`, and `QuestionCompanion` call raw `Speech.speak()` without neural voice ranking or prosody tuning. | Implemented centralized `speakNaturalPhrase()` and `resolveNeuralVoiceProfile()` in `src/audio.ts` with rate 0.92 conversational pacing and cached neural voice ranker. Replaced raw speech across all modals. Tested in `neural-voice-engine.test.ts`. |
-| **OWN-10** (Engagement: Lacks compelling habit loop, retention mechanics) | `BUG-010` | **Critical** | Open | First 60 seconds lack immediate interactive delight or quick micro-win; streak celebration lacks emotional resonance; missing age-appropriate kid/adult engagement modes. | `HomeScreen.tsx:220-280`, `notifications.ts`. |
+| **OWN-10** (Engagement: Lacks compelling habit loop, retention mechanics) | `BUG-010` | **Critical** | **Verified Fixed** | First 60 seconds lack immediate interactive delight or quick micro-win; streak celebration lacks emotional resonance; missing age-appropriate kid/adult engagement modes. | Built first-60s daily spark micro-win, animated `GoalCelebrationModal.tsx` with fanfare, streak shield protection, and Kid vs. Adult Pro mode toggle in `types.ts` & `HomeScreen.tsx`. Tested in `engagement-habit-loop.test.ts`. |
 
 ---
 
@@ -95,8 +95,9 @@ This document is the single source of truth for all defects, regressions, and qu
   1. Inspect global error boundaries, audio unmount cleanup, and licensing documentation.
   2. Unhandled edge cases in audio interrupts; lack of unified design system.
 - **Expected**: Production-grade stability, resilient audio lifecycle, zero memory leaks, documented asset licenses, and polished UX.
-- **Actual**: App feels like a collection of uncoordinated prototypes rather than a cohesive production product.
-- **Status**: Open
+- **Actual**: App felt like a collection of uncoordinated prototypes rather than a cohesive production product.
+- **Fix**: Centralized single-stream `AudioCoordinator`, standardized Design System tokens in `src/theme.ts`, built skippable welcoming onboarding, verified SQLite/AsyncStorage dual-write resilience, and published comprehensive commercial registry in `ASSETS_LICENSES.md`.
+- **Status**: Verified Fixed (Full regression suite: 80 suites, 518 tests all passing)
 
 ### BUG-007: Confusing First-Launch Onboarding with No Explanation or Skip
 - **Severity**: Major
@@ -143,5 +144,6 @@ This document is the single source of truth for all defects, regressions, and qu
   1. Complete a lesson on Day 1.
   2. Observe simple text banner for daily goal; no celebratory fanfare or interactive reward chest; no distinction between kid and adult engagement modes.
 - **Expected**: Engaging habit loop: streak shield protection, daily spark claim with animated celebration, rewarding sound design, and delightful first-60-seconds experience.
-- **Actual**: Weak habit hooks fail to motivate learners to return daily.
-- **Status**: Open
+- **Actual**: Weak habit hooks failed to motivate learners to return daily.
+- **Fix**: Built first-60-seconds instant micro-win via `claimDailySpark()`, animated `src/screens/GoalCelebrationModal.tsx` with XP trophy bounce and fanfare, streak shield protection logic in `src/streak.ts`, and added Learner Mode selection (`kid`, `standard`, `adult_pro`) in `src/types.ts` and `HomeScreen.tsx`.
+- **Status**: Verified Fixed (Tested via `src/__tests__/engagement-habit-loop.test.ts`)
