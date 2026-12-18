@@ -52,10 +52,10 @@
 
 *(Master bilingual dictionaries, semantic exploration clusters, and 100% tap-to-inspect sentence anatomy token breakdown.)*
 
-- [ ] T012 [REQ-004] Implement master bilingual lexicon registry, CEFR level tagging, semantic word exploration clusters, and contextual examples — `src/lexicon.ts`, `src/anatomy/lexiconData.ts` — Validate: `npm run typecheck`
-- [ ] T013 [REQ-028] Implement 100% tap-to-inspect sentence anatomy parser with token decomposition, contraction resolution, and grammatical gender/case tags — `src/anatomy.ts` — Validate: `npm run typecheck`
-- [ ] T014 [REQ-004] Unit test verifying master lexicon completeness, semantic associations, and bilingual definition resolution — `src/__tests__/lexicon.test.ts`, `src/__tests__/domain-lexicon.test.ts` — Validate: `npx tsx --test src/__tests__/lexicon.test.ts src/__tests__/domain-lexicon.test.ts`
-- [ ] T015 [P] [REQ-028] Unit test verifying 100% lexical anatomy token breakdown, contraction handling, and grammatical tag accuracy across all curriculum phrases — `src/__tests__/anatomy.test.ts` — Validate: `npx tsx --test src/__tests__/anatomy.test.ts`
+- [x] T012 [REQ-004] Implement master bilingual lexicon registry, CEFR level tagging, semantic word exploration clusters, and contextual examples — `src/lexicon.ts`, `src/anatomy/lexiconData.ts` — Validate: `npm run typecheck`
+- [x] T013 [REQ-028] Implement 100% tap-to-inspect sentence anatomy parser with token decomposition, contraction resolution, and grammatical gender/case tags — `src/anatomy.ts` — Validate: `npm run typecheck`
+- [x] T014 [REQ-004] Unit test verifying master lexicon completeness, semantic associations, and bilingual definition resolution — `src/__tests__/lexicon.test.ts`, `src/__tests__/domain-lexicon.test.ts` — Validate: `npx tsx --test src/__tests__/lexicon.test.ts src/__tests__/domain-lexicon.test.ts`
+- [x] T015 [P] [REQ-028] Unit test verifying 100% lexical anatomy token breakdown, contraction handling, and grammatical tag accuracy across all curriculum phrases — `src/__tests__/anatomy.test.ts` — Validate: `npx tsx --test src/__tests__/anatomy.test.ts`
 
 ---
 
