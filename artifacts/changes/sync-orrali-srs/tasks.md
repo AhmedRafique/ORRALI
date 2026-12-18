@@ -98,8 +98,8 @@
 
 *(25 multi-modal exercise activity types, pedagogical distractor uniqueness validation, and fuzzy string match normalization.)*
 
-- [ ] T030 [REQ-011] Implement 25 multi-modal exercise activity types, distractor generator with strict uniqueness constraints, and fuzzy diacritic/punctuation normalizer — `src/exercises.ts`, `src/textMatch.ts` — Validate: `npm run typecheck`
-- [ ] T031 [REQ-011] Unit test verifying exercise distractor uniqueness, zero duplicated options, scramble mechanics, and fuzzy match tolerance — `src/__tests__/pedagogical-distractors.test.ts`, `src/__tests__/scramble.test.ts`, `src/__tests__/lesson-logic.test.ts` — Validate: `npx tsx --test src/__tests__/pedagogical-distractors.test.ts src/__tests__/scramble.test.ts src/__tests__/lesson-logic.test.ts`
+- [x] T030 [REQ-011] Implement 25 multi-modal exercise activity types, distractor generator with strict uniqueness constraints, and fuzzy diacritic/punctuation normalizer — `src/exercises.ts`, `src/textMatch.ts` — Validate: `npm run typecheck`
+- [x] T031 [REQ-011] Unit test verifying exercise distractor uniqueness, zero duplicated options, scramble mechanics, and fuzzy match tolerance — `src/__tests__/pedagogical-distractors.test.ts`, `src/__tests__/scramble.test.ts`, `src/__tests__/lesson-logic.test.ts` — Validate: `npx tsx --test src/__tests__/pedagogical-distractors.test.ts src/__tests__/scramble.test.ts src/__tests__/lesson-logic.test.ts`
 
 ---
 
