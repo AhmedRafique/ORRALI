@@ -2,11 +2,10 @@
   "expo": {
     "name": "ORRALI",
     "slug": "orrali",
-    "version": "10.1.1",
+    "version": "10.1.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "splash": {
-      "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#FAF8FC"
     },
@@ -30,7 +29,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.orrali.app",
-      "versionCode": 28,
+      "versionCode": 29,
       "allowBackup": true
     },
     "plugins": [

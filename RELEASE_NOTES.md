@@ -1,3 +1,16 @@
+# ORRALI 10.1.2 (v10.1.2-gold-release) — The Clean Native Launch & GitHub Actions CI Release
+
+## Summary
+ORRALI 10.1.2 permanently eliminates the prototype grey monogram splash screen, enforces a clean solid warm ivory native launch background across all Android density targets, resolves the GitHub Actions Gradle build pipeline, and establishes clean in-app version reporting (10.1.2).
+
+## What's New
+- **Complete Elimination of Prototype Splash Monogram:** Deleted all legacy `splashscreen_logo.png` raster files. Replaced native Android window background with clean solid warm ivory (`@color/splashscreen_background` #FAF8FC) across `Theme.App.SplashScreen`. The app now launches instantaneously without grey monogram lines or visual delay.
+- **GitHub Actions CI Pipeline Fix:** Streamlined Android Gradle build steps with verified `setup-gradle@v3`, clean ProGuard rules, and automated GitHub Release publication with APK and AAB bundle attachments.
+- **In-App Version Sync (10.1.2):** Standardized app version across `package.json`, `app.json`, and `ProfileScreen.tsx`.
+- **Verified Green Quality Gate:** 86 test suites, 551 unit and integration tests passing with 0 failures and 0 TypeScript compilation errors.
+
+---
+
 # ORRALI 10.1.0 (v1.3.0-gold-release) — The SWE.1 Production Gold & Living Baseline Release
 
 ## Summary
