@@ -59,6 +59,16 @@ jobs:
         run: |
           npx expo prebuild --platform android --clean --no-install
           rm -f android/app/src/main/res/drawable-*/splashscreen_logo.png || true
+          cat << 'EOF' > android/app/src/main/res/drawable/splashscreen_logo.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <color xmlns:android="http://schemas.android.com/apk/res/android"
+              android:color="@color/splashscreen_background" />
+          EOF
+          cat << 'EOF' > android/app/src/main/res/drawable/ic_launcher_background.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <color xmlns:android="http://schemas.android.com/apk/res/android"
+              android:color="@color/splashscreen_background" />
+          EOF
           sed -i 's|@drawable/splashscreen_logo|@color/splashscreen_background|g' android/app/src/main/res/values/styles.xml || true
 
       - name: Configure Android Proguard Rules for SQLite, Audio and AsyncStorage
@@ -71,6 +81,8 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
+        with:
+          cache-disabled: true
 
       - name: Build Android Release APK & Google Play AAB Bundle
         run: |
