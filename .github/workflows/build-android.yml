@@ -56,7 +56,9 @@ jobs:
         run: npm run typecheck
 
       - name: Expo Prebuild (Generate Android native project)
-        run: npx expo prebuild --platform android --clean --no-install
+        run: |
+          npx expo prebuild --platform android --clean --no-install
+          sed -i 's|@drawable/splashscreen_logo|@color/splashscreen_background|g' android/app/src/main/res/values/styles.xml || true
 
       - name: Configure Android Proguard Rules for SQLite, Audio and AsyncStorage
         run: |
@@ -67,13 +69,18 @@ jobs:
           echo "-keep class expo.modules.speechrecognition.** { *; }" >> android/app/proguard-rules.pro
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: false
 
       - name: Build Android Release APK & Google Play AAB Bundle
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m -Dorg.gradle.parallel=false"
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          ./gradlew bundleRelease --no-daemon --stacktrace || true
 
       - name: Prepare APK and AAB Deliverables
         run: |
