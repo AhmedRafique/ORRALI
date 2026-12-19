@@ -223,6 +223,10 @@ const GENDER_DICTIONARY: Record<
       'madre',
     ]),
   },
+  en: {
+    masculine: new Set(['he', 'him', 'his', 'man', 'boy', 'father', 'brother', 'king', 'actor', 'gentleman']),
+    feminine: new Set(['she', 'her', 'hers', 'woman', 'girl', 'mother', 'sister', 'queen', 'actress', 'lady']),
+  },
 };
 
 /**

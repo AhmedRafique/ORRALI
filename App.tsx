@@ -9,7 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { courses } from './src/content';
+import { courses, allCourses } from './src/content';
 import HomeScreen from './src/screens/HomeScreen';
 import PracticeScreen from './src/screens/PracticeScreen';
 import LessonScreen from './src/screens/LessonScreen';
@@ -119,7 +119,7 @@ export default function App() {
     };
   }, []);
 
-  const course = courses.find((c) => c.code === code) ?? courses[0];
+  const course = allCourses.find((c) => c.code === code) ?? allCourses[0];
 
   const pickCourse = useCallback((next: LangCode) => {
     setCode(next);
@@ -517,7 +517,7 @@ export default function App() {
       if (takePlacement) {
         setIsPlacementOpen(true);
       } else {
-        const targetCourse = courses.find((c) => c.code === selectedLang) ?? courses[0];
+        const targetCourse = allCourses.find((c) => c.code === selectedLang) ?? allCourses[0];
         const firstLesson = targetCourse.lessons[0];
         if (firstLesson) {
           setSession({ title: firstLesson.title, items: firstLesson.items, lessonId: firstLesson.id });
@@ -823,7 +823,7 @@ export default function App() {
           <View style={s.content}>
             {tab === 'home' && (
               <HomeScreen
-                courses={courses}
+                courses={allCourses}
                 course={course}
                 progress={progress}
                 onPickCourse={pickCourse}
@@ -832,6 +832,10 @@ export default function App() {
                 onSetLearnerMode={(mode) => {
                   const current = progress ?? emptyProgress();
                   updateProgress({ ...current, learnerMode: mode });
+                }}
+                onSetInstructionLanguage={(lang) => {
+                  const current = progress ?? emptyProgress();
+                  updateProgress({ ...current, instructionLanguage: lang });
                 }}
                 onCompleteStory={completeStory}
                 onClaimDailySpark={claimDailySpark}

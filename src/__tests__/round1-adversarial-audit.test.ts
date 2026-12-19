@@ -14,13 +14,14 @@ import { RAPID_RETORT_CATALOG } from '../coach/rapidRetort';
 describe('ROUND 1 ADVERSARIAL AUDIT: Curriculum, Content & Asset Parity', () => {
   describe('1. European Triad Curriculum & Course Scale', () => {
     it('verifies all 3 courses (FR, DE, ES) have exactly 30 units and 180 items each (540 total)', () => {
-      assert.equal(courses.length, 3);
-      const codes = courses.map((c) => c.code);
+      assert.ok(courses.length >= 3);
+      const triadCourses = courses.filter((c) => ['de', 'es', 'fr'].includes(c.code));
+      const codes = triadCourses.map((c) => c.code);
       assert.deepEqual(codes.sort(), ['de', 'es', 'fr']);
 
       let grandTotalItems = 0;
 
-      for (const course of courses) {
+      for (const course of triadCourses) {
         assert.equal(course.lessons.length, 30, `${course.name} should have exactly 30 units`);
 
         for (const lesson of course.lessons) {

@@ -552,6 +552,88 @@ export const VERB_DB: Record<LangCode, VerbDef[]> = {
       },
     },
   ],
+  en: [
+    {
+      infinitive: 'be',
+      en: 'to be',
+      conjugations: {
+        present: {
+          'I': 'am',
+          'You': 'are',
+          'He/She/It': 'is',
+          'We': 'are',
+          'They': 'are',
+        },
+        past: {
+          'I': 'was',
+          'You': 'were',
+          'He/She/It': 'was',
+          'We': 'were',
+          'They': 'were',
+        },
+      },
+    },
+    {
+      infinitive: 'have',
+      en: 'to have',
+      conjugations: {
+        present: {
+          'I': 'have',
+          'You': 'have',
+          'He/She/It': 'has',
+          'We': 'have',
+          'They': 'have',
+        },
+        past: {
+          'I': 'had',
+          'You': 'had',
+          'He/She/It': 'had',
+          'We': 'had',
+          'They': 'had',
+        },
+      },
+    },
+    {
+      infinitive: 'go',
+      en: 'to go',
+      conjugations: {
+        present: {
+          'I': 'go',
+          'You': 'go',
+          'He/She/It': 'goes',
+          'We': 'go',
+          'They': 'go',
+        },
+        past: {
+          'I': 'went',
+          'You': 'went',
+          'He/She/It': 'went',
+          'We': 'went',
+          'They': 'went',
+        },
+      },
+    },
+    {
+      infinitive: 'speak',
+      en: 'to speak',
+      conjugations: {
+        present: {
+          'I': 'speak',
+          'You': 'speak',
+          'He/She/It': 'speaks',
+          'We': 'speak',
+          'They': 'speak',
+        },
+        past: {
+          'I': 'spoke',
+          'You': 'spoke',
+          'He/She/It': 'spoke',
+          'We': 'spoke',
+          'They': 'spoke',
+        },
+      },
+    },
+  ],
 };
 
 /**

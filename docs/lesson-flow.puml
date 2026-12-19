@@ -5,7 +5,7 @@ skinparam defaultFontName Arial
 skinparam sequenceParticipantBackgroundColor #FFFFFF
 skinparam sequenceParticipantBorderColor #1B1536
 
-title Lesson Flow, Scaffolding & Resumption Checkpoint (ORRALI 10.0.0 — SWE.1 Specification Baseline)
+title Lesson Flow, Scaffolding & Resumption Checkpoint (ORRALI 10.1.0 — SWE.1 Specification Baseline)
 
 actor Learner
 participant "HomeScreen

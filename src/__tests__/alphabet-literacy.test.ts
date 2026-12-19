@@ -115,22 +115,20 @@ describe('Alphabet & Phonics Literacy Foundations (ORR-ALP-001 .. ORR-ALP-018)',
   });
 
   it('ORR-ALP-015: L0 mastery gate requires bidirectional mastery per P-01', () => {
+    const cards: Record<string, any> = {};
+    for (const letter of ALPHABET_REGISTRY.en) {
+      cards[`alp_audio_en_${letter.char.toLowerCase()}`] = { reps: 3, interval: 3, ease: 2.5, due: 1000 };
+      cards[`alp_letter_en_${letter.char.toLowerCase()}`] = { reps: 3, interval: 3, ease: 2.5, due: 1000 };
+    }
     const progress: Progress = {
       ...emptyProgress(),
-      cards: {
-        alp_audio_en_a: { reps: 3, interval: 3, ease: 2.5, due: 1000 },
-        alp_letter_en_a: { reps: 3, interval: 3, ease: 2.5, due: 1000 },
-        alp_audio_en_b: { reps: 3, interval: 3, ease: 2.5, due: 1000 },
-        alp_letter_en_b: { reps: 3, interval: 3, ease: 2.5, due: 1000 },
-        alp_audio_en_c: { reps: 3, interval: 3, ease: 2.5, due: 1000 },
-        alp_letter_en_c: { reps: 3, interval: 3, ease: 2.5, due: 1000 },
-      },
+      cards,
     };
 
     const result = isL0AlphabetMastered(progress, 'en');
     assert.equal(result.isMastered, true);
-    assert.equal(result.masteredLettersCount, 3);
-    assert.equal(result.totalLettersCount, 3);
+    assert.equal(result.masteredLettersCount, 26);
+    assert.equal(result.totalLettersCount, 26);
   });
 
   it('ORR-ALP-016: L1-contrast tables for native Arabic speakers', () => {

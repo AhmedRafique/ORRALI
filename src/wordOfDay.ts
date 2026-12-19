@@ -138,6 +138,35 @@ const SPARK_POOL: Record<LangCode, DailySparkWord[]> = {
       bonusXp: 5,
     },
   ],
+  en: [
+    {
+      phrase: 'Break a leg',
+      meaningEn: 'Good luck (especially before a performance)',
+      phonetic: 'breɪk ə leɡ',
+      category: 'Theatrical Idiom',
+      culturalInsight: 'In English theater superstition, saying "good luck" is bad luck, so people say "break a leg" instead.',
+      courseCode: 'en',
+      bonusXp: 5,
+    },
+    {
+      phrase: 'Under the weather',
+      meaningEn: 'Feeling slightly sick or unwell',
+      phonetic: 'ˈʌn.dər ðə ˈweð.ər',
+      category: 'Everyday Idiom',
+      culturalInsight: 'Originally maritime: sailors went below deck during stormy weather to stay safe and recover.',
+      courseCode: 'en',
+      bonusXp: 5,
+    },
+    {
+      phrase: 'Once in a blue moon',
+      meaningEn: 'Very rarely / hardly ever',
+      phonetic: 'wʌns ɪn ə bluː muːn',
+      category: 'Time Idiom',
+      culturalInsight: 'A "blue moon" is an unusual second full moon in a single calendar month, happening about once every 2.7 years.',
+      courseCode: 'en',
+      bonusXp: 5,
+    },
+  ],
 };
 
 /**

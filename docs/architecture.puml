@@ -6,7 +6,7 @@ skinparam packageBackgroundColor #FFFFFF
 skinparam packageBorderColor #1B1536
 skinparam componentStyle uml2
 
-title ORRALI Architecture (Version 10.0.0 — Production Gold Release)
+title ORRALI Architecture (Version 10.1.0 — Production Gold Release · Level 0 Phonics & English Curriculum)
 
 package "Presentation & Navigation Layer (React Native / Expo)" {
   [ErrorBoundary.tsx

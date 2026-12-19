@@ -137,6 +137,28 @@ export const CULTURAL_TRIVIA: Record<LangCode, CulturalTriviaItem[]> = {
       practicalTip: 'Reply with a smile and a warm "¡Gracias, igualmente!"',
     },
   ],
+  en: [
+    {
+      id: 'en-queuing-etiquette',
+      lang: 'en',
+      category: 'etiquette',
+      title: 'The Unbreakable Queueing Rule',
+      summary: 'Forming an orderly line is considered fundamental social etiquette in English-speaking culture.',
+      deepDive:
+        'In Britain and across the Commonwealth, jumping a queue is seen as deeply antisocial. Even if there is no physical barrier, people form a mental queue and wait their turn patiently at bus stops, ticket counters, and café registers.',
+      practicalTip: 'Always look for the back of the line and ask "Are you in the queue?" if uncertain.',
+    },
+    {
+      id: 'en-polite-apologies',
+      lang: 'en',
+      category: 'language_quirk',
+      title: 'The Universal "Sorry"',
+      summary: 'English speakers use "sorry" to mean excuse me, pardon, or to acknowledge presence.',
+      deepDive:
+        'In English social convention, saying "Sorry!" does not always mean accepting legal blame. It is a universal social softener used when accidentally brushing past someone or asking someone to repeat what they said.',
+      practicalTip: 'Use a gentle "Sorry, could you repeat that?" whenever you need clarification.',
+    },
+  ],
 };
 
 /**

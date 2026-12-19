@@ -165,6 +165,36 @@ const FEEDBACK_POOL: Record<LangCode, DynamicFeedbackItem[]> = {
     { id: 'es_wait_9', category: 'general_waiting', text: '¡Excelente dedicación ! Estás creando un hábito sólido.', subText: 'Your daily commitment brings fluency.' },
     { id: 'es_wait_10', category: 'general_waiting', text: 'Visualiza la situación real en una calle de Madrid.', subText: 'Contextual imagination deepens recall.' },
   ],
+
+  en: [
+    // Combo Heat
+    { id: 'en_combo_3', category: 'combo_heat', text: '3 in a row! Your English cadence is locking in!', subText: 'Natural acoustic rhythm developing.' },
+    { id: 'en_combo_5', category: 'combo_heat', text: '5-streak! Outstanding pronunciation & speed!', subText: 'Flawless recall — keep this momentum!' },
+    { id: 'en_combo_8', category: 'combo_heat', text: '8 in a row! You are on absolute fire!', subText: 'Near-native fluency velocity unlocked.' },
+    { id: 'en_combo_10', category: 'combo_heat', text: '10 consecutive hits! Perfect English mastery!', subText: 'Bilingual confidence at full speed.' },
+
+    // Recovery
+    { id: 'en_rec_1', category: 'recovery', text: 'Almost! Mistakes are how the brain masters vowels.', subText: 'Listen closely to the short vs long vowel sound.' },
+    { id: 'en_rec_2', category: 'recovery', text: 'Don’t worry! Even native speakers pause here.', subText: 'Focus on the verb ending and try again.' },
+    { id: 'en_rec_3', category: 'recovery', text: 'Deep breath! Each correction builds muscle memory.', subText: 'Speech production improves with vocal practice.' },
+
+    // Cultural Wisdom
+    { id: 'en_wis_1', category: 'cultural_wisdom', text: 'English loves word stress: emphasize the right syllable.', subText: 'Clear word stress makes you instantly understood.' },
+    { id: 'en_wis_2', category: 'cultural_wisdom', text: 'Connected speech blends words: "got to" becomes "gotta".', subText: 'Listen for smooth consonant-vowel transitions.' },
+
+    // General Correct
+    { id: 'en_cor_1', category: 'general_correct', text: 'Splendid! Spot-on pronunciation!', subText: 'Clean acoustic clarity.' },
+    { id: 'en_cor_2', category: 'general_correct', text: 'Brilliant! Exactly right!', subText: 'Solid grammatical accuracy.' },
+    { id: 'en_cor_3', category: 'general_correct', text: 'Well done! Moving fast!', subText: 'Long-term retention booster.' },
+
+    // Time of Day
+    { id: 'en_time_morn', category: 'time_of_day', text: 'Good morning! Fresh coffee and daily English practice.', subText: 'Morning focus locks in memory.' },
+
+    // General Waiting
+    { id: 'en_wait_1', category: 'general_waiting', text: 'Take your time. Precision beats rush every time.', subText: 'Listen and observe before selecting.' },
+    { id: 'en_wait_2', category: 'general_waiting', text: 'Feel the melody of the sentence in your mind.', subText: 'Auditory imagery activates correct intuition.' },
+    { id: 'en_wait_3', category: 'general_waiting', text: 'Trust your growing bilingual ear.', subText: 'Consistent practice builds native reflex.' },
+  ],
 };
 
 // Circular LRU recency history buffer to guarantee zero consecutive repeats
@@ -173,12 +203,14 @@ const recencyBuffers: Record<LangCode, string[]> = {
   fr: [],
   de: [],
   es: [],
+  en: [],
 };
 
 export function resetFeedbackRecencyBuffer(): void {
   recencyBuffers.fr = [];
   recencyBuffers.de = [];
   recencyBuffers.es = [];
+  recencyBuffers.en = [];
 }
 
 export function getDynamicQuipPoolSize(lang: LangCode): number {

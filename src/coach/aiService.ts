@@ -71,6 +71,7 @@ export function buildPedagogicalSystemPrompt(params: {
     fr: 'French',
     de: 'German',
     es: 'Spanish',
+    en: 'English',
   };
 
   const mistakesNote =

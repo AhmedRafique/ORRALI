@@ -1,10 +1,11 @@
-export type LangCode = 'fr' | 'de' | 'es';
+export type LangCode = 'fr' | 'de' | 'es' | 'en';
 export type { CEFRLevel } from './milestones';
 
 export interface Item {
   id: string;
   target: string;
   en: string;
+  ar?: string;
   phonetic?: string;
   notes?: string;
   alternatives?: string[];
@@ -202,6 +203,7 @@ export interface Progress {
   hasCompletedOnboarding?: boolean;
   dailySparkClaimedDay?: string;
   learnerMode?: 'kid' | 'adult_pro' | 'standard';
+  instructionLanguage?: 'en' | 'ar';
   completedMissions?: Record<string, number>;
 }
 

@@ -4,6 +4,7 @@ const INFINITIVE_ENDINGS: Record<LangCode, RegExp> = {
   fr: /^\p{L}{3,}(er|ir|re|oir)$/u,
   es: /^\p{L}{3,}(ar|er|ir)$/u,
   de: /^\p{L}{3,}(en|ern|eln)$/u,
+  en: /^to\s+\p{L}+$/ui,
 };
 
 // Common non-verbs that happen to share an infinitive-looking ending.

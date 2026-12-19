@@ -32,6 +32,7 @@ export const LANGUAGE_PRIMARY_COMPANIONS: Record<LangCode, string[]> = {
   fr: ['pierre', 'claire', 'antoine'],
   de: ['julia', 'hans', 'frau_schmidt'],
   es: ['mateo', 'lucia', 'carlos'],
+  en: ['adam', 'nora', 'mona'],
 };
 
 /**

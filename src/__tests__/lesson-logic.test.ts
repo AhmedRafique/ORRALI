@@ -426,8 +426,8 @@ describe('ORRALI Learning Engine & Lesson State Logic', () => {
     it('all courses have distinct valid lessons and items with ISO 639-1 speech codes', () => {
       assert.ok(courses.length >= 3);
       for (const course of courses) {
-        assert.ok(['fr', 'de', 'es'].includes(course.code));
-        assert.equal(course.speechLang, course.code);
+        assert.ok(['fr', 'de', 'es', 'en'].includes(course.code));
+        assert.ok(course.speechLang.toLowerCase().startsWith(course.code));
       }
 
       const allItemIds = new Set<string>();

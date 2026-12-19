@@ -14,6 +14,7 @@ const LEXICONS: Record<LangCode, Record<string, LexiconEntry>> = {
   fr: FR_LEXICON,
   de: DE_LEXICON,
   es: ES_LEXICON,
+  en: FR_LEXICON,
 };
 
 // Known universal cognates with pedagogical descriptions

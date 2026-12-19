@@ -560,8 +560,6 @@ export default function LessonScreen({
           </Text>
         </View>
 
-        <Text style={s.chapter}>{title.toUpperCase()}</Text>
-
         {/* Visual Question Companion Card */}
         <QuestionCompanion
           courseCode={course.code}
@@ -572,17 +570,6 @@ export default function LessonScreen({
           onPress={() => speak(ex.item, false)}
           onOpenTrivia={() => setActiveTrivia(getCulturalTrivia(course.code, index))}
         />
-
-        <Pressable
-          style={s.triviaBadge}
-          onPress={() => {
-            void triggerHaptic('selection');
-            setActiveTrivia(getCulturalTrivia(course.code, index));
-          }}
-        >
-          <Text style={s.triviaBadgeIcon}>💡</Text>
-          <Text style={s.triviaBadgeText}>Cultural Etiquette Secret ›</Text>
-        </Pressable>
 
         <Text style={s.prompt}>{prompt}</Text>
         {ex.kind !== 'listen' && ex.kind !== 'intro' && ex.kind !== 'speak' && (

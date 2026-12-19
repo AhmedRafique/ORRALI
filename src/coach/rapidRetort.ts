@@ -35,6 +35,7 @@ export const DISCOURSE_FILLERS: Record<LangCode, string[]> = {
   fr: ['du coup', 'en fait', 'genre', 'enfin', 'écoute', 'disons', 'tu vois', 'bah', 'ben', 'franchement', 'attendez', 'c’est-à-dire'],
   de: ['halt', 'na ja', 'quasi', 'eigentlich', 'sozusagen', 'mal sehen', 'pass auf', 'tja', 'ehrlich gesagt', 'na gut'],
   es: ['en plan', 'o sea', 'bueno', 'a ver', 'pues nada', 'digo yo', 'fíjate', 'es que', 'qué va', 'mira', 'ya ves'],
+  en: ['well', 'you know', 'actually', 'basically', 'I mean', 'to be honest', 'like', 'right'],
 };
 
 export const RAPID_RETORT_CATALOG: RapidRetortScenario[] = [

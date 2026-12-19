@@ -141,133 +141,20 @@ export const ARABIC_L1_CONTRASTS: Record<string, L1ContrastHurdle[]> = {
   ],
 };
 
-// Core Alphabet Registries for Level 0 Foundations (ORR-ALP-001, ORR-ALP-002)
+import {
+  EN_ALPHABET,
+  FR_ALPHABET,
+  DE_ALPHABET,
+  ES_ALPHABET,
+  COMPLETE_NUMBER_REGISTRY,
+} from './alphabetData';
+
+// Core Alphabet Registries for Level 0 Foundations (ORR-ALP-001, ORR-ALP-002) - All 26-27 Letters
 export const ALPHABET_REGISTRY: Record<string, LetterRecord[]> = {
-  en: [
-    {
-      char: 'A',
-      uppercase: 'A',
-      lowercase: 'a',
-      letterName: 'ay',
-      soundIpa: '/æ/',
-      exampleWords: [
-        { word: 'Apple', translationEn: 'Apple', translationAr: 'تفاحة', pictureEmoji: '🍎', phonetic: '/ˈæp.əl/' },
-        { word: 'Ant', translationEn: 'Ant', translationAr: 'نملة', pictureEmoji: '🐜', phonetic: '/ænt/' },
-        { word: 'Airplane', translationEn: 'Airplane', translationAr: 'طائرة', pictureEmoji: '✈️', phonetic: '/ˈeə.pleɪn/' },
-      ],
-      strokes: [
-        { strokeIndex: 1, direction: 'down', start: { x: 50, y: 10 }, end: { x: 10, y: 90 } },
-        { strokeIndex: 2, direction: 'down', start: { x: 50, y: 10 }, end: { x: 90, y: 90 } },
-        { strokeIndex: 3, direction: 'horizontal_right', start: { x: 25, y: 60 }, end: { x: 75, y: 60 } },
-      ],
-    },
-    {
-      char: 'B',
-      uppercase: 'B',
-      lowercase: 'b',
-      letterName: 'bee',
-      soundIpa: '/b/',
-      exampleWords: [
-        { word: 'Ball', translationEn: 'Ball', translationAr: 'كرة', pictureEmoji: '⚽', phonetic: '/bɔːl/' },
-        { word: 'Bear', translationEn: 'Bear', translationAr: 'دب', pictureEmoji: '🐻', phonetic: '/beər/' },
-        { word: 'Book', translationEn: 'Book', translationAr: 'كتاب', pictureEmoji: '📖', phonetic: '/bʊk/' },
-      ],
-      strokes: [
-        { strokeIndex: 1, direction: 'down', start: { x: 20, y: 10 }, end: { x: 20, y: 90 } },
-        { strokeIndex: 2, direction: 'curve_clockwise', start: { x: 20, y: 10 }, end: { x: 20, y: 50 } },
-        { strokeIndex: 3, direction: 'curve_clockwise', start: { x: 20, y: 50 }, end: { x: 20, y: 90 } },
-      ],
-    },
-    {
-      char: 'C',
-      uppercase: 'C',
-      lowercase: 'c',
-      letterName: 'see',
-      soundIpa: '/k/',
-      exampleWords: [
-        { word: 'Cat', translationEn: 'Cat', translationAr: 'قطة', pictureEmoji: '🐱', phonetic: '/kæt/' },
-        { word: 'Car', translationEn: 'Car', translationAr: 'سيارة', pictureEmoji: '🚗', phonetic: '/kɑːr/' },
-        { word: 'Cup', translationEn: 'Cup', translationAr: 'كوب', pictureEmoji: '☕', phonetic: '/kʌp/' },
-      ],
-      strokes: [
-        { strokeIndex: 1, direction: 'curve_counter', start: { x: 80, y: 20 }, end: { x: 80, y: 80 } },
-      ],
-    },
-  ],
-  fr: [
-    {
-      char: 'A',
-      uppercase: 'A',
-      lowercase: 'a',
-      letterName: 'ah',
-      soundIpa: '/a/',
-      exampleWords: [
-        { word: 'Avion', translationEn: 'Airplane', translationAr: 'طائرة', pictureEmoji: '✈️', phonetic: '/a.vjɔ̃/' },
-        { word: 'Ami', translationEn: 'Friend', translationAr: 'صديق', pictureEmoji: '🤝', phonetic: '/a.mi/' },
-        { word: 'Arbre', translationEn: 'Tree', translationAr: 'شجرة', pictureEmoji: '🌳', phonetic: '/aʁbʁ/' },
-      ],
-      strokes: [
-        { strokeIndex: 1, direction: 'down', start: { x: 50, y: 10 }, end: { x: 10, y: 90 } },
-        { strokeIndex: 2, direction: 'down', start: { x: 50, y: 10 }, end: { x: 90, y: 90 } },
-        { strokeIndex: 3, direction: 'horizontal_right', start: { x: 25, y: 60 }, end: { x: 75, y: 60 } },
-      ],
-    },
-    {
-      char: 'B',
-      uppercase: 'B',
-      lowercase: 'b',
-      letterName: 'bé',
-      soundIpa: '/b/',
-      exampleWords: [
-        { word: 'Bateau', translationEn: 'Boat', translationAr: 'قارب', pictureEmoji: '⛵', phonetic: '/ba.to/' },
-        { word: 'Pain', translationEn: 'Bread', translationAr: 'خبز', pictureEmoji: '🥖', phonetic: '/pɛ̃/' },
-        { word: 'Ballon', translationEn: 'Ball', translationAr: 'بالون / كرة', pictureEmoji: '🎈', phonetic: '/ba.lɔ̃/' },
-      ],
-      strokes: [
-        { strokeIndex: 1, direction: 'down', start: { x: 20, y: 10 }, end: { x: 20, y: 90 } },
-        { strokeIndex: 2, direction: 'curve_clockwise', start: { x: 20, y: 10 }, end: { x: 20, y: 50 } },
-        { strokeIndex: 3, direction: 'curve_clockwise', start: { x: 20, y: 50 }, end: { x: 20, y: 90 } },
-      ],
-    },
-  ],
-  de: [
-    {
-      char: 'A',
-      uppercase: 'A',
-      lowercase: 'a',
-      letterName: 'ah',
-      soundIpa: '/aː/',
-      exampleWords: [
-        { word: 'Apfel', translationEn: 'Apple', translationAr: 'تفاحة', pictureEmoji: '🍎', phonetic: '/ˈapfl̩/' },
-        { word: 'Auto', translationEn: 'Car', translationAr: 'سيارة', pictureEmoji: '🚗', phonetic: '/ˈaʊ̯to/' },
-        { word: 'Affe', translationEn: 'Monkey', translationAr: 'قرد', pictureEmoji: '🐵', phonetic: '/ˈafə/' },
-      ],
-      strokes: [
-        { strokeIndex: 1, direction: 'down', start: { x: 50, y: 10 }, end: { x: 10, y: 90 } },
-        { strokeIndex: 2, direction: 'down', start: { x: 50, y: 10 }, end: { x: 90, y: 90 } },
-        { strokeIndex: 3, direction: 'horizontal_right', start: { x: 25, y: 60 }, end: { x: 75, y: 60 } },
-      ],
-    },
-  ],
-  es: [
-    {
-      char: 'A',
-      uppercase: 'A',
-      lowercase: 'a',
-      letterName: 'ah',
-      soundIpa: '/a/',
-      exampleWords: [
-        { word: 'Agua', translationEn: 'Water', translationAr: 'ماء', pictureEmoji: '💧', phonetic: '/ˈa.ɣwa/' },
-        { word: 'Amigo', translationEn: 'Friend', translationAr: 'صديق', pictureEmoji: '🤝', phonetic: '/aˈmi.ɣo/' },
-        { word: 'Árbol', translationEn: 'Tree', translationAr: 'شجرة', pictureEmoji: '🌳', phonetic: '/ˈaɾ.βol/' },
-      ],
-      strokes: [
-        { strokeIndex: 1, direction: 'down', start: { x: 50, y: 10 }, end: { x: 10, y: 90 } },
-        { strokeIndex: 2, direction: 'down', start: { x: 50, y: 10 }, end: { x: 90, y: 90 } },
-        { strokeIndex: 3, direction: 'horizontal_right', start: { x: 25, y: 60 }, end: { x: 75, y: 60 } },
-      ],
-    },
-  ],
+  en: EN_ALPHABET,
+  fr: FR_ALPHABET,
+  de: DE_ALPHABET,
+  es: ES_ALPHABET,
 };
 
 // Minimal-Pair Listening Discrimination Registry (ORR-ALP-007)
@@ -340,40 +227,8 @@ export const MINIMAL_PAIRS_REGISTRY: MinimalPair[] = [
   },
 ];
 
-// Number Words Registry (0 - 100) (ORR-ALP-011)
-export const NUMBER_WORDS_REGISTRY: NumberWordEntry[] = [
-  { digit: 0, word: 'zero', pronunciationIpa: '/ˈzɪə.rəʊ/', language: 'en' },
-  { digit: 1, word: 'one', pronunciationIpa: '/wʌn/', language: 'en' },
-  { digit: 2, word: 'two', pronunciationIpa: '/tuː/', language: 'en' },
-  { digit: 3, word: 'three', pronunciationIpa: '/θriː/', language: 'en' },
-  { digit: 4, word: 'four', pronunciationIpa: '/fɔːr/', language: 'en' },
-  { digit: 5, word: 'five', pronunciationIpa: '/faɪv/', language: 'en' },
-  { digit: 10, word: 'ten', pronunciationIpa: '/ten/', language: 'en' },
-  { digit: 20, word: 'twenty', pronunciationIpa: '/ˈtwen.ti/', language: 'en' },
-  { digit: 100, word: 'hundred', pronunciationIpa: '/ˈhʌn.drəd/', language: 'en' },
-
-  { digit: 0, word: 'zéro', pronunciationIpa: '/ze.ʁo/', language: 'fr' },
-  { digit: 1, word: 'un', pronunciationIpa: '/œ̃/', language: 'fr' },
-  { digit: 2, word: 'deux', pronunciationIpa: '/dø/', language: 'fr' },
-  { digit: 3, word: 'trois', pronunciationIpa: '/tʁwa/', language: 'fr' },
-  { digit: 10, word: 'dix', pronunciationIpa: '/dis/', language: 'fr' },
-  { digit: 20, word: 'vingt', pronunciationIpa: '/vɛ̃/', language: 'fr' },
-  { digit: 100, word: 'cent', pronunciationIpa: '/sɑ̃/', language: 'fr' },
-
-  { digit: 0, word: 'null', pronunciationIpa: '/nʊl/', language: 'de' },
-  { digit: 1, word: 'eins', pronunciationIpa: '/aɪ̯ns/', language: 'de' },
-  { digit: 2, word: 'zwei', pronunciationIpa: '/tsvaɪ̯/', language: 'de' },
-  { digit: 10, word: 'zehn', pronunciationIpa: '/tseːn/', language: 'de' },
-  { digit: 20, word: 'zwanzig', pronunciationIpa: '/ˈtsvan.tsɪç/', language: 'de' },
-  { digit: 100, word: 'hundert', pronunciationIpa: '/ˈhʊn.dɐt/', language: 'de' },
-
-  { digit: 0, word: 'cero', pronunciationIpa: '/ˈse.ɾo/', language: 'es' },
-  { digit: 1, word: 'uno', pronunciationIpa: '/ˈu.no/', language: 'es' },
-  { digit: 2, word: 'dos', pronunciationIpa: '/dos/', language: 'es' },
-  { digit: 10, word: 'diez', pronunciationIpa: '/djes/', language: 'es' },
-  { digit: 20, word: 'veinte', pronunciationIpa: '/ˈbejn.te/', language: 'es' },
-  { digit: 100, word: 'cien', pronunciationIpa: '/sjen/', language: 'es' },
-];
+// Comprehensive Number Words Registry (0 - 1000) (ORR-ALP-011)
+export const NUMBER_WORDS_REGISTRY: NumberWordEntry[] = COMPLETE_NUMBER_REGISTRY;
 
 /**
  * Syllable Awareness & Clapping Segmenter (ORR-ALP-013)

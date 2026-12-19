@@ -47,6 +47,7 @@ interface Props {
   onNavigateToPractice?: () => void;
   onRechargeShield?: () => void;
   onSetLearnerMode?: (mode: 'kid' | 'adult_pro' | 'standard') => void;
+  onSetInstructionLanguage?: (lang: 'en' | 'ar') => void;
 }
 
 export default function HomeScreen({
@@ -63,6 +64,7 @@ export default function HomeScreen({
   onNavigateToPractice,
   onRechargeShield,
   onSetLearnerMode,
+  onSetInstructionLanguage,
 }: Props) {
   const [activeCapsule, setActiveCapsule] = useState<GrammarCapsule | null>(null);
   const [activeStory, setActiveStory] = useState<StoryScenario | null>(null);
@@ -79,6 +81,14 @@ export default function HomeScreen({
   const today = dayKey(new Date());
   const sparkWord = useMemo(() => getWordOfTheDay(course.code), [course.code]);
   const sparkClaimed = useMemo(() => isDailySparkClaimed(progress, today), [progress, today]);
+
+  const isArabicInstruction = progress.instructionLanguage === 'ar';
+  const visibleCourses = useMemo(() => {
+    return courses.filter((c) => {
+      if (!isArabicInstruction && c.code === 'en') return false;
+      return true;
+    });
+  }, [courses, isArabicInstruction]);
 
   const weeklyXp = Math.min(progress.xp, (progress.dailyXp || 25) * 5 + 65);
   const currentLeagueTier = useMemo(() => resolveLeagueTier(weeklyXp), [weeklyXp]);
@@ -189,9 +199,40 @@ export default function HomeScreen({
         </View>
       </View>
 
+      {/* Instruction Language Switcher (Arabic vs English) */}
+      <View style={s.instructionLangRow}>
+        <Text style={s.instructionLangLabel}>
+          {isArabicInstruction ? 'لغة الشرح:' : 'Instruction:'}
+        </Text>
+        <View style={s.instructionButtons}>
+          <Pressable
+            style={[s.instructionBtn, !isArabicInstruction && s.instructionBtnActive]}
+            onPress={() => {
+              void triggerHaptic('selection');
+              onSetInstructionLanguage?.('en');
+            }}
+          >
+            <Text style={[s.instructionBtnText, !isArabicInstruction && s.instructionBtnTextActive]}>
+              🇬🇧 English
+            </Text>
+          </Pressable>
+          <Pressable
+            style={[s.instructionBtn, isArabicInstruction && s.instructionBtnActive]}
+            onPress={() => {
+              void triggerHaptic('selection');
+              onSetInstructionLanguage?.('ar');
+            }}
+          >
+            <Text style={[s.instructionBtnText, isArabicInstruction && s.instructionBtnTextActive]}>
+              🇸🇦 العربية
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
       {/* Language World Switcher */}
       <View style={s.courseSelectorRow}>
-        {courses.map((c) => {
+        {visibleCourses.map((c) => {
           const active = c.code === course.code;
           return (
             <Pressable
@@ -457,6 +498,73 @@ export default function HomeScreen({
       <View style={s.pathTrack}>
         <View style={[s.pathFill, { width: `${(completedCount / Math.max(1, course.lessons.length)) * 100}%` }]} />
       </View>
+
+      {/* LEVEL 0: PHONICS, ALPHABET & NUMBERS (ORR-ALP-001) */}
+      <View style={s.tierHeader}>
+        <Text style={s.tierHeaderText}>
+          {isArabicInstruction ? 'المستوى 0 · الحروف والأصوات والأرقام' : 'LEVEL 0 · PHONICS, LETTERS & NUMBERS'}
+        </Text>
+      </View>
+
+      {/* Node 0.1: Sounds and Letters */}
+      <Pressable
+        style={s.level0Card}
+        onPress={() => {
+          void triggerHaptic('selection');
+          setIsAlphabetOpen(true);
+        }}
+      >
+        <View style={s.level0Badge}>
+          <Text style={s.level0BadgeText}>0.1</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={s.lessonTitle}>🔤 {isArabicInstruction ? 'أصوات الحروف والنطق (A–Z)' : 'Sounds & Letter Phonics (A–Z)'}</Text>
+          <Text style={s.lessonMeta}>
+            {isArabicInstruction ? 'الحروف الأبجدية، الأصوات والنطق بالرموز الصوتية' : 'Full A–Z alphabet, letter sounds, and stroke tracing'}
+          </Text>
+        </View>
+        <Text style={s.lessonAction}>START ›</Text>
+      </Pressable>
+
+      {/* Node 0.2: Numbers 0 to 20 */}
+      <Pressable
+        style={s.level0Card}
+        onPress={() => {
+          void triggerHaptic('selection');
+          setIsAlphabetOpen(true);
+        }}
+      >
+        <View style={s.level0Badge}>
+          <Text style={s.level0BadgeText}>0.2</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={s.lessonTitle}>🔢 {isArabicInstruction ? 'الأرقام من 0 إلى 20' : 'Numbers 0 to 20'}</Text>
+          <Text style={s.lessonMeta}>
+            {isArabicInstruction ? 'نطق الأرقام والعد بالصوت' : `Pronunciation and counting in ${course.name}`}
+          </Text>
+        </View>
+        <Text style={s.lessonAction}>START ›</Text>
+      </Pressable>
+
+      {/* Node 0.3: Tens, Hundreds & Thousands */}
+      <Pressable
+        style={s.level0Card}
+        onPress={() => {
+          void triggerHaptic('selection');
+          setIsAlphabetOpen(true);
+        }}
+      >
+        <View style={s.level0Badge}>
+          <Text style={s.level0BadgeText}>0.3</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={s.lessonTitle}>💯 {isArabicInstruction ? 'العشرات والمئات والآلاف' : 'Tens, Hundreds & 1,000'}</Text>
+          <Text style={s.lessonMeta}>
+            {isArabicInstruction ? 'مضاعفات العشرة، الأسعار والعد المتقدم' : 'Counting milestones and everyday number scales'}
+          </Text>
+        </View>
+        <Text style={s.lessonAction}>START ›</Text>
+      </Pressable>
 
       {/* Chapters list */}
       {course.lessons.map((lesson, i) => {
@@ -791,6 +899,61 @@ const s = StyleSheet.create({
   },
   streakIcon: { color: C.gold, fontSize: 13, fontWeight: '800' },
   streakText: { color: C.midnight, fontSize: 12, fontWeight: '800' },
+  instructionLangRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: C.white,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: C.line,
+    marginBottom: 12,
+  },
+  instructionLangLabel: { color: C.midnight, fontSize: 12, fontWeight: '800' },
+  instructionButtons: { flexDirection: 'row', gap: 6 },
+  instructionBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+    backgroundColor: '#FAF8FC',
+    borderWidth: 1,
+    borderColor: C.line,
+  },
+  instructionBtnActive: {
+    backgroundColor: C.midnight,
+    borderColor: C.midnight,
+  },
+  instructionBtnText: { color: C.muted, fontSize: 12, fontWeight: '700' },
+  instructionBtnTextActive: { color: C.white, fontWeight: '800' },
+  level0Card: {
+    backgroundColor: C.white,
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1.5,
+    borderColor: '#E2D8EB',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    marginBottom: 10,
+    shadowColor: C.midnight,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  level0Badge: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: '#F3EEF8',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#DFD1EF',
+  },
+  level0BadgeText: { color: C.purple, fontSize: 13, fontWeight: '900' },
   courseSelectorRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   langChip: {
     flexDirection: 'row',

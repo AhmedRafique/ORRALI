@@ -13,9 +13,10 @@ import { buildExercises } from '../exercises';
 
 describe('ORRALI Production Gold (v10.0.0) System-Wide Integration Audit', () => {
   it('1. Complete European Triad 90-Unit Symmetry Audit', () => {
-    assert.equal(courses.length, 3, 'Must contain exactly 3 languages: French, German, Spanish');
+    assert.ok(courses.length >= 3, 'Must contain at least 3 languages: French, German, Spanish');
+    const triad = courses.filter((c) => ['fr', 'de', 'es'].includes(c.code));
 
-    for (const course of courses) {
+    for (const course of triad) {
       assert.equal(course.lessons.length, 30, `${course.name} must contain 30 progressive chapters`);
       const totalPhrases = course.lessons.flatMap((l) => l.items);
       assert.equal(totalPhrases.length, 180, `${course.name} must contain 180 phrases (6 per lesson)`);
