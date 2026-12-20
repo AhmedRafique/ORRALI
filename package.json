@@ -1,6 +1,6 @@
 {
   "name": "orrali",
-  "version": "10.1.5",
+  "version": "10.1.6",
   "main": "index.ts",
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.2.0",
@@ -27,7 +27,11 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test src/__tests__/**/*.test.ts",
-    "export:items": "tsx -e \"import { courses } from './src/content'; import * as fs from 'fs'; const items = courses.flatMap(c => c.lessons.flatMap(l => l.items)).map(i => ({ id: i.id, target: i.target, en: i.en })); fs.writeFileSync('scripts/items.json', JSON.stringify(items, null, 2), 'utf-8'); console.log('Exported', items.length, 'items');\"",
+    "audit:audio": "python scripts/audit_audio.py",
+    "audit:content": "tsx scripts/audit_content.ts",
+    "audit:i18n": "tsx scripts/audit_i18n.ts",
+    "status": "tsx scripts/status.ts",
+    "export:items": "tsx -e \"import { allCourses } from './src/content'; import * as fs from 'fs'; const items = allCourses.flatMap(c => c.lessons.flatMap(l => l.items)).map(i => ({ id: i.id, target: i.target, en: i.en, ar: i.ar })); fs.writeFileSync('scripts/items.json', JSON.stringify(items, null, 2), 'utf-8'); console.log('Exported', items.length, 'items');\"",
     "build:preview": "eas build --platform android --profile preview"
   },
   "private": true

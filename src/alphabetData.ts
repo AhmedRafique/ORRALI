@@ -1,4 +1,11 @@
 import { LetterRecord, NumberWordEntry, StrokeStep } from './alphabet';
+import {
+  FR_SPECIAL_LETTERS,
+  DE_SPECIAL_LETTERS,
+  ES_SPECIAL_LETTERS,
+  SPECIAL_LETTERS_REGISTRY,
+} from './alphabetSpecialLetters';
+export { SPECIAL_LETTERS_REGISTRY, FR_SPECIAL_LETTERS, DE_SPECIAL_LETTERS, ES_SPECIAL_LETTERS };
 
 export const EN_ALPHABET: LetterRecord[] = [
   { char: 'A', uppercase: 'A', lowercase: 'a', letterName: 'ay', soundIpa: '/æ/', exampleWords: [{ word: 'Apple', translationEn: 'Apple', translationAr: 'تفاحة', pictureEmoji: '🍎', phonetic: '/ˈæp.əl/' }, { word: 'Ant', translationEn: 'Ant', translationAr: 'نملة', pictureEmoji: '🐜', phonetic: '/ænt/' }, { word: 'Axe', translationEn: 'Axe', translationAr: 'فأس', pictureEmoji: '🪓', phonetic: '/æks/' }], strokes: [{ strokeIndex: 1, direction: 'down', start: { x: 50, y: 10 }, end: { x: 10, y: 90 } }, { strokeIndex: 2, direction: 'down', start: { x: 50, y: 10 }, end: { x: 90, y: 90 } }, { strokeIndex: 3, direction: 'horizontal_right', start: { x: 25, y: 60 }, end: { x: 75, y: 60 } }] },
@@ -29,7 +36,7 @@ export const EN_ALPHABET: LetterRecord[] = [
   { char: 'Z', uppercase: 'Z', lowercase: 'z', letterName: 'zed', soundIpa: '/z/', exampleWords: [{ word: 'Zebra', translationEn: 'Zebra', translationAr: 'حمار وحشي', pictureEmoji: '🦓', phonetic: '/ˈzeb.rə/' }, { word: 'Zero', translationEn: 'Zero', translationAr: 'صفر', pictureEmoji: '0️⃣', phonetic: '/ˈzɪə.rəʊ/' }, { word: 'Zipper', translationEn: 'Zipper', translationAr: 'سحّاب', pictureEmoji: '🤐', phonetic: '/ˈzɪp.ər/' }], strokes: [{ strokeIndex: 1, direction: 'horizontal_right', start: { x: 20, y: 10 }, end: { x: 80, y: 10 } }, { strokeIndex: 2, direction: 'down', start: { x: 80, y: 10 }, end: { x: 20, y: 90 } }, { strokeIndex: 3, direction: 'horizontal_right', start: { x: 20, y: 90 }, end: { x: 80, y: 90 } }] },
 ];
 
-export const FR_ALPHABET: LetterRecord[] = EN_ALPHABET.map((l) => {
+const FR_BASE_ALPHABET: LetterRecord[] = EN_ALPHABET.map((l) => {
   const frNames: Record<string, string> = {
     A: 'ah', B: 'bé', C: 'cé', D: 'dé', E: 'e', F: 'eff', G: 'gé', H: 'hache', I: 'i', J: 'ji',
     K: 'ka', L: 'elle', M: 'emme', N: 'enne', O: 'o', P: 'pé', Q: 'ku', R: 'erre', S: 'esse', T: 'té',
@@ -78,7 +85,9 @@ export const FR_ALPHABET: LetterRecord[] = EN_ALPHABET.map((l) => {
   };
 });
 
-export const DE_ALPHABET: LetterRecord[] = EN_ALPHABET.map((l) => {
+export const FR_ALPHABET: LetterRecord[] = [...FR_BASE_ALPHABET, ...FR_SPECIAL_LETTERS];
+
+const DE_BASE_ALPHABET: LetterRecord[] = EN_ALPHABET.map((l) => {
   const deNames: Record<string, string> = {
     A: 'ah', B: 'beh', C: 'tseh', D: 'deh', E: 'eh', F: 'eff', G: 'geh', H: 'hah', I: 'ee', J: 'yott',
     K: 'kah', L: 'ell', M: 'emm', N: 'enn', O: 'oh', P: 'peh', Q: 'koo', R: 'err', S: 'ess', T: 'teh',
@@ -127,7 +136,9 @@ export const DE_ALPHABET: LetterRecord[] = EN_ALPHABET.map((l) => {
   };
 });
 
-export const ES_ALPHABET: LetterRecord[] = [
+export const DE_ALPHABET: LetterRecord[] = [...DE_BASE_ALPHABET, ...DE_SPECIAL_LETTERS];
+
+const ES_BASE_ALPHABET: LetterRecord[] = [
   ...EN_ALPHABET.slice(0, 14), // A through N
   {
     char: 'Ñ',
@@ -197,6 +208,8 @@ export const ES_ALPHABET: LetterRecord[] = [
     })),
   };
 });
+
+export const ES_ALPHABET: LetterRecord[] = [...ES_BASE_ALPHABET, ...ES_SPECIAL_LETTERS];
 
 // Comprehensive Numbers 0-20, Tens (30, 40, 50, 60, 70, 80, 90), 100, 1000 without English text on non-English screens
 export const COMPLETE_NUMBER_REGISTRY: NumberWordEntry[] = [

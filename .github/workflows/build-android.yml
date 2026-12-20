@@ -55,6 +55,12 @@ jobs:
       - name: Run TypeScript typecheck
         run: npm run typecheck
 
+      - name: Run Audio Asset Decodability Audit
+        run: python scripts/audit_audio.py
+
+      - name: Run Content & Arabic Translation Audit
+        run: npx tsx scripts/audit_content.ts
+
       - name: Expo Prebuild (Generate Android native project)
         run: |
           npx expo prebuild --platform android --clean --no-install

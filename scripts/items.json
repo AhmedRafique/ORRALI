@@ -600,6 +600,306 @@
     "en": "I congratulate you on this wonderful achievement"
   },
   {
+    "id": "fr-21-1",
+    "target": "Je partage votre point de vue, cependant il faut considérer les risques",
+    "en": "I share your point of view, however we must consider the risks"
+  },
+  {
+    "id": "fr-21-2",
+    "target": "Bien que les résultats soient encourageants, nous devons rester prudents",
+    "en": "Even though the results are encouraging, we must remain cautious"
+  },
+  {
+    "id": "fr-21-3",
+    "target": "En dépit de ses efforts, le projet a pris du retard",
+    "en": "Despite his efforts, the project fell behind schedule"
+  },
+  {
+    "id": "fr-21-4",
+    "target": "Contrairement à ce que l on pourrait penser",
+    "en": "Contrary to what one might think"
+  },
+  {
+    "id": "fr-21-5",
+    "target": "Il est indéniable que cette stratégie présente des avantages",
+    "en": "It is undeniable that this strategy presents advantages"
+  },
+  {
+    "id": "fr-21-6",
+    "target": "Pour conclure, il me semble primordial d agir rapidement",
+    "en": "To conclude, it seems essential to me to act quickly"
+  },
+  {
+    "id": "fr-22-1",
+    "target": "C'est le cadet de mes soucis, pour être tout à fait honnête",
+    "en": "That is the least of my concerns, to be perfectly honest"
+  },
+  {
+    "id": "fr-22-2",
+    "target": "Tu parles d'une affaire, cela ne vaut pas la peine de s'inquiéter",
+    "en": "Some big deal that is, it is not worth worrying about"
+  },
+  {
+    "id": "fr-22-3",
+    "target": "Comme si nous n'avions que cela à faire aujourd'hui !",
+    "en": "As if we had nothing better to do today!"
+  },
+  {
+    "id": "fr-22-4",
+    "target": "Il ne manquait plus que ça pour couronner la journée",
+    "en": "That was all we needed to top off the day"
+  },
+  {
+    "id": "fr-22-5",
+    "target": "Autant chercher une aiguille dans une botte de foin",
+    "en": "Might as well look for a needle in a haystack"
+  },
+  {
+    "id": "fr-22-6",
+    "target": "À d'autres, on ne me la fait pas à moi !",
+    "en": "Tell that to someone else, you can't fool me!"
+  },
+  {
+    "id": "fr-23-1",
+    "target": "Cette hypothèse soulève plus de questions qu'elle n'apporte de réponses",
+    "en": "This hypothesis raises more questions than it provides answers"
+  },
+  {
+    "id": "fr-23-2",
+    "target": "L'auteur esquisse une critique acerbe des conventions de son époque",
+    "en": "The author sketches a sharp critique of the conventions of his era"
+  },
+  {
+    "id": "fr-23-3",
+    "target": "Faisons abstraction des divergences pour nous concentrer sur l'essentiel",
+    "en": "Let us set aside differences to focus on the essential"
+  },
+  {
+    "id": "fr-23-4",
+    "target": "Il convient de nuancer cette affirmation à la lumière des faits récents",
+    "en": "It is appropriate to qualify this assertion in light of recent facts"
+  },
+  {
+    "id": "fr-23-5",
+    "target": "Une dichotomie frappante émerge entre la théorie et la pratique",
+    "en": "A striking dichotomy emerges between theory and practice"
+  },
+  {
+    "id": "fr-23-6",
+    "target": "En filigrane, on discerne une quête existentielle profonde",
+    "en": "Implicitly in the background, one discerns a profound existential quest"
+  },
+  {
+    "id": "fr-24-1",
+    "target": "Nous tenons à exprimer nos plus vives réserves quant à cette clause",
+    "en": "We wish to express our strongest reservations regarding this clause"
+  },
+  {
+    "id": "fr-24-2",
+    "target": "Un consensus semble envisageable, sous réserve de concessions mutuelles",
+    "en": "A consensus seems feasible, subject to mutual concessions"
+  },
+  {
+    "id": "fr-24-3",
+    "target": "Il serait prématuré de tirer des conclusions définitives",
+    "en": "It would be premature to draw definitive conclusions"
+  },
+  {
+    "id": "fr-24-4",
+    "target": "Les délégations sont convenues d'ajourner la séance plénière",
+    "en": "The delegations agreed to adjourn the plenary session"
+  },
+  {
+    "id": "fr-24-5",
+    "target": "Cette mesure constitue un précédent juridique de premier ordre",
+    "en": "This measure constitutes a legal precedent of the highest order"
+  },
+  {
+    "id": "fr-24-6",
+    "target": "En tout état de cause, les accords bilatéraux demeurent en vigueur",
+    "en": "In any event, the bilateral agreements remain in effect"
+  },
+  {
+    "id": "fr-25-1",
+    "target": "Tirer des plans sur la comète sans disposer des ressources nécessaires",
+    "en": "Counting chickens before they hatch without having the necessary resources"
+  },
+  {
+    "id": "fr-25-2",
+    "target": "Mettre la charrue avant les bœufs ne mènera nulle part",
+    "en": "Putting the cart before the horse will lead nowhere"
+  },
+  {
+    "id": "fr-25-3",
+    "target": "Avoir voix au chapitre dans les prises de décision stratégiques",
+    "en": "Having a say in strategic decision-making"
+  },
+  {
+    "id": "fr-25-4",
+    "target": "Ce compromis a été trouvé de guerre lasse après des heures de pourparlers",
+    "en": "This compromise was reached out of sheer exhaustion after hours of talks"
+  },
+  {
+    "id": "fr-25-5",
+    "target": "Remettre les pendules à l'heure pour dissiper tout malentendu",
+    "en": "Setting the record straight to dispel any misunderstanding"
+  },
+  {
+    "id": "fr-25-6",
+    "target": "Prendre le contre-pied des idées reçues avec brio",
+    "en": "Taking the exact opposite view of preconceived ideas with brilliance"
+  },
+  {
+    "id": "fr-26-1",
+    "target": "C'est un truc de ouf, j'en reviens pas du tout !",
+    "en": "That's completely crazy, I can't believe it at all!"
+  },
+  {
+    "id": "fr-26-2",
+    "target": "Je suis crevé, j'ai passé une journée de dingue au boulot",
+    "en": "I'm beat, I had an insane day at work"
+  },
+  {
+    "id": "fr-26-3",
+    "target": "T'inquiète, ça va le faire, laisse tomber !",
+    "en": "Don't worry, it'll work out, forget about it / never mind!"
+  },
+  {
+    "id": "fr-26-4",
+    "target": "Franchement, je kiffe trop l'ambiance de ce quartier",
+    "en": "Honestly, I really love the vibe of this neighborhood"
+  },
+  {
+    "id": "fr-26-5",
+    "target": "On se capte plus tard pour boire un verre tranquillement ?",
+    "en": "Shall we catch up later to grab a casual drink?"
+  },
+  {
+    "id": "fr-26-6",
+    "target": "T'as pas dix balles à me dépanner jusqu'à demain ?",
+    "en": "Do you have ten bucks you could spot me until tomorrow?"
+  },
+  {
+    "id": "fr-27-1",
+    "target": "Du coup, vous venez souvent traîner dans le coin ?",
+    "en": "So, do you come hang out around here often?"
+  },
+  {
+    "id": "fr-27-2",
+    "target": "Pardon de vous déranger, vous sauriez où se trouve le métro ?",
+    "en": "Sorry to bother you, would you happen to know where the metro is?"
+  },
+  {
+    "id": "fr-27-3",
+    "target": "Ça roule, on fait comme ça, à toute !",
+    "en": "Sounds like a plan, let's do that, see you in a bit!"
+  },
+  {
+    "id": "fr-27-4",
+    "target": "C'est pas grave du tout, ça arrive à tout le monde",
+    "en": "No big deal at all, it happens to everyone"
+  },
+  {
+    "id": "fr-27-5",
+    "target": "Il fait un temps de chien aujourd'hui, vous trouvez pas ?",
+    "en": "Lousy weather today, don't you think?"
+  },
+  {
+    "id": "fr-27-6",
+    "target": "Allez, bonne journée et bon courage pour la suite !",
+    "en": "Alright, have a great day and good luck with everything!"
+  },
+  {
+    "id": "fr-28-1",
+    "target": "En fait, c'était genre super sympa comme ambiance",
+    "en": "Actually, the vibe was like super nice"
+  },
+  {
+    "id": "fr-28-2",
+    "target": "Bah oui, forcément, t'as vu l'heure qu'il est ?",
+    "en": "Well yeah, obviously, have you seen what time it is?"
+  },
+  {
+    "id": "fr-28-3",
+    "target": "Du coup, on s'est dit qu'on allait tester ce resto",
+    "en": "So basically, we told ourselves we'd check out this restaurant"
+  },
+  {
+    "id": "fr-28-4",
+    "target": "Enfin bref, au bout du compte tout s'est très bien passé",
+    "en": "Anyway, at the end of the day everything went very well"
+  },
+  {
+    "id": "fr-28-5",
+    "target": "Disons que c'est un peu délicat à expliquer là tout de suite",
+    "en": "Let's just say it's a bit tricky to explain right this second"
+  },
+  {
+    "id": "fr-28-6",
+    "target": "Tu vois ce que je veux dire ou pas du tout ?",
+    "en": "Do you see what I mean or not at all?"
+  },
+  {
+    "id": "fr-29-1",
+    "target": "J'ai raté le dernier bus, vous savez s'il y a des taxis par là ?",
+    "en": "I missed the last bus, do you know if there are taxis around here?"
+  },
+  {
+    "id": "fr-29-2",
+    "target": "Mon téléphone a plus de batterie, je peux passer un coup de fil rapide ?",
+    "en": "My phone died, could I make a quick phone call?"
+  },
+  {
+    "id": "fr-29-3",
+    "target": "Le distributeur a avalé ma carte bancaire, c'est la galère totale !",
+    "en": "The ATM ate my debit card, what a total nightmare!"
+  },
+  {
+    "id": "fr-29-4",
+    "target": "Excusez-moi, la borne est en panne, on fait comment pour valider ?",
+    "en": "Excuse me, the terminal is out of order, how do we validate?"
+  },
+  {
+    "id": "fr-29-5",
+    "target": "On peut payer chacun sa part ou vous préférez une seule note ?",
+    "en": "Can we each pay our own share or do you prefer one bill?"
+  },
+  {
+    "id": "fr-29-6",
+    "target": "C'est bon, gardez la monnaie, c'est pour vous !",
+    "en": "It's all good, keep the change, that's for you!"
+  },
+  {
+    "id": "fr-30-1",
+    "target": "Sans blague, t'es sérieux là ou tu te fous de moi ?",
+    "en": "No kidding, are you serious right now or are you pulling my leg?"
+  },
+  {
+    "id": "fr-30-2",
+    "target": "T'as craqué ton slip ou quoi ? Ça n'a aucun sens !",
+    "en": "Have you completely lost your marbles or what? That makes zero sense!"
+  },
+  {
+    "id": "fr-30-3",
+    "target": "C'est clair et net, y a même pas de débat possible !",
+    "en": "Crystal clear, there is not even any debate about it!"
+  },
+  {
+    "id": "fr-30-4",
+    "target": "N'importe quoi, t'as complètement fumé la moquette !",
+    "en": "Nonsense, you've completely lost your mind!"
+  },
+  {
+    "id": "fr-30-5",
+    "target": "C'est du grand n'importe quoi mais franchement c'est hilarant",
+    "en": "It's utter nonsense but honestly it's hilarious"
+  },
+  {
+    "id": "fr-30-6",
+    "target": "On va pas en faire tout un plat, viens on rigole !",
+    "en": "Let's not make a mountain out of a molehill, come on let's have a laugh!"
+  },
+  {
     "id": "de-1-1",
     "target": "Hallo",
     "en": "Hello"
@@ -1200,6 +1500,306 @@
     "en": "Heartfelt congratulations on this impressive achievement"
   },
   {
+    "id": "de-21-1",
+    "target": "Es muss berücksichtigt werden, dass die Fristen sehr eng gesetzt sind",
+    "en": "It must be taken into account that deadlines are very tight"
+  },
+  {
+    "id": "de-21-2",
+    "target": "Laut aktuellem Bericht seien die Produktionskosten deutlich gestiegen",
+    "en": "According to the current report, production costs have reportedly risen significantly"
+  },
+  {
+    "id": "de-21-3",
+    "target": "Unter diesen Umständen können wir dem Vorschlag nicht zustimmen",
+    "en": "Under these circumstances we cannot agree to the proposal"
+  },
+  {
+    "id": "de-21-4",
+    "target": "Es empfiehlt sich, die Sicherheitsmaßnahmen unverzüglich zu verstärken",
+    "en": "It is recommended to reinforce security measures without delay"
+  },
+  {
+    "id": "de-21-5",
+    "target": "In Anbetracht der aktuellen Marktlage wäre ein Kompromiss denkbar",
+    "en": "Considering current market conditions, a compromise would be conceivable"
+  },
+  {
+    "id": "de-21-6",
+    "target": "Zusammenfassend lässt sich sagen, dass das Vorhaben machbar ist",
+    "en": "In summary, it can be said that the undertaking is feasible"
+  },
+  {
+    "id": "de-22-1",
+    "target": "Das ist ja eine schöne Bescherung, genau das hat uns noch gefehlt",
+    "en": "What a fine mess, that is just what we were missing"
+  },
+  {
+    "id": "de-22-2",
+    "target": "Das kannst du dir abschminken, daraus wird garantiert nichts",
+    "en": "You can forget about that, nothing will come of it"
+  },
+  {
+    "id": "de-22-3",
+    "target": "Von wegen pünktlich, der Zug hatte eine halbe Stunde Verspätung",
+    "en": "Punctual my foot, the train was half an hour late"
+  },
+  {
+    "id": "de-22-4",
+    "target": "Da haben wir den Salat, jetzt müssen wir alles von vorn anfangen",
+    "en": "Now we are in a real pickle, we have to start all over"
+  },
+  {
+    "id": "de-22-5",
+    "target": "Ich bin ja nicht auf den Kopf gefallen, das durchschaue ich sofort",
+    "en": "I was not born yesterday, I see right through that"
+  },
+  {
+    "id": "de-22-6",
+    "target": "Wer den Schaden hat, braucht für den Spott nicht zu sorgen",
+    "en": "He who suffers harm will not lack mockery"
+  },
+  {
+    "id": "de-23-1",
+    "target": "Diese Prämisse bedarf einer eingehenden wissenschaftlichen Überprüfung",
+    "en": "This premise requires thorough scientific examination"
+  },
+  {
+    "id": "de-23-2",
+    "target": "Hierbei handelt es sich um ein grundlegendes methodisches Dilemma",
+    "en": "This concerns a fundamental methodological dilemma"
+  },
+  {
+    "id": "de-23-3",
+    "target": "Die Schlussfolgerungen lassen sich nicht ohne Weiteres verallgemeinern",
+    "en": "The conclusions cannot be generalized without further qualification"
+  },
+  {
+    "id": "de-23-4",
+    "target": "Im Wesentlichen beruht die Argumentation auf empirischer Evidenz",
+    "en": "Essentially, the argumentation rests upon empirical evidence"
+  },
+  {
+    "id": "de-23-5",
+    "target": "Eine differenzierte Betrachtungsweise ist in diesem Kontext unabdingbar",
+    "en": "A nuanced approach is indispensable in this context"
+  },
+  {
+    "id": "de-23-6",
+    "target": "Es kristallisiert sich heraus, dass weitere Forschung erforderlich ist",
+    "en": "It becomes apparent that further research is required"
+  },
+  {
+    "id": "de-24-1",
+    "target": "Die Bundesdelegation brachte erhebliche Bedenken zum Ausdruck",
+    "en": "The federal delegation expressed considerable concerns"
+  },
+  {
+    "id": "de-24-2",
+    "target": "Ein Kompromiss ist nur unter Vorbehalt gegenseitiger Zugeständnisse erzielbar",
+    "en": "A compromise is achievable only subject to mutual concessions"
+  },
+  {
+    "id": "de-24-3",
+    "target": "Es empfiehlt sich, die Verhandlungen bis auf Weiteres zu vertagen",
+    "en": "It is advisable to adjourn the negotiations until further notice"
+  },
+  {
+    "id": "de-24-4",
+    "target": "Diese Bestimmung setzt einen weitreichenden völkerrechtlichen Präzedenzfall",
+    "en": "This provision sets a far-reaching precedent under international law"
+  },
+  {
+    "id": "de-24-5",
+    "target": "In Anbetracht der Sachlage ist äußerste Zurückhaltung geboten",
+    "en": "Considering the facts, utmost restraint is warranted"
+  },
+  {
+    "id": "de-24-6",
+    "target": "Die Parteien einigten sich darauf, Stillschweigen zu bewahren",
+    "en": "The parties agreed to maintain strict confidentiality"
+  },
+  {
+    "id": "de-25-1",
+    "target": "Man sollte den Tag nicht vor dem Abend loben",
+    "en": "Don't count your chickens before they hatch"
+  },
+  {
+    "id": "de-25-2",
+    "target": "Das schlägt dem Fass den Boden aus, das geht eindeutig zu weit",
+    "en": "That takes the cake, that clearly goes too far"
+  },
+  {
+    "id": "de-25-3",
+    "target": "Wir müssen Nägel mit Köpfen machen und verbindliche Beschlüsse fassen",
+    "en": "We must stop hesitating and make binding decisions"
+  },
+  {
+    "id": "de-25-4",
+    "target": "Einen langen Atem beweisen bei langwierigen Verhandlungsprozessen",
+    "en": "Demonstrating stamina in protracted negotiation processes"
+  },
+  {
+    "id": "de-25-5",
+    "target": "Den Teufel an die Wand malen hilft in dieser Krise niemandem",
+    "en": "Painting a doom-and-gloom scenario helps no one in this crisis"
+  },
+  {
+    "id": "de-25-6",
+    "target": "Das Zünglein an der Waage sein bei knappen Abstimmungen",
+    "en": "Being the deciding factor in tight votes"
+  },
+  {
+    "id": "de-26-1",
+    "target": "Hast du Bock auf ein kühles Bierchen nach Feierabend ?",
+    "en": "Are you up for a cold beer after work?"
+  },
+  {
+    "id": "de-26-2",
+    "target": "Ich bin mega platt, die Woche war echt heftig",
+    "en": "I'm super exhausted, the week was really rough"
+  },
+  {
+    "id": "de-26-3",
+    "target": "Keine Panik, Alter, das kriegen wir schon irgendwie hin !",
+    "en": "Don't panic, man, we'll sort it out somehow!"
+  },
+  {
+    "id": "de-26-4",
+    "target": "Das kostet ja 'ne Stange Geld, das ist mir echt zu teuer",
+    "en": "That costs a fortune, that's really way too expensive for me"
+  },
+  {
+    "id": "de-26-5",
+    "target": "Lass mal später quatschen, ich muss jetzt dringend los",
+    "en": "Let's chat later, I urgently have to get going now"
+  },
+  {
+    "id": "de-26-6",
+    "target": "Mach dir keinen Kopf, das ist alles halb so wild !",
+    "en": "Don't sweat it, it's not a big deal at all!"
+  },
+  {
+    "id": "de-27-1",
+    "target": "Entschuldigung, wissen Sie zufällig, wie ich zur nächsten U-Bahn komme ?",
+    "en": "Excuse me, do you happen to know how I get to the nearest subway?"
+  },
+  {
+    "id": "de-27-2",
+    "target": "Herrliches Wetter heute, endlich lässt sich mal die Sonne blicken !",
+    "en": "Glorious weather today, finally the sun is showing its face!"
+  },
+  {
+    "id": "de-27-3",
+    "target": "Alles klar, machen wir so, bis später dann !",
+    "en": "All right, let's do that, see you later then!"
+  },
+  {
+    "id": "de-27-4",
+    "target": "Das macht überhaupt nichts, kein Problem, wirklich !",
+    "en": "That doesn't matter at all, no problem, really!"
+  },
+  {
+    "id": "de-27-5",
+    "target": "Sind Sie eigentlich öfter hier in der Gegend unterwegs ?",
+    "en": "Are you actually around this area often?"
+  },
+  {
+    "id": "de-27-6",
+    "target": "Schönen Feierabend noch und ein erholsames Wochenende !",
+    "en": "Have a great evening and a relaxing weekend!"
+  },
+  {
+    "id": "de-28-1",
+    "target": "Das ist halt so eine Sache, weißt du, was ich meine ?",
+    "en": "It's just one of those things, do you know what I mean?"
+  },
+  {
+    "id": "de-28-2",
+    "target": "Na ja, eigentlich war es quasi ein reiner Zufall",
+    "en": "Well, actually it was virtually pure coincidence"
+  },
+  {
+    "id": "de-28-3",
+    "target": "Eben drum sollten wir jetzt keine voreiligen Schlüsse ziehen",
+    "en": "That's precisely why we shouldn't jump to hasty conclusions right now"
+  },
+  {
+    "id": "de-28-4",
+    "target": "Ich meine ja nur, man muss halt auf alles gefasst sein",
+    "en": "I'm just saying, one simply has to be prepared for anything"
+  },
+  {
+    "id": "de-28-5",
+    "target": "Wir müssen sozusagen das Beste aus der Situation machen",
+    "en": "We have to, so to speak, make the best out of the situation"
+  },
+  {
+    "id": "de-28-6",
+    "target": "Verstehst du, worauf ich im Grunde hinauswill ?",
+    "en": "Do you understand what I'm fundamentally getting at?"
+  },
+  {
+    "id": "de-29-1",
+    "target": "Mein Akku ist komplett leer, darf ich kurz mein Handy bei Ihnen laden ?",
+    "en": "My battery is completely dead, may I quickly charge my phone with you?"
+  },
+  {
+    "id": "de-29-2",
+    "target": "Ich habe die letzte Bahn verpasst, fährt hier noch ein Nachtbus ?",
+    "en": "I missed the last train, is there still a night bus running around here?"
+  },
+  {
+    "id": "de-29-3",
+    "target": "Der Fahrkartenautomat spinnt, nimmt der heute keine Geldscheine an ?",
+    "en": "The ticket machine is glitching, is it not accepting cash bills today?"
+  },
+  {
+    "id": "de-29-4",
+    "target": "Können wir bitte getrennt zahlen oder geht das nur zusammen ?",
+    "en": "Can we please pay separately or does it only work together?"
+  },
+  {
+    "id": "de-29-5",
+    "target": "Das stimmt so, der Rest ist für Sie, vielen Dank !",
+    "en": "Keep the change, that's for you, thank you very much!"
+  },
+  {
+    "id": "de-29-6",
+    "target": "Entschuldigung, haben Sie vielleicht kurz Feuer für mich ?",
+    "en": "Excuse me, do you happen to have a light for me?"
+  },
+  {
+    "id": "de-30-1",
+    "target": "Willst du mich auf den Arm nehmen oder ist das dein voller Ernst ?",
+    "en": "Are you pulling my leg or are you completely serious?"
+  },
+  {
+    "id": "de-30-2",
+    "target": "Du hast wohl 'ne Meise, das kann doch unmöglich stimmen !",
+    "en": "You must have a screw loose, that can't possibly be true!"
+  },
+  {
+    "id": "de-30-3",
+    "target": "Das ist ja echt der Hammer, ich glaub mein Schwein pfeift !",
+    "en": "That's unbelievable, I can hardly believe my ears!"
+  },
+  {
+    "id": "de-30-4",
+    "target": "Quatsch mit Soße, das stimmt doch hinten und vorne nicht !",
+    "en": "Total nonsense, that doesn't add up at all!"
+  },
+  {
+    "id": "de-30-5",
+    "target": "Nicht lang schnacken, Kopf in Nacken, Prost zusammen !",
+    "en": "Stop chatting, bottoms up, cheers everyone!"
+  },
+  {
+    "id": "de-30-6",
+    "target": "Lass gut sein, wir trinken jetzt erst mal ein kühles Bier drauf !",
+    "en": "Let it be, let's just have a cold beer on it first!"
+  },
+  {
     "id": "es-1-1",
     "target": "¡Hola! ¿Cómo estás?",
     "en": "Hello! How are you?"
@@ -1798,5 +2398,557 @@
     "id": "es-20-6",
     "target": "Le doy mi más sincera enhorabuena por este gran logro",
     "en": "I give you my warmest congratulations on this great achievement"
+  },
+  {
+    "id": "es-21-1",
+    "target": "A pesar de que el plazo sea ajustado, cumpliremos con las entregas",
+    "en": "Even though the deadline is tight, we will meet the delivery schedule"
+  },
+  {
+    "id": "es-21-2",
+    "target": "Por mucho que insistan, no podemos asumir ese nivel de riesgo",
+    "en": "No matter how much they insist, we cannot take on that level of risk"
+  },
+  {
+    "id": "es-21-3",
+    "target": "Habría sido preferible consensuar la decisión con todo el equipo",
+    "en": "It would have been preferable to build consensus around the decision with the whole team"
+  },
+  {
+    "id": "es-21-4",
+    "target": "En vista de las circunstancias actuales, conviene posponer el lanzamiento",
+    "en": "In view of current circumstances, it is advisable to postpone the launch"
+  },
+  {
+    "id": "es-21-5",
+    "target": "Es imprescindible que mantengamos una postura coherente en la reunión",
+    "en": "It is essential that we maintain a consistent stance during the meeting"
+  },
+  {
+    "id": "es-21-6",
+    "target": "En conclusión, los beneficios superan con creces las dificultades iniciales",
+    "en": "In conclusion, the benefits far outweigh the initial difficulties"
+  },
+  {
+    "id": "es-22-1",
+    "target": "¡Menuda sorpresa, no me lo esperaba en absoluto!",
+    "en": "What a surprise, I was not expecting it at all! (ironic)"
+  },
+  {
+    "id": "es-22-2",
+    "target": "No me hace ni pizca de gracia la situación en la que estamos",
+    "en": "The situation we are in is not the least bit amusing to me"
+  },
+  {
+    "id": "es-22-3",
+    "target": "A buenas horas mangas verdes, ahora ya no tiene solución",
+    "en": "A day late and a dollar short, now there is no solution"
+  },
+  {
+    "id": "es-22-4",
+    "target": "A otro perro con ese hueso, que a mí no me engañas",
+    "en": "Tell that to someone else, you can't fool me"
+  },
+  {
+    "id": "es-22-5",
+    "target": "Estar en Babia mientras se toman decisiones cruciales",
+    "en": "Having one's head in the clouds while crucial decisions are made"
+  },
+  {
+    "id": "es-22-6",
+    "target": "Costar un ojo de la cara y no cumplir las expectativas mínimas",
+    "en": "Costing an arm and a leg and failing to meet minimum expectations"
+  },
+  {
+    "id": "es-23-1",
+    "target": "El texto pone de relieve las tensiones subyacentes de la sociedad",
+    "en": "The text highlights the underlying tensions of society"
+  },
+  {
+    "id": "es-23-2",
+    "target": "Conviene sopesar los argumentos con cautela antes de emitir un juicio",
+    "en": "It is advisable to weigh the arguments cautiously before passing judgment"
+  },
+  {
+    "id": "es-23-3",
+    "target": "Se aprecia una antítesis manifiesta entre el fondo y la forma",
+    "en": "A clear antithesis is observed between content and form"
+  },
+  {
+    "id": "es-23-4",
+    "target": "Huelga decir que las consecuencias trascienden el ámbito estrictamente local",
+    "en": "Needless to say, the consequences transcend the strictly local sphere"
+  },
+  {
+    "id": "es-23-5",
+    "target": "La obra destila una profunda melancolía existencial de gran calado",
+    "en": "The work exudes a profound, far-reaching existential melancholy"
+  },
+  {
+    "id": "es-23-6",
+    "target": "En resumidas cuentas, se impone una revisión epistemológica rigurosa",
+    "en": "In short, a rigorous epistemological review is imperative"
+  },
+  {
+    "id": "es-24-1",
+    "target": "La delegación expresó sus más firmes reservas respecto a esta enmienda",
+    "en": "The delegation expressed its firmest reservations regarding this amendment"
+  },
+  {
+    "id": "es-24-2",
+    "target": "Se vislumbra un acuerdo viable supeditado a concesiones recíprocas",
+    "en": "A viable agreement is in sight subject to reciprocal concessions"
+  },
+  {
+    "id": "es-24-3",
+    "target": "Sería contraproducente precipitarse en la firma de un memorando de tal trascendencia",
+    "en": "It would be counterproductive to rush into signing a memorandum of such significance"
+  },
+  {
+    "id": "es-24-4",
+    "target": "Las partes acordaron suspender temporalmente la sesión plenaria",
+    "en": "The parties agreed to temporarily adjourn the plenary session"
+  },
+  {
+    "id": "es-24-5",
+    "target": "Este dictamen sienta un precedente jurisprudencial de gran relevancia",
+    "en": "This ruling sets a legal precedent of great relevance"
+  },
+  {
+    "id": "es-24-6",
+    "target": "En aras de la concordia, es menester buscar fórmulas de entendimiento",
+    "en": "For the sake of harmony, it is necessary to seek formulas of understanding"
+  },
+  {
+    "id": "es-25-1",
+    "target": "No empezar la casa por el tejado para garantizar la viabilidad del plan",
+    "en": "Not putting the cart before the horse to guarantee plan viability"
+  },
+  {
+    "id": "es-25-2",
+    "target": "Atar los cabos sueltos antes de dar por cerrado el ejercicio fiscal",
+    "en": "Tying up loose ends before closing the fiscal year"
+  },
+  {
+    "id": "es-25-3",
+    "target": "Dar en el clavo con un análisis sumamente lúcido y acertado",
+    "en": "Hitting the nail on the head with an extremely lucid and accurate analysis"
+  },
+  {
+    "id": "es-25-4",
+    "target": "Llevar la voz cantante en las deliberaciones estratégicas del comité",
+    "en": "Calling the tune / leading the discussion in strategic committee deliberations"
+  },
+  {
+    "id": "es-25-5",
+    "target": "Poner los puntos sobre las íes para disipar cualquier ambigüedad",
+    "en": "Dotting the i's and crossing the t's to dispel any ambiguity"
+  },
+  {
+    "id": "es-25-6",
+    "target": "Hacer de tripas corazón ante las adversidades más complejas",
+    "en": "Summoning courage / biting the bullet in the face of complex adversities"
+  },
+  {
+    "id": "es-26-1",
+    "target": "¡Qué pasada, tío, este plan mola un montón !",
+    "en": "How awesome, man, this plan is so cool!"
+  },
+  {
+    "id": "es-26-2",
+    "target": "Estoy reventado, he tenido un día de locos en el curro",
+    "en": "I'm beat, I've had a crazy day at work"
+  },
+  {
+    "id": "es-26-3",
+    "target": "No te rayes, chaval, que al final no pasa nada",
+    "en": "Don't stress out, kid, in the end it's no big deal"
+  },
+  {
+    "id": "es-26-4",
+    "target": "Esa fiesta estuvo de lujo, nos lo pasamos genial",
+    "en": "That party was top-notch, we had a blast"
+  },
+  {
+    "id": "es-26-5",
+    "target": "No tengo ni un duro, ando completamente pelado de pasta este mes",
+    "en": "I don't have a single penny, I'm completely broke on cash this month"
+  },
+  {
+    "id": "es-26-6",
+    "target": "¿Nos tomamos unas cañas luego al salir para desconectar ?",
+    "en": "Shall we grab some beers later when we head out to unwind?"
+  },
+  {
+    "id": "es-27-1",
+    "target": "Disculpa, ¿sabes por dónde cae la boca de metro más cercana ?",
+    "en": "Excuse me, do you know where the nearest metro entrance is around here?"
+  },
+  {
+    "id": "es-27-2",
+    "target": "Vaya calor que hace hoy, no se puede ni respirar por la calle",
+    "en": "What insane heat today, you can't even breathe on the street"
+  },
+  {
+    "id": "es-27-3",
+    "target": "Venga, hecho, quedamos así entonces, ¡hasta luego !",
+    "en": "Alright, done deal, we'll do that then, see you later!"
+  },
+  {
+    "id": "es-27-4",
+    "target": "Tranquilo, no te preocupes, de verdad que no tiene importancia",
+    "en": "Relax, don't worry, really it's of no importance at all"
+  },
+  {
+    "id": "es-27-5",
+    "target": "¿Sueles venir a menudo por este barrio o estás de paso ?",
+    "en": "Do you usually come often around this neighborhood or are you just passing through?"
+  },
+  {
+    "id": "es-27-6",
+    "target": "¡Que tengas muy buen día y que disfrutes del finde !",
+    "en": "Have a wonderful day and enjoy your weekend!"
+  },
+  {
+    "id": "es-28-1",
+    "target": "O sea, fue en plan súper improvisado, ¿sabes lo que te digo ?",
+    "en": "I mean, it was like totally improvised, do you know what I'm saying?"
+  },
+  {
+    "id": "es-28-2",
+    "target": "A ver, la verdad es que al principio no tenía muchas ganas",
+    "en": "Let's see, the truth is at first I didn't really feel like it"
+  },
+  {
+    "id": "es-28-3",
+    "target": "Bueno, el caso es que al final todo salió a pedir de boca",
+    "en": "Well, the point is that in the end everything turned out without a hitch"
+  },
+  {
+    "id": "es-28-4",
+    "target": "Digo yo que habrá que avisarles con suficiente antelación",
+    "en": "I figure we'll have to let them know with plenty of advance notice"
+  },
+  {
+    "id": "es-28-5",
+    "target": "Vamos en plan de tranquis, sin complicarnos la vida para nada",
+    "en": "Let's just go chill out, without overcomplicating our lives at all"
+  },
+  {
+    "id": "es-28-6",
+    "target": "¿Me pillas la idea o me he explicado fatal ?",
+    "en": "Do you get my drift or did I explain it terribly?"
+  },
+  {
+    "id": "es-29-1",
+    "target": "Me he quedado sin batería, ¿me prestas el móvil un segundo por favor ?",
+    "en": "My battery died, could you lend me your phone for a second please?"
+  },
+  {
+    "id": "es-29-2",
+    "target": "He perdido el último autobús, ¿pasan taxis por aquí a estas horas ?",
+    "en": "I missed the last bus, do taxis pass by here at these hours?"
+  },
+  {
+    "id": "es-29-3",
+    "target": "El cajero se ha tragado mi tarjeta de crédito, ¡vaya faena más grande !",
+    "en": "The ATM swallowed my credit card, what an absolute nightmare!"
+  },
+  {
+    "id": "es-29-4",
+    "target": "¿Nos cobras por separado o prefieres que lo paguemos todo junto ?",
+    "en": "Can you charge us separately or do you prefer we pay it all together?"
+  },
+  {
+    "id": "es-29-5",
+    "target": "¡Está perfecto, quédate con la vuelta para el bote !",
+    "en": "It's all good, keep the change for the tip jar!"
+  },
+  {
+    "id": "es-29-6",
+    "target": "Oye, perdona, ¿tienes fuego por casualidad ?",
+    "en": "Hey, excuse me, do you happen to have a lighter by any chance?"
+  },
+  {
+    "id": "es-30-1",
+    "target": "¿Me estás tomando el pelo o me lo dices totalmente en serio ?",
+    "en": "Are you pulling my leg or are you telling me completely seriously?"
+  },
+  {
+    "id": "es-30-2",
+    "target": "¡Estás como una cabra, qué locura se te acaba de ocurrir !",
+    "en": "You're crazy as a goat, what madness did you just come up with!"
+  },
+  {
+    "id": "es-30-3",
+    "target": "¡Ni de coña, eso no me lo creo yo ni harto de vino !",
+    "en": "No way in hell, I wouldn't believe that even completely plastered!"
+  },
+  {
+    "id": "es-30-4",
+    "target": "No me cuentes milongas, que tú y yo ya nos conocemos bien",
+    "en": "Don't tell me tall tales, you and I already know each other well"
+  },
+  {
+    "id": "es-30-5",
+    "target": "De perdidos al río, ¡vamos a por todas sin dudarlo !",
+    "en": "In for a penny, in for a pound / nothing to lose, let's go all out!"
+  },
+  {
+    "id": "es-30-6",
+    "target": "¡Venga ya, no te piques, hombre, que solo es una broma !",
+    "en": "Come on now, don't get touchy, man, it's only a joke!"
+  },
+  {
+    "id": "en-0-1",
+    "target": "A is for Apple",
+    "en": "A is for Apple",
+    "ar": "حرف A مثل تفاحة"
+  },
+  {
+    "id": "en-0-2",
+    "target": "B is for Ball",
+    "en": "B is for Ball",
+    "ar": "حرف B مثل كرة"
+  },
+  {
+    "id": "en-0-3",
+    "target": "C is for Cat",
+    "en": "C is for Cat",
+    "ar": "حرف C مثل قطة"
+  },
+  {
+    "id": "en-0-4",
+    "target": "D is for Dog",
+    "en": "D is for Dog",
+    "ar": "حرف D مثل كلب"
+  },
+  {
+    "id": "en-0-5",
+    "target": "One, two, three, four, five",
+    "en": "One, two, three, four, five",
+    "ar": "واحد، اثنان، ثلاثة، أربعة، خمسة"
+  },
+  {
+    "id": "en-0-6",
+    "target": "Yes and no",
+    "en": "Yes and no",
+    "ar": "نعم ولا"
+  },
+  {
+    "id": "en-1-1",
+    "target": "Hello, good morning!",
+    "en": "Hello, good morning!",
+    "ar": "مرحبًا، صباح الخير!"
+  },
+  {
+    "id": "en-1-2",
+    "target": "My name is Ahmed.",
+    "en": "My name is Ahmed.",
+    "ar": "اسمي أحمد."
+  },
+  {
+    "id": "en-1-3",
+    "target": "Nice to meet you.",
+    "en": "Nice to meet you.",
+    "ar": "تشرفت بلقائك."
+  },
+  {
+    "id": "en-1-4",
+    "target": "How are you today?",
+    "en": "How are you today?",
+    "ar": "كيف حالك اليوم؟"
+  },
+  {
+    "id": "en-1-5",
+    "target": "I am doing very well, thank you.",
+    "en": "I am doing very well, thank you.",
+    "ar": "أنا بخير تمامًا، شكرًا لك."
+  },
+  {
+    "id": "en-1-6",
+    "target": "Goodbye, see you tomorrow!",
+    "en": "Goodbye, see you tomorrow!",
+    "ar": "مع السلامة، أراك غدًا!"
+  },
+  {
+    "id": "en-2-1",
+    "target": "Please and thank you.",
+    "en": "Please and thank you.",
+    "ar": "من فضلك وشكرًا لك."
+  },
+  {
+    "id": "en-2-2",
+    "target": "I would like a coffee, please.",
+    "en": "I would like a coffee, please.",
+    "ar": "أود تناول قهوة، من فضلك."
+  },
+  {
+    "id": "en-2-3",
+    "target": "A bottle of water, please.",
+    "en": "A bottle of water, please.",
+    "ar": "زجاجة ماء، من فضلك."
+  },
+  {
+    "id": "en-2-4",
+    "target": "How much is this?",
+    "en": "How much is this?",
+    "ar": "كم سعر هذا؟"
+  },
+  {
+    "id": "en-2-5",
+    "target": "Could we have the bill, please?",
+    "en": "Could we have the bill, please?",
+    "ar": "هل يمكننا الحصول على الحساب، من فضلك؟"
+  },
+  {
+    "id": "en-2-6",
+    "target": "You are very welcome.",
+    "en": "You are very welcome.",
+    "ar": "على الرحب والسعة."
+  },
+  {
+    "id": "en-3-1",
+    "target": "Excuse me, where is the train station?",
+    "en": "Excuse me, where is the train station?",
+    "ar": "عذرًا، أين تقع محطة القطار؟"
+  },
+  {
+    "id": "en-3-2",
+    "target": "Turn left at the corner.",
+    "en": "Turn left at the corner.",
+    "ar": "انعطف يسارًا عند الزاوية."
+  },
+  {
+    "id": "en-3-3",
+    "target": "Go straight ahead for two blocks.",
+    "en": "Go straight ahead for two blocks.",
+    "ar": "امشِ إلى الأمام مباشرة لمسافة شارعين."
+  },
+  {
+    "id": "en-3-4",
+    "target": "It is on the right side.",
+    "en": "It is on the right side.",
+    "ar": "إنها تقع على الجانب الأيمن."
+  },
+  {
+    "id": "en-3-5",
+    "target": "One ticket to London, please.",
+    "en": "One ticket to London, please.",
+    "ar": "تذكرة واحدة إلى لندن، من فضلك."
+  },
+  {
+    "id": "en-3-6",
+    "target": "Where is the airport bus stop?",
+    "en": "Where is the airport bus stop?",
+    "ar": "أين موقف حافلة المطار؟"
+  },
+  {
+    "id": "en-4-1",
+    "target": "What time is it right now?",
+    "en": "What time is it right now?",
+    "ar": "كم الساعة الآن بالتحديد؟"
+  },
+  {
+    "id": "en-4-2",
+    "target": "It is ten o’clock in the morning.",
+    "en": "It is ten o’clock in the morning.",
+    "ar": "إنها العاشرة صباحًا."
+  },
+  {
+    "id": "en-4-3",
+    "target": "Today is Monday and tomorrow is Tuesday.",
+    "en": "Today is Monday and tomorrow is Tuesday.",
+    "ar": "اليوم هو الاثنين وغدًا هو الثلاثاء."
+  },
+  {
+    "id": "en-4-4",
+    "target": "The train arrives in twenty minutes.",
+    "en": "The train arrives in twenty minutes.",
+    "ar": "يصل القطار بعد عشرين دقيقة."
+  },
+  {
+    "id": "en-4-5",
+    "target": "I have an appointment at three o’clock.",
+    "en": "I have an appointment at three o’clock.",
+    "ar": "لدي موعد في تمام الساعة الثالثة."
+  },
+  {
+    "id": "en-4-6",
+    "target": "Have a wonderful weekend!",
+    "en": "Have a wonderful weekend!",
+    "ar": "أتمنى لك عطلة نهاية أسبوع رائعة!"
+  },
+  {
+    "id": "en-5-1",
+    "target": "Can you help me, please?",
+    "en": "Can you help me, please?",
+    "ar": "هل يمكنك مساعدتي، من فضلك؟"
+  },
+  {
+    "id": "en-5-2",
+    "target": "I do not understand. Could you repeat that?",
+    "en": "I do not understand. Could you repeat that?",
+    "ar": "أنا لا أفهم. هل يمكنك إعادة ذلك؟"
+  },
+  {
+    "id": "en-5-3",
+    "target": "Where is the nearest pharmacy?",
+    "en": "Where is the nearest pharmacy?",
+    "ar": "أين أقرب صيدلية؟"
+  },
+  {
+    "id": "en-5-4",
+    "target": "I have a bad headache.",
+    "en": "I have a bad headache.",
+    "ar": "أعاني من صداع شديد في الرأس."
+  },
+  {
+    "id": "en-5-5",
+    "target": "Where are the restrooms located?",
+    "en": "Where are the restrooms located?",
+    "ar": "أين تقع دورات المياه؟"
+  },
+  {
+    "id": "en-5-6",
+    "target": "Everything is fine now, thank you.",
+    "en": "Everything is fine now, thank you.",
+    "ar": "كل شيء على ما يرام الآن، شكرًا لك."
+  },
+  {
+    "id": "en-6-1",
+    "target": "I am an engineer and I work in technology.",
+    "en": "I am an engineer and I work in technology.",
+    "ar": "أنا مهندس وأعمل في مجال التكنولوجيا."
+  },
+  {
+    "id": "en-6-2",
+    "target": "I have several years of practical experience.",
+    "en": "I have several years of practical experience.",
+    "ar": "لدي عدة سنوات من الخبرة العملية."
+  },
+  {
+    "id": "en-6-3",
+    "target": "I enjoy working with international teams.",
+    "en": "I enjoy working with international teams.",
+    "ar": "أستمتع بالعمل مع فرق دولية متعدّدة الثقافات."
+  },
+  {
+    "id": "en-6-4",
+    "target": "My primary strength is attention to detail.",
+    "en": "My primary strength is attention to detail.",
+    "ar": "نقطة قوتي الأساسية هي الاهتمام الدقيق بالتفاصيل."
+  },
+  {
+    "id": "en-6-5",
+    "target": "I am available to start next month.",
+    "en": "I am available to start next month.",
+    "ar": "أنا متاح للبدء في العمل الشهر المقبل."
+  },
+  {
+    "id": "en-6-6",
+    "target": "Thank you for your time and consideration.",
+    "en": "Thank you for your time and consideration.",
+    "ar": "شكرًا جزيلاً على وقتكم واهتمامكم."
   }
 ]

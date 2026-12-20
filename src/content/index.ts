@@ -5,6 +5,7 @@ import { esCourse } from './es/course';
 import { enCourse } from './en/course';
 export * from './stories';
 export * from './en/course';
+export * from './arabicTranslations';
 
 export const courses: Course[] = [
   frCourse,

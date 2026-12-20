@@ -18,6 +18,13 @@ import {
   LetterRecord,
   MinimalPair,
 } from '../alphabet';
+import { LEVEL0_LESSON_KEYS, Level0LessonKey } from './level0/constants';
+import {
+  generateLevel0Quiz,
+  evaluateLevel0Quiz,
+  Level0QuizQuestion,
+  QuizEvaluationResult,
+} from './level0/quizEngine';
 
 const C = {
   midnight: '#1B1536',
@@ -31,12 +38,13 @@ const C = {
   white: '#FFFFFF',
   lilac: '#EEE9F6',
   green: '#638B70',
+  red: '#B75D61',
 };
 
 interface Props {
   visible: boolean;
   course: Course;
-  initialTab?: 'alphabet' | 'phonics' | 'numbers';
+  initialTab?: 'alphabet' | 'numbers' | 'tens';
   instructionLang?: 'en' | 'ar';
   onClose: () => void;
   onCompleteLesson?: (lessonKey: string, earnedXp: number) => void;
@@ -51,22 +59,65 @@ export default function AlphabetModal({
   onCompleteLesson,
 }: Props) {
   const isAr = instructionLang === 'ar';
-  const [tab, setTab] = useState<'alphabet' | 'phonics' | 'numbers'>(initialTab);
+  const [tab, setTab] = useState<'alphabet' | 'numbers' | 'tens'>(initialTab);
   const [selectedLetter, setSelectedLetter] = useState<LetterRecord | null>(null);
-  const [quizScore, setQuizScore] = useState<number | null>(null);
+
+  // Dynamic 8-question quiz state (R2)
+  const [isQuizMode, setIsQuizMode] = useState(false);
+  const [quizQuestions, setQuizQuestions] = useState<Level0QuizQuestion[]>([]);
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({});
+  const [quizResult, setQuizResult] = useState<QuizEvaluationResult | null>(null);
 
   useEffect(() => {
     if (initialTab) {
       setTab(initialTab);
+      setIsQuizMode(false);
+      setQuizAnswers({});
+      setQuizResult(null);
     }
-  }, [initialTab]);
+  }, [initialTab, visible]);
 
   if (!visible) return null;
 
+  const activeLessonKey: Level0LessonKey =
+    tab === 'tens'
+      ? LEVEL0_LESSON_KEYS.TENS
+      : tab === 'numbers'
+      ? LEVEL0_LESSON_KEYS.NUMBERS
+      : LEVEL0_LESSON_KEYS.ALPHABET;
+
   const letters = ALPHABET_REGISTRY[course.code] ?? ALPHABET_REGISTRY.en;
-  const minimalPairs = MINIMAL_PAIRS_REGISTRY.filter((mp) => mp.language === course.code);
-  const numberWords = NUMBER_WORDS_REGISTRY.filter((n) => n.language === course.code);
   const diacritics = SPECIAL_KEYBOARD_KEYS[course.code] ?? [];
+
+  const numberWords =
+    tab === 'tens'
+      ? NUMBER_WORDS_REGISTRY.filter((n) => n.language === course.code && n.digit >= 30)
+      : NUMBER_WORDS_REGISTRY.filter((n) => n.language === course.code && n.digit <= 20);
+
+  const handleStartQuiz = () => {
+    void triggerHaptic('selection');
+    const questions = generateLevel0Quiz(activeLessonKey, course.code);
+    setQuizQuestions(questions);
+    setQuizAnswers({});
+    setQuizResult(null);
+    setIsQuizMode(true);
+  };
+
+  const handleSelectQuizAnswer = (qId: string, choice: string) => {
+    void triggerHaptic('selection');
+    const updated = { ...quizAnswers, [qId]: choice };
+    setQuizAnswers(updated);
+
+    if (Object.keys(updated).length === quizQuestions.length) {
+      const result = evaluateLevel0Quiz(updated, quizQuestions);
+      setQuizResult(result);
+      if (result.passed) {
+        void triggerHaptic('success');
+      } else {
+        void triggerHaptic('error');
+      }
+    }
+  };
 
   const handlePlayLetter = (l: LetterRecord) => {
     void triggerHaptic('selection');
@@ -106,9 +157,9 @@ export default function AlphabetModal({
         {/* Tab Switcher */}
         <View style={s.tabBar}>
           {[
-            { id: 'alphabet' as const, label: '🔤 Letters (A-Z)' },
-            { id: 'phonics' as const, label: '👂 Sound Pairs' },
-            { id: 'numbers' as const, label: '🔢 Numbers (0-100)' },
+            { id: 'alphabet' as const, label: isAr ? '🔤 الحروف (A–Z)' : '🔤 Letters (A–Z)' },
+            { id: 'numbers' as const, label: isAr ? '🔢 الأرقام (0–20)' : '🔢 Numbers (0–20)' },
+            { id: 'tens' as const, label: isAr ? '💯 العشرات والآلاف' : '💯 Tens & 1,000' },
           ].map((t) => (
             <Pressable
               key={t.id}
@@ -116,6 +167,9 @@ export default function AlphabetModal({
               onPress={() => {
                 void triggerHaptic('selection');
                 setTab(t.id);
+                setIsQuizMode(false);
+                setQuizAnswers({});
+                setQuizResult(null);
               }}
             >
               <Text style={[s.tabText, tab === t.id && s.tabTextActive]}>{t.label}</Text>
@@ -161,9 +215,15 @@ export default function AlphabetModal({
                     >
                       <Text style={s.charUpper}>{l.uppercase}</Text>
                       <Text style={s.charLower}>{l.lowercase}</Text>
-                      <View style={s.soundPill}>
-                        <Text style={s.soundText}>{l.soundIpa}</Text>
-                      </View>
+                      <Pressable
+                        style={s.soundPill}
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          handlePlaySound(l.soundIpa);
+                        }}
+                      >
+                        <Text style={s.soundText}>🔊 {l.soundIpa}</Text>
+                      </Pressable>
                     </Pressable>
                   );
                 })}
@@ -174,18 +234,35 @@ export default function AlphabetModal({
                 <View style={s.detailCard}>
                   <View style={s.detailTop}>
                     <View style={s.detailCharBox}>
-                      <Text style={s.detailChar}>{selectedLetter.uppercase} {selectedLetter.lowercase}</Text>
-                      <Text style={s.detailName}>Name: "{selectedLetter.letterName}"</Text>
+                      <Text style={s.detailChar}>
+                        {selectedLetter.uppercase} {selectedLetter.lowercase}
+                      </Text>
                     </View>
-                    <Pressable
-                      style={s.detailSpeakBtn}
-                      onPress={() => handlePlayLetter(selectedLetter)}
-                    >
-                      <Text style={s.detailSpeakIcon}>🔊 Play Sound</Text>
-                    </Pressable>
+                    <View style={s.detailActionsRow}>
+                      <Pressable
+                        style={s.detailSpeakBtn}
+                        onPress={() => handlePlayLetter(selectedLetter)}
+                      >
+                        <Text style={s.detailSpeakIcon}>
+                          🔊 {isAr ? 'اسم الحرف' : 'Name'}: "{selectedLetter.letterName}"
+                        </Text>
+                      </Pressable>
+                      <Pressable
+                        style={s.detailSoundBtn}
+                        onPress={() => handlePlaySound(selectedLetter.soundIpa)}
+                      >
+                        <Text style={s.detailSoundIcon}>
+                          👂 {isAr ? 'صوت الحرف' : 'Sound'}: {selectedLetter.soundIpa}
+                        </Text>
+                      </Pressable>
+                    </View>
                   </View>
 
-                  <Text style={s.examplesHeader}>PICTURE WORDS (CLICK TO LISTEN):</Text>
+                  <Text style={s.examplesHeader}>
+                    {isAr
+                      ? 'كلمات الأمثلة المصوّرة (اضغط للاستماع فقط):'
+                      : 'PICTURE WORDS (CLICK TO LISTEN ALONE):'}
+                  </Text>
                   <View style={s.examplesList}>
                     {selectedLetter.exampleWords.map((ex, i) => (
                       <Pressable
@@ -220,48 +297,18 @@ export default function AlphabetModal({
             </View>
           )}
 
-          {/* TAB 2: MINIMAL SOUND PAIRS */}
-          {tab === 'phonics' && (
-            <View style={s.minimalPairsContainer}>
-              <Text style={s.sectionHeader}>CONFUSABLE ACOUSTIC SOUND DISCRIMINATION</Text>
-              <Text style={s.sectionSub}>
-                Train your ear to distinguish tricky vowel lengths, consonants, and liaisons.
-              </Text>
-
-              {minimalPairs.map((mp) => (
-                <View key={mp.id} style={s.mpCard}>
-                  <View style={s.mpTop}>
-                    <View style={s.mpSoundPill}>
-                      <Text style={s.mpSoundText}>{mp.soundA} vs {mp.soundB}</Text>
-                    </View>
-                  </View>
-
-                  <View style={s.mpWordsRow}>
-                    <Pressable style={s.mpWordBtn} onPress={() => handlePlayWord(mp.wordA)}>
-                      <Text style={s.mpWord}>{mp.wordA}</Text>
-                      <Text style={s.mpMeaning}>"{mp.meaningA}"</Text>
-                      <Text style={s.mpPlay}>🔊 Listen</Text>
-                    </Pressable>
-                    <Text style={s.mpVs}>vs</Text>
-                    <Pressable style={s.mpWordBtn} onPress={() => handlePlayWord(mp.wordB)}>
-                      <Text style={s.mpWord}>{mp.wordB}</Text>
-                      <Text style={s.mpMeaning}>"{mp.meaningB}"</Text>
-                      <Text style={s.mpPlay}>🔊 Listen</Text>
-                    </Pressable>
-                  </View>
-
-                  <View style={s.mpNoteBox}>
-                    <Text style={s.mpNoteText}>💡 {mp.confusableNote}</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          )}
-
-          {/* TAB 3: NUMBERS 0-1000 */}
-          {tab === 'numbers' && (
+          {/* TAB 2 & 3: NUMBERS & TENS */}
+          {(tab === 'numbers' || tab === 'tens') && (
             <View style={s.numbersContainer}>
-              <Text style={s.sectionHeader}>NUMBERS (0 TO 1,000) IN {course.name.toUpperCase()}</Text>
+              <Text style={s.sectionHeader}>
+                {tab === 'numbers'
+                  ? isAr
+                    ? `الأرقام من 0 إلى 20 في ${course.name}`
+                    : `NUMBERS (0 TO 20) IN ${course.name.toUpperCase()}`
+                  : isAr
+                  ? `العشرات والمئات والآلاف في ${course.name}`
+                  : `TENS & SCALE (30 TO 1,000) IN ${course.name.toUpperCase()}`}
+              </Text>
               <View style={s.numbersGrid}>
                 {numberWords.map((num) => (
                   <Pressable
@@ -279,26 +326,157 @@ export default function AlphabetModal({
             </View>
           )}
 
-          {/* Level 0 Lesson Completion Action */}
+          {/* Dynamic 8-Question Mastery Quiz Section (R2) */}
+          <View style={s.quizSection}>
+            <View style={s.quizHeaderBox}>
+              <Text style={s.quizSectionTitle}>
+                {isAr
+                  ? 'اختبار الإتقان (8 أسئلة · مطلوب 80% للاجتياز)'
+                  : 'Level 0 Mastery Quiz (8 Questions · 80% to Pass)'}
+              </Text>
+              <Text style={s.quizSectionDesc}>
+                {isAr
+                  ? 'أجب عن الأسئلة لتأكيد إتقان المحتوى وفتح زر إكمال الدرس.'
+                  : 'Pass the dynamic recognition quiz to unlock completion and earn +15 XP.'}
+              </Text>
+            </View>
+
+            {!isQuizMode ? (
+              <Pressable style={s.startQuizBtn} onPress={handleStartQuiz}>
+                <Text style={s.startQuizBtnText}>
+                  {isAr
+                    ? 'بدء اختبار الإتقان (8 أسئلة) ›'
+                    : 'Start Mastery Quiz (8 Questions) ›'}
+                </Text>
+              </Pressable>
+            ) : (
+              <View style={s.quizQuestionsContainer}>
+                {quizQuestions.map((q, qIndex) => {
+                  const selectedChoice = quizAnswers[q.id];
+                  const isAnswered = selectedChoice !== undefined;
+                  const isCorrect = selectedChoice === q.expectedAnswer;
+
+                  return (
+                    <View key={q.id} style={s.quizQuestionCard}>
+                      <View style={s.quizQuestionHeader}>
+                        <View style={s.questionNumberBadge}>
+                          <Text style={s.questionNumberText}>Q{qIndex + 1}</Text>
+                        </View>
+                        <Text style={s.questionPromptText}>{q.prompt}</Text>
+                        <Pressable
+                          style={s.speakerBtn}
+                          onPress={() => handlePlayWord(q.promptAudioText)}
+                        >
+                          <Text style={s.speakerIcon}>🔊</Text>
+                        </Pressable>
+                      </View>
+
+                      <View style={s.quizChoicesGrid}>
+                        {q.choices.map((choice) => {
+                          const isSelected = selectedChoice === choice;
+                          return (
+                            <Pressable
+                              key={choice}
+                              style={[
+                                s.quizChoiceBtn,
+                                isSelected && isCorrect && s.quizChoiceCorrect,
+                                isSelected && !isCorrect && s.quizChoiceWrong,
+                              ]}
+                              onPress={() => handleSelectQuizAnswer(q.id, choice)}
+                              disabled={isAnswered}
+                            >
+                              <Text
+                                style={[
+                                  s.quizChoiceText,
+                                  isSelected && isCorrect && s.quizChoiceTextCorrect,
+                                  isSelected && !isCorrect && s.quizChoiceTextWrong,
+                                ]}
+                              >
+                                {choice}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+
+                      {isAnswered && (
+                        <View
+                          style={[
+                            s.quizExplanationBox,
+                            isCorrect ? s.explanationBoxCorrect : s.explanationBoxWrong,
+                          ]}
+                        >
+                          <Text style={s.explanationText}>
+                            {isCorrect ? '✓ ' : '✗ '}
+                            {q.explanation}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                  );
+                })}
+
+                {/* Quiz Result Feedback */}
+                {quizResult && (
+                  <View
+                    style={[
+                      s.quizResultCard,
+                      quizResult.passed ? s.quizResultPass : s.quizResultFail,
+                    ]}
+                  >
+                    <Text style={s.quizResultTitle}>
+                      {quizResult.passed
+                        ? isAr
+                          ? '🎉 أحسنت! تم اجتياز الاختبار بنجاح'
+                          : '🎉 Excellent! Quiz Passed'
+                        : isAr
+                        ? 'تحتاج إلى 80% للاجتياز — راجع وجرب مرة أخرى'
+                        : '80% Required to Pass — Review & Try Again'}
+                    </Text>
+                    <Text style={s.quizResultScore}>
+                      {quizResult.correct} / {quizResult.total} (
+                      {Math.round(quizResult.ratio * 100)}%)
+                    </Text>
+                    {!quizResult.passed && (
+                      <Pressable style={s.retryQuizBtn} onPress={handleStartQuiz}>
+                        <Text style={s.retryQuizBtnText}>
+                          {isAr ? 'إعادة الاختبار' : 'Retry Quiz'}
+                        </Text>
+                      </Pressable>
+                    )}
+                  </View>
+                )}
+              </View>
+            )}
+          </View>
+
+          {/* Level 0 Lesson Completion Action — Enabled ONLY on Passing Quiz */}
           <View style={s.completionBox}>
             <Pressable
-              style={s.completionBtn}
+              style={[
+                s.completionBtn,
+                !quizResult?.passed && s.completionBtnDisabled,
+              ]}
+              disabled={!quizResult?.passed}
               onPress={() => {
                 void triggerHaptic('success');
-                const key =
-                  tab === 'numbers'
-                    ? 'l0_numbers'
-                    : tab === 'phonics'
-                    ? 'l0_phonics'
-                    : 'l0_alphabet';
-                onCompleteLesson?.(key, 15);
+                onCompleteLesson?.(activeLessonKey, 15);
                 onClose();
               }}
             >
-              <Text style={s.completionBtnText}>
-                {isAr
-                  ? '✓ إكمال هذا الدرس واستلام +15 نقطة خبرة'
-                  : '✓ Complete This Lesson (+15 XP) ›'}
+              <Text
+                style={[
+                  s.completionBtnText,
+                  !quizResult?.passed && s.completionBtnTextDisabled,
+                ]}
+              >
+                {quizResult?.passed
+                  ? isAr
+                    ? '✓ إكمال هذا الدرس واستلام +15 نقطة خبرة'
+                    : '✓ Complete This Lesson (+15 XP) ›'
+                  : isAr
+                  ? 'اجتز اختبار الإتقان أعلاه لتفعيل زر الإكمال (مطلوب 80%)'
+                  : 'Pass Quiz Above (80% Required) to Complete Lesson'}
               </Text>
             </Pressable>
           </View>
@@ -442,16 +620,26 @@ const s = StyleSheet.create({
     marginBottom: 20,
   },
   detailTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  detailCharBox: {},
+  detailCharBox: { marginBottom: 8 },
   detailChar: { color: C.midnight, fontSize: 32, fontWeight: '900' },
   detailName: { color: C.gold, fontSize: 13, fontWeight: '700', marginTop: 2 },
+  detailActionsRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   detailSpeakBtn: {
     backgroundColor: C.midnight,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
   },
   detailSpeakIcon: { color: C.white, fontSize: 12, fontWeight: '800' },
+  detailSoundBtn: {
+    backgroundColor: '#F0EAF8',
+    borderWidth: 1.5,
+    borderColor: '#DFD1EF',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  detailSoundIcon: { color: C.purple, fontSize: 12, fontWeight: '800' },
   examplesHeader: { color: C.muted, fontSize: 11, fontWeight: '800', letterSpacing: 1, marginBottom: 8 },
   examplesList: { gap: 8, marginBottom: 14 },
   exampleItem: {
@@ -528,4 +716,85 @@ const s = StyleSheet.create({
   numberWord: { color: C.midnight, fontSize: 16, fontWeight: '800', marginBottom: 2 },
   numberIpa: { color: C.muted, fontSize: 11, marginBottom: 6 },
   numberPlayIcon: { fontSize: 16 },
+  completionBtnDisabled: {
+    backgroundColor: '#EBE5EF',
+    opacity: 0.8,
+  },
+  completionBtnTextDisabled: {
+    color: '#827B8D',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  quizSection: {
+    marginTop: 24,
+    backgroundColor: C.white,
+    borderRadius: 18,
+    padding: 18,
+    borderWidth: 1.5,
+    borderColor: '#E2D8EB',
+  },
+  quizHeaderBox: { marginBottom: 14 },
+  quizSectionTitle: { color: C.midnight, fontSize: 16, fontWeight: '800', marginBottom: 4 },
+  quizSectionDesc: { color: C.muted, fontSize: 12, lineHeight: 17 },
+  startQuizBtn: {
+    backgroundColor: C.midnight,
+    borderRadius: 12,
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  startQuizBtnText: { color: C.white, fontSize: 13, fontWeight: '800' },
+  quizQuestionsContainer: { gap: 14 },
+  quizQuestionCard: {
+    backgroundColor: '#FAF8FC',
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: C.line,
+  },
+  quizQuestionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
+  questionNumberBadge: {
+    backgroundColor: C.lilac,
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  questionNumberText: { color: C.purple, fontSize: 12, fontWeight: '900' },
+  questionPromptText: { flex: 1, color: C.midnight, fontSize: 14, fontWeight: '800' },
+  speakerBtn: { padding: 6, backgroundColor: C.white, borderRadius: 8, borderWidth: 1, borderColor: C.line },
+  speakerIcon: { fontSize: 14 },
+  quizChoicesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  quizChoiceBtn: {
+    width: '48%',
+    backgroundColor: C.white,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: C.line,
+    alignItems: 'center',
+  },
+  quizChoiceCorrect: { backgroundColor: '#EAF7EE', borderColor: C.green },
+  quizChoiceWrong: { backgroundColor: '#FDEEEE', borderColor: C.red },
+  quizChoiceText: { color: C.midnight, fontSize: 14, fontWeight: '800' },
+  quizChoiceTextCorrect: { color: C.green },
+  quizChoiceTextWrong: { color: C.red },
+  quizExplanationBox: { marginTop: 10, padding: 8, borderRadius: 8 },
+  explanationBoxCorrect: { backgroundColor: '#EAF7EE' },
+  explanationBoxWrong: { backgroundColor: '#FDEEEE' },
+  explanationText: { fontSize: 12, lineHeight: 16, fontWeight: '700', color: C.ink },
+  quizResultCard: {
+    marginTop: 8,
+    padding: 16,
+    borderRadius: 14,
+    alignItems: 'center',
+  },
+  quizResultPass: { backgroundColor: '#EAF7EE', borderWidth: 1.5, borderColor: C.green },
+  quizResultFail: { backgroundColor: '#FAF8FC', borderWidth: 1.5, borderColor: '#DFD1EF' },
+  quizResultTitle: { fontSize: 15, fontWeight: '900', color: C.midnight, marginBottom: 4 },
+  quizResultScore: { fontSize: 20, fontWeight: '900', color: C.purple, marginBottom: 8 },
+  retryQuizBtn: { backgroundColor: C.purple, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 },
+  retryQuizBtnText: { color: C.white, fontSize: 12, fontWeight: '800' },
 });

@@ -1,43 +1,37 @@
-import { courses, stories } from '../src/content';
-import { breakdownSentence } from '../src/anatomy';
+import { allCourses } from '../src/content';
+import { getMeaning } from '../src/content/arabicTranslations';
 
-console.log('=== AUDITING COURSES AND ITEMS ===');
-let identicalCount = 0;
+console.log('=== ORRALI Content & Arabic Translation Audit (R4) ===');
+
 let totalItems = 0;
+let missingArabic = 0;
+const missingList: string[] = [];
 
-for (const c of courses) {
-  console.log(`Course: ${c.code} (${c.name}) - ${c.lessons.length} lessons`);
+for (const c of allCourses) {
+  console.log(`Auditing course: ${c.code} (${c.name}) - ${c.lessons.length} lessons`);
   for (const l of c.lessons) {
     for (const item of l.items) {
       totalItems++;
-      if (item.target.trim().toLowerCase() === item.en.trim().toLowerCase()) {
-        console.log(`[IDENTICAL] [${c.code}] ${item.id}: target="${item.target}" en="${item.en}"`);
-        identicalCount++;
+      const ar = getMeaning(item, 'ar');
+      if (!ar || ar.trim().length === 0 || ar.startsWith('[ARABIC PENDING]')) {
+        missingArabic++;
+        missingList.push(`${item.id} (${c.code}): missing Arabic translation`);
       }
     }
   }
 }
 
-console.log(`Total items checked: ${totalItems}`);
-console.log(`Identical target == en items: ${identicalCount}`);
+console.log(`\nTotal items audited: ${totalItems}`);
+console.log(`Items with valid Arabic translations: ${totalItems - missingArabic}`);
+console.log(`Missing Arabic translations: ${missingArabic}`);
 
-console.log('=== AUDITING ANATOMY BREAKDOWN ===');
-let untranslatedTokens = 0;
-let totalTokens = 0;
-
-for (const c of courses) {
-  for (const l of c.lessons) {
-    for (const item of l.items) {
-      const tokens = breakdownSentence(item.target, c.code);
-      for (const t of tokens) {
-        totalTokens++;
-        if (t.meaningEn.trim().toLowerCase() === t.cleanWord.trim().toLowerCase()) {
-          untranslatedTokens++;
-        }
-      }
-    }
+if (missingArabic > 0) {
+  console.error('\n[FAIL] Found items lacking Arabic translation:');
+  for (const m of missingList) {
+    console.error(`  - ${m}`);
   }
+  process.exit(1);
 }
 
-console.log(`Total tokens analyzed: ${totalTokens}`);
-console.log(`Untranslated tokens: ${untranslatedTokens} of ${totalTokens} (${((untranslatedTokens / totalTokens) * 100).toFixed(1)}%)`);
+console.log('\n[PASS] All items across all courses have valid, non-empty Arabic translations.');
+process.exit(0);

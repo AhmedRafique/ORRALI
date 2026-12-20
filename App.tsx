@@ -19,6 +19,7 @@ import OnboardingModal from './src/screens/OnboardingModal';
 import PlacementTestModal from './src/screens/PlacementTestModal';
 import ErrorBoundary from './src/errorBoundary';
 import InitialSurveyModal from './src/screens/InitialSurveyModal';
+import { completeL0Lesson } from './src/screens/level0/progress';
 import { t, UiLanguage } from './src/i18n';
 import { review, isDue, newCard } from './src/srs';
 import {
@@ -847,15 +848,7 @@ export default function App() {
                 }}
                 onCompleteL0Lesson={(key, earnedXp) => {
                   const current = progress ?? emptyProgress();
-                  const updated: Progress = {
-                    ...current,
-                    xp: current.xp + earnedXp,
-                    dailyXp: (current.dailyXp || 0) + earnedXp,
-                    completed: {
-                      ...current.completed,
-                      [key]: true,
-                    },
-                  };
+                  const { progress: updated } = completeL0Lesson(current, key, earnedXp);
                   updateProgress(updated);
                 }}
                 onCompleteStory={completeStory}

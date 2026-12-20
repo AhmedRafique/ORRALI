@@ -13,6 +13,7 @@ import StreakVaultModal from './StreakVaultModal';
 import LeaguesModal from './LeaguesModal';
 import GoalCelebrationModal from './GoalCelebrationModal';
 import AlphabetModal from './AlphabetModal';
+import { LEVEL0_LESSON_KEYS } from './level0/constants';
 import { resolveLeagueTier } from '../leagues';
 import { t, UiLanguage } from '../i18n';
 import WorldMapView from '../world/WorldMapView';
@@ -79,12 +80,12 @@ export default function HomeScreen({
   const [isLeaguesOpen, setIsLeaguesOpen] = useState(false);
   const [isGoalCelebrationOpen, setIsGoalCelebrationOpen] = useState(false);
   const [isAlphabetOpen, setIsAlphabetOpen] = useState(false);
-  const [alphabetInitialTab, setAlphabetInitialTab] = useState<'alphabet' | 'phonics' | 'numbers'>('alphabet');
+  const [alphabetInitialTab, setAlphabetInitialTab] = useState<'alphabet' | 'numbers' | 'tens'>('alphabet');
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
 
-  const isL0AlphaDone = !!progress.completed['l0_alphabet'];
-  const isL0NumDone = !!progress.completed['l0_numbers'];
-  const isL0TensDone = !!progress.completed['l0_tens'];
+  const isL0AlphaDone = !!progress.completed[LEVEL0_LESSON_KEYS.ALPHABET];
+  const isL0NumDone = !!progress.completed[LEVEL0_LESSON_KEYS.NUMBERS];
+  const isL0TensDone = !!progress.completed[LEVEL0_LESSON_KEYS.TENS];
 
   const today = dayKey(new Date());
   const sparkWord = useMemo(() => getWordOfTheDay(course.code), [course.code]);
@@ -578,7 +579,7 @@ export default function HomeScreen({
         style={[s.level0Card, isL0TensDone && s.level0CardDone]}
         onPress={() => {
           void triggerHaptic('selection');
-          setAlphabetInitialTab('numbers');
+          setAlphabetInitialTab('tens');
           setIsAlphabetOpen(true);
         }}
       >
