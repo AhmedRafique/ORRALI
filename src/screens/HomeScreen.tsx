@@ -14,6 +14,7 @@ import LeaguesModal from './LeaguesModal';
 import GoalCelebrationModal from './GoalCelebrationModal';
 import AlphabetModal from './AlphabetModal';
 import { resolveLeagueTier } from '../leagues';
+import { t, UiLanguage } from '../i18n';
 import WorldMapView from '../world/WorldMapView';
 import { InteractiveMapBuilding } from '../world/types';
 
@@ -83,6 +84,7 @@ export default function HomeScreen({
   const sparkClaimed = useMemo(() => isDailySparkClaimed(progress, today), [progress, today]);
 
   const isArabicInstruction = progress.instructionLanguage === 'ar';
+  const uiLang: UiLanguage = isArabicInstruction ? 'ar' : 'en';
   const visibleCourses = useMemo(() => {
     return courses.filter((c) => {
       if (!isArabicInstruction && c.code === 'en') return false;
@@ -166,11 +168,11 @@ export default function HomeScreen({
       {/* Top Header */}
       <View style={s.header}>
         <View>
-          <Text style={s.eyebrow}>YOUR GUIDED PATH</Text>
+          <Text style={s.eyebrow}>{isArabicInstruction ? 'مسارك التعليمي' : 'YOUR GUIDED PATH'}</Text>
           <Text style={s.brand}>
             ORRALI<Text style={s.brandDot}>.</Text>
           </Text>
-          <Text style={s.tagline}>Beyond the familiar.</Text>
+          <Text style={s.tagline}>{t('about_tagline', uiLang)}</Text>
         </View>
         <View style={s.headerBadges}>
           <Pressable
@@ -180,7 +182,7 @@ export default function HomeScreen({
               setIsLeaguesOpen(true);
             }}
           >
-            <Text style={s.leaguePillText}>
+            <Text style={s.leaguePillText} numberOfLines={1} ellipsizeMode="tail">
               {currentLeagueTier.badge} {currentLeagueTier.title}
             </Text>
           </Pressable>
@@ -255,12 +257,12 @@ export default function HomeScreen({
         <View style={s.heroCard}>
           <View style={s.heroTop}>
             <View style={s.heroBadge}>
-              <Text style={s.heroBadgeText}>
+              <Text style={s.heroBadgeText} numberOfLines={1} ellipsizeMode="tail">
                 {nextTarget.isCheckpoint
-                  ? 'RESUME LESSON · IN PROGRESS'
+                  ? t('resume_lesson', uiLang)
                   : nextTarget.allCompleted
-                  ? 'CURRICULUM COMPLETED 🏅'
-                  : 'UP NEXT · RECOMMENDED'}
+                  ? t('all_completed', uiLang)
+                  : t('up_next', uiLang)}
               </Text>
             </View>
             <Text style={s.heroLevelBadge}>{nextTarget.lesson.level?.split(' · ')[0] ?? 'A1'}</Text>
@@ -280,9 +282,15 @@ export default function HomeScreen({
           >
             <Text style={s.heroCtaText}>
               {nextTarget.isCheckpoint
-                ? `Continue from Step ${nextTarget.checkpointIndex + 1} ›`
+                ? isArabicInstruction
+                  ? `المتابعة من الخطوة ${nextTarget.checkpointIndex + 1} ›`
+                  : `Continue from Step ${nextTarget.checkpointIndex + 1} ›`
                 : nextTarget.allCompleted
-                ? 'Practice & Replay ›'
+                ? isArabicInstruction
+                  ? 'مراجعة وتكرار ›'
+                  : 'Practice & Replay ›'
+                : isArabicInstruction
+                ? 'ابدأ الدرس الآن ›'
                 : 'Start Lesson ›'}
             </Text>
           </Pressable>
@@ -374,7 +382,9 @@ export default function HomeScreen({
       <View style={s.sparkCard}>
         <View style={s.sparkTop}>
           <View style={s.sparkBadge}>
-            <Text style={s.sparkBadgeText}>✦ WORD OF THE DAY · {sparkWord.category.toUpperCase()}</Text>
+            <Text style={s.sparkBadgeText} numberOfLines={1} ellipsizeMode="tail">
+              ✦ WORD OF THE DAY · {sparkWord.category.toUpperCase()}
+            </Text>
           </View>
           {sparkClaimed ? (
             <View style={s.sparkClaimedPill}>
@@ -884,6 +894,8 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
+    maxWidth: 160,
+    flexShrink: 1,
   },
   leaguePillText: { color: '#684514', fontSize: 12, fontWeight: '800' },
   streakPill: {
@@ -985,6 +997,8 @@ const s = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
+    maxWidth: '75%',
+    flexShrink: 1,
   },
   heroBadgeText: { color: '#E8DFF0', fontSize: 9, fontWeight: '800', letterSpacing: 1 },
   heroLevelBadge: { color: C.gold, fontSize: 11, fontWeight: '800' },
@@ -1076,8 +1090,16 @@ const s = StyleSheet.create({
     borderColor: C.line,
     marginBottom: 18,
   },
-  sparkTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  sparkBadge: { backgroundColor: C.lilac, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
+  sparkTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, gap: 8 },
+  sparkBadge: {
+    backgroundColor: C.lilac,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    maxWidth: '65%',
+    flexShrink: 1,
+    alignSelf: 'flex-start',
+  },
   sparkBadgeText: { color: C.midnight, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
   sparkClaimedPill: { backgroundColor: '#E8F3EB', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
   sparkClaimedText: { color: C.green, fontSize: 12, fontWeight: '800' },

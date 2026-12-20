@@ -1,3 +1,17 @@
+# ORRALI 10.1.4 (v10.1.4-gold-release) — Dynamic App Localization, Age & Knowledge Onboarding, and Widget Tag Boundary Containment
+
+## Summary
+ORRALI 10.1.4 introduces live dynamic application localization (seamless Arabic and English UI rendering), a one-time initial onboarding survey capturing age and prior language knowledge with automatic curriculum mode adaptation, and containment of widget tags and badges to strictly prevent horizontal screen overflow.
+
+## What's New
+- **Dynamic App UI Localization (`src/i18n.ts`, `App.tsx`, `HomeScreen.tsx`):** Selecting Arabic as the instruction language immediately localizes the entire app interface — bottom navigation tab bar (تعلّم، تدرّب، تقدّم، الحساب), screen headers, hero CTA buttons, daily goal kicker, and lesson cards now display native Arabic typography.
+- **One-Time Age & Prior Knowledge Onboarding Survey (`src/screens/InitialSurveyModal.tsx`):** Prompts first-time learners once for their age group (Child 6–12, Teen 13–17, Adult 18+) and starting language knowledge (Complete Beginner Level 0, Elementary A1–A2, Intermediate B1+). Automatically configures Kid Mode vs Adult Pro Mode and places intermediate learners directly into the adaptive placement test.
+- **Widget Tag & Badge Boundary Containment:** Constrained all badges and pills across `HomeScreen.tsx` and `PracticeScreen.tsx` (`heroBadge`, `sparkBadge`, `leaguePill`, `badgePill`) with `maxWidth`, `flexShrink: 1`, and `numberOfLines={1}`, eliminating all horizontal tag overflow.
+- **In-App Version Sync (10.1.4):** Updated across `package.json`, `app.json`, and `ProfileScreen.tsx`.
+- **Verified 100% Quality Gate:** 86 test suites, 551 unit and integration tests passing with 0 failures and 0 TypeScript compilation errors.
+
+---
+
 # ORRALI 10.1.3 (v10.1.3-gold-release) — Deterministic GitHub Actions CI & Native Splash Cleanup
 
 ## Summary

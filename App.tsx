@@ -18,6 +18,8 @@ import ProfileScreen from './src/screens/ProfileScreen';
 import OnboardingModal from './src/screens/OnboardingModal';
 import PlacementTestModal from './src/screens/PlacementTestModal';
 import ErrorBoundary from './src/errorBoundary';
+import InitialSurveyModal from './src/screens/InitialSurveyModal';
+import { t, UiLanguage } from './src/i18n';
 import { review, isDue, newCard } from './src/srs';
 import {
   recordAttemptToDb,
@@ -103,6 +105,7 @@ export default function App() {
     lesson: { id: string; title: string; items: Item[] };
     checkpoint: LessonCheckpoint;
   } | null>(null);
+  const [isSurveyOpen, setIsSurveyOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -112,6 +115,9 @@ export default function App() {
         setProgress(savedProgress);
         setCode(savedLanguage);
         setThemeMode(savedTheme);
+        if (!savedProgress.hasCompletedInitialSurvey) {
+          setIsSurveyOpen(true);
+        }
       }
     );
     return () => {
@@ -119,6 +125,7 @@ export default function App() {
     };
   }, []);
 
+  const uiLang: UiLanguage = progress?.instructionLanguage === 'ar' ? 'ar' : 'en';
   const course = allCourses.find((c) => c.code === code) ?? allCourses[0];
 
   const pickCourse = useCallback((next: LangCode) => {
@@ -895,12 +902,36 @@ export default function App() {
             )}
           </View>
           <View style={s.tabBar}>
-            <TabButton label="Learn" symbol="⌂" active={tab === 'home'} onPress={() => setTab('home')} />
-            <TabButton label="Practice" symbol="⚡" active={tab === 'practice'} onPress={() => setTab('practice')} />
-            <TabButton label="Journey" symbol="✧" active={tab === 'journey'} onPress={() => setTab('journey')} />
-            <TabButton label="You" symbol="◉" active={tab === 'profile'} onPress={() => setTab('profile')} />
+            <TabButton label={t('tab_learn', uiLang)} symbol="⌂" active={tab === 'home'} onPress={() => setTab('home')} />
+            <TabButton label={t('tab_practice', uiLang)} symbol="⚡" active={tab === 'practice'} onPress={() => setTab('practice')} />
+            <TabButton label={t('tab_progress', uiLang)} symbol="✧" active={tab === 'journey'} onPress={() => setTab('journey')} />
+            <TabButton label={t('tab_profile', uiLang)} symbol="◉" active={tab === 'profile'} onPress={() => setTab('profile')} />
           </View>
         </>
+      )}
+
+      {/* One-Time Initial Age & Knowledge Survey Modal */}
+      {isSurveyOpen && (
+        <InitialSurveyModal
+          visible={isSurveyOpen}
+          course={course}
+          instructionLang={uiLang}
+          onComplete={(survey) => {
+            setIsSurveyOpen(false);
+            const current = progress ?? emptyProgress();
+            const updated: Progress = {
+              ...current,
+              hasCompletedInitialSurvey: true,
+              learnerAgeGroup: survey.ageGroup,
+              initialKnowledgeLevel: survey.knowledgeLevel,
+              learnerMode: survey.learnerMode,
+            };
+            updateProgress(updated);
+            if (survey.knowledgeLevel === 'intermediate') {
+              setIsPlacementOpen(true);
+            }
+          }}
+        />
       )}
 
       {resumeTarget && (

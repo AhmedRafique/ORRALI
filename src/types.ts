@@ -201,6 +201,9 @@ export interface Progress {
   badges?: Record<string, number>;
   diplomas?: Record<string, number>;
   hasCompletedOnboarding?: boolean;
+  hasCompletedInitialSurvey?: boolean;
+  learnerAgeGroup?: 'kid' | 'teen' | 'adult';
+  initialKnowledgeLevel?: 'zero' | 'elementary' | 'intermediate';
   dailySparkClaimedDay?: string;
   learnerMode?: 'kid' | 'adult_pro' | 'standard';
   instructionLanguage?: 'en' | 'ar';
