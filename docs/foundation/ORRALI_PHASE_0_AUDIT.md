@@ -153,27 +153,43 @@ Phase 1 must not begin as a broad feature expansion. It must be executed as a **
 
 ## 5. Required Deliverables Manifest
 
-All 7 mandated foundation deliverables have been generated and published in `docs/foundation/`:
+All 14 mandated foundation deliverables have been generated and published in `docs/foundation/`:
 
-1. `docs/foundation/ORRALI_PHASE_0_AUDIT.md` — This master executive audit document.
+### Core Audit & Baseline Framework
+1. `docs/foundation/ORRALI_PHASE_0_AUDIT.md` — This master executive audit report and findings.
 2. `docs/foundation/ORRALI_FEATURE_INVENTORY.csv` — 46-row comprehensive feature reality inventory.
 3. `docs/foundation/ORRALI_CONTENT_AUDIT.md` — Language-by-language curriculum and translation audit.
-4. `docs/foundation/ORRALI_ARCHITECTURE_ASSESSMENT.md` — Architecture, data flow, coupling, and phantom module assessment.
-5. `docs/foundation/ORRALI_VERSION_RESET_PLAN.md` — Complete version location mapping, Android versionCode (33 -> 34) plan, and tag policy.
+4. `docs/foundation/ORRALI_ARCHITECTURE_ASSESSMENT.md` — Architecture, coupling, and phantom module assessment.
+5. `docs/foundation/ORRALI_VERSION_RESET_PLAN.md` — Version location inventory, Android `versionCode: 34` plan, and tag policy.
 6. `docs/foundation/ORRALI_PHASE_ROADMAP.md` — 8-phase prioritized master engineering roadmap (Phase 0 to Phase 7).
 7. `docs/foundation/ORRALI_EVIDENCE_INDEX.md` — Command receipts, line citations, and explicit unverified boundaries.
+
+### Detailed Engineering & Pedagogical Contracts (Phase 0 Review Revisions)
+8. `docs/foundation/ORRALI_PHASE_1_SPECIFICATION.md` — Detailed Phase 1 scope, architecture, work packages, and exit gates.
+9. `docs/foundation/ORRALI_BEGINNER_CURRICULUM_SPEC.md` — 100-item beginner vertical slice specification, Can-Do outcomes, and dialect rules.
+10. `docs/foundation/ORRALI_LEARNING_MASTERY_CONTRACT.md` — `LearningEvent` schema, 7-tier mastery state machine, SM-2 loop, and anti-farming rules.
+11. `docs/foundation/ORRALI_MIGRATION_COMPATIBILITY_PLAN.md` — Legacy 582 item preservation, SQLite/AsyncStorage schema migration (v1 -> v2), and rollback safety.
+12. `docs/foundation/ORRALI_LINGUISTIC_REVIEW_WORKFLOW.md` — 4-stage native review pipeline, scoring rubrics, and CI sign-off receipts.
+13. `docs/foundation/ORRALI_SPEECH_EVALUATION_MATRIX.md` — Free/offline TTS/STT technology evaluation, commercial weight licensing, and Android performance.
+14. `docs/foundation/ORRALI_LEARNING_VALIDATION_PROTOCOL.md` — 5-tier learning validation protocol, normalized gain ($g$), and construct validity gates.
 
 ---
 
 ## 6. Go / No-Go Recommendation for Phase 1
 
-### Verdict: NO-GO for Phase 1 Feature Development Until Foundation Baseline Is Applied
+### Verdict: NO-GO for Implementation Until Foundation Specifications Are Approved
 **Condition for "GO":**
-The human supervisor must review and approve the **Version Reset Plan (`0.0.1`, `versionCode: 34`)** and the **Phase 1 Beginner Vertical Slice Scope**.
+The human supervisor must review and approve:
+1. The **Version Reset Plan (`0.0.1`, `versionCode: 34`)**.
+2. The **Reworked Phase 1 Specification (`ORRALI_PHASE_1_SPECIFICATION.md`)**.
+3. The **Supporting Architectural & Pedagogical Contracts (Items 8–14 above)**.
 
 Once approved, Phase 1 execution shall begin strictly focused on:
-1. Resetting `package.json`, `app.json`, and profile banners to `0.0.1` (`versionCode: 34`).
+1. Applying the version reset across package manifests and config (`0.0.1`, `versionCode: 34`).
 2. Wiring `useRtl` to all primary screen containers.
 3. Replacing the 457 Arabic placeholder translations with verified Modern Standard Arabic.
 4. Extracting the 378 hardcoded English JSX literals into `src/i18n.ts`.
 5. Harmonizing the English course into the global course catalog.
+6. Implementing the 100-item beginner vertical slice with 4-skill integration.
+7. Wiring the minimum runtime learner model and SM-2 retrieval loop to active lesson attempts.
+8. Verifying clean APK installation and execution on physical Android hardware.

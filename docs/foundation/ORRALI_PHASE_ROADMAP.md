@@ -1,199 +1,217 @@
-# ORRALI — Master Product & Engineering Roadmap
+# ORRALI — Master Product & Engineering Roadmap (Revised)
 
-**Document ID:** ORRALI-ROADMAP-001  
+**Document ID:** ORRALI-ROADMAP-002 (Revises ORRALI-ROADMAP-001)  
 **Baseline:** `0.0.1`  
 **Date:** 2026-12-20  
-**Status:** Approved Master Framework (Aligned with ORRALI-PV-001)
+**Status:** Approved Master Framework (Post-Phase 0 Review Revision)
 
 ---
 
-## 1. Roadmap Architecture & Principles
+## 1. Roadmap Principles & Architectural Decisions
 
-This roadmap organizes ORRALI's evolution into **eight prioritized, dependency-ordered phases** (Phase 0 through Phase 7). Each phase defines:
-- **Core Mission:** The pedagogical and technical milestone.
-- **Dependencies:** What must be verifiably complete before this phase begins.
-- **Key Deliverables:** Specific architectural, curricular, and platform assets.
-- **Architectural Risks:** Failure modes and technical hazards.
-- **Acceptance Criteria (Gates):** Objective, empirical pass/fail conditions.
-- **Relative Effort:** S (Small / 1–2 weeks of focused effort), M (Medium / 3–5 weeks), L (Large / 6–10 weeks), XL (Extra Large / multi-month sustained program). *No calendar dates are promised.*
+This revised roadmap incorporates seven core architectural decisions established during the Phase 0 Review:
+1. **Preserve Existing Project:** All Git history, branches, and tags are preserved. The existing 582 items are retained as a historical legacy baseline (frozen under an explicit compatibility adapter), never deleted without an approved migration path.
+2. **Phase 1 as a Genuine Learning Journey:** Phase 1 does not merely clean translations; it delivers a complete, genuinely usable beginner learning foundation. This includes 100 carefully selected learning items per language, verified bilingual instruction (Arabic/English), genuine RTL/LTR rendering, 4 integrated skills, and a **working minimum learner model and retrieval loop integrated directly into the application runtime**.
+3. **Phase 2 Focused on Advanced Adaptive Learning:** Advanced personalization algorithms, explainable recommendation heuristics, FSRS parameter calibration, and deep error-clustering analytics are focused in Phase 2, keeping the distinction between a working learning foundation and advanced adaptive optimization explicit.
+4. **Curriculum Integrity:** Unsupported C1/C2 and accredited certification claims are eliminated. Item counts are decoupled from CEFR levels. Observable communicative outcomes must precede CEFR claims. Language-specific grammar, phonology, and explicit dialect selections are maintained. Qualified human linguistic review is mandatory.
+5. **Speech & Model Licensing Verification:** Before adopting any speech engine or voice model, an exhaustive technology matrix evaluates commercial redistribution rights, license compatibility (engine + weights), model size, offline latency, and Android performance.
+6. **Learning Validation Protocol:** Automated software tests are recognized as verification of code execution, not proof of educational effectiveness. A five-tier learning validation protocol (baseline, post-lesson, delayed recall, transfer tasks, human review) is instituted.
+7. **Traceability & Evidence Gates:** Every task defines explicit prerequisites, evidence required, and objective acceptance gates before transitioning.
 
 ---
 
-## 2. Phase Breakdown
+## 2. Phase Architecture Flow
 
 ```
 +---------------------------------------------------------------------------------------------------+
-| Phase 0: Reality Audit & Foundation (Baseline 0.0.1)                                   [Size: M]  |
-| - Verify real code vs documentation claims; freeze 582 items; establish honest baseline.          |
+| Phase 0: Reality Audit, Foundation Specs & Version Reset Baseline                      [Size: M]  |
+| - Verify reality; establish 0.0.1 baseline (versionCode: 34); freeze legacy 582 items; 7 specs.   |
 +---------------------------------------------------------------------------------------------------+
                                                   |
                                                   v
 +---------------------------------------------------------------------------------------------------+
-| Phase 1: Trustworthy Beginner Learning Slice                                          [Size: L]  |
-| - Pre-A1 to A1 vertical slice (100 vetted items/lang); true Arabic RTL; 100% verified translations|
+| Phase 1: Trustworthy Beginner Learning Foundation                                     [Size: L]  |
+| - 100 items/lang (FR/DE/ES/EN); verified AR/EN layers; true RTL; 4 skills; working runtime learner|
+|   model & SM-2 retrieval loop; real-device Android verification; migration safety.                |
 +---------------------------------------------------------------------------------------------------+
                                                   |
                                                   v
 +---------------------------------------------------------------------------------------------------+
-| Phase 2: Learning & Mastery Engine Hardening                                          [Size: M]  |
-| - Wire learnerModel to UI; connect FSRS/SM-2 spaced review; eliminate XP farming exploits.       |
+| Phase 2: Advanced Adaptive Learning & Recommendation Quality                          [Size: M]  |
+| - FSRS parameter calibration; explainable session recommendations; error-cluster remediation;    |
+|   mastery decay calibration; idempotent XP loop hardening.                                         |
 +---------------------------------------------------------------------------------------------------+
                                                   |
                                                   v
 +---------------------------------------------------------------------------------------------------+
-| Phase 3: Curriculum Expansion & Linguistic Quality                                    [Size: XL] |
-| - Expand to genuine A1/A2 outcomes (800 items/lang); qualified native linguistic review.          |
+| Phase 3: Curriculum Expansion & Linguistic Depth                                      [Size: XL] |
+| - Expand to 800 items/lang; observable A1/A2 outcomes; explicit dialect profiles; qualified sign-|
+|   off from native educators; structured distractor banks.                                         |
 +---------------------------------------------------------------------------------------------------+
                                                   |
                                                   v
 +---------------------------------------------------------------------------------------------------+
-| Phase 4: Free-First Speech & Acoustic Engine                                          [Size: L]  |
-| - Offline neural TTS (Piper/Kokoro); authentic multi-speaker models; noise-resilient STT.          |
+| Phase 4: Free-First Offline Speech & Acoustic Engine                                  [Size: L]  |
+| - Verified redistributable local TTS (Piper/Kokoro); authentic multi-speaker models; offline STT. |
 +---------------------------------------------------------------------------------------------------+
                                                   |
                                                   v
 +---------------------------------------------------------------------------------------------------+
-| Phase 5: Visual Identity, Mascots & Kid/Adult Presentation                            [Size: M]  |
-| - High-polish Lottie/vector character art; full WCAG 2.2 AA accessibility; dyslexia mode in UI.   |
+| Phase 5: Visual Identity, Mascots & Accessibility Accommodations                      [Size: M]  |
+| - Vector Lottie/Rive character art; WCAG 2.2 AA in UI; dyslexia font scaling; kid/adult modes.    |
 +---------------------------------------------------------------------------------------------------+
                                                   |
                                                   v
 +---------------------------------------------------------------------------------------------------+
-| Phase 6: Communication, Reading & Real-World Use                                      [Size: L]  |
-| - True branching dialogues; expanded bilingual readers; interactive composition feedback.         |
+| Phase 6: Interactive Real-World Communication & Composition                           [Size: L]  |
+| - True branching situational dialogues; graded bilingual readers; composition error feedback.    |
 +---------------------------------------------------------------------------------------------------+
                                                   |
                                                   v
 +---------------------------------------------------------------------------------------------------+
 | Phase 7: Production Qualification & Store Release                                     [Size: M]  |
-| - Multi-device Android hardware matrix; COPPA/GDPR audit; Google Play production submission.       |
+| - Physical Android multi-device matrix; COPPA/GDPR audit; Google Play production release.         |
 +---------------------------------------------------------------------------------------------------+
 ```
 
 ---
 
-### Phase 0: Reality Audit & Foundation
-- **Status:** **In Progress / Under Completion**
+## 3. Phase Specifications
+
+### Phase 0: Reality Audit & Foundation Baseline
+- **Mission:** Establish undisputed ground truth, author normative foundation contracts, freeze legacy curriculum assets, and prepare the `0.0.1` version reset.
+- **Dependencies:** None.
+- **Deliverables:**
+  - `ORRALI_PHASE_0_AUDIT.md` (Executive reality audit).
+  - `ORRALI_FEATURE_INVENTORY.csv` (46 features classified).
+  - `ORRALI_CONTENT_AUDIT.md` (Language-by-language inventory & gap analysis).
+  - `ORRALI_ARCHITECTURE_ASSESSMENT.md` (System map, coupling, phantom code analysis).
+  - `ORRALI_VERSION_RESET_PLAN.md` (Version reset plan: `0.0.1`, monotonic `versionCode: 34`).
+  - `ORRALI_PHASE_ROADMAP.md` (This master roadmap).
+  - `ORRALI_EVIDENCE_INDEX.md` (Command receipts and line-level citations).
+  - `ORRALI_PHASE_1_SPECIFICATION.md` (Detailed Phase 1 scope and acceptance criteria).
+  - `ORRALI_BEGINNER_CURRICULUM_SPEC.md` (100-item beginner slice specification).
+  - `ORRALI_LEARNING_MASTERY_CONTRACT.md` (Learning events, mastery states, retrieval schema).
+  - `ORRALI_MIGRATION_COMPATIBILITY_PLAN.md` (Legacy 582 item preservation and data migration).
+  - `ORRALI_LINGUISTIC_REVIEW_WORKFLOW.md` (Content approval gates and reviewer rubrics).
+  - `ORRALI_SPEECH_EVALUATION_MATRIX.md` (Free/offline speech licensing and technical comparison).
+  - `ORRALI_LEARNING_VALIDATION_PROTOCOL.md` (Educational efficacy evaluation protocol).
+- **Risks:** Premature implementation before foundation approval.
+- **Evidence Required:** Full test suite execution, audio decodability check, i18n literal scan, git cleanliness.
+- **Acceptance Gate:** All foundation documents approved; zero application code mutations in Phase 0.
 - **Relative Effort:** **M**
-- **Prerequisites:** None.
-- **Objectives:** Establish ground truth across git history, architecture, content, audio, translations, and tests. Enumerate all version-bearing files, prepare version reset plan (`0.0.1`, `versionCode: 34`), and generate 7 foundation deliverables under `docs/foundation/`.
-- **Risks:** Scope creep into broad refactoring before truth is established.
-- **Acceptance Gate:** All 7 deliverables published; no code edits executed until human review and approval.
 
 ---
 
-### Phase 1: Trustworthy Beginner Learning Slice
-- **Status:** **Planned (Next Execution Phase)**
+### Phase 1: Trustworthy Beginner Learning Foundation
+- **Mission:** Deliver a complete, genuinely usable beginner learning journey with verified bilingual instruction, genuine bidirectional layout, integrated 4-skill practice, a working runtime learner model, and safe persistence.
+- **Dependencies:** Phase 0 approval; Version reset applied (`0.0.1`, `versionCode: 34`).
+- **Deliverables:**
+  1. **Curriculum Vertical Slice:** 100 structured items per language (FR, DE, ES, EN) satisfying `ORRALI_BEGINNER_CURRICULUM_SPEC.md`, mapped to observable communicative outcomes with explicit prerequisites.
+  2. **Verified Instruction Layers:** 100% human-reviewed Modern Standard Arabic and English translations; zero placeholders (`0` instances of `NEEDS_NATIVE_REVIEW`).
+  3. **Genuine Bidirectional UI (RTL/LTR):** `useRtl` wired to root layout, navigation tabs, and modal containers; tested under Arabic locale (`I18nManager.isRTL`).
+  4. **JSX String Literal Extraction:** 378 user-visible English literals extracted to typed keys in `src/i18n.ts`.
+  5. **Integrated 4-Skill Practice:** Listening, speaking, reading, and writing exercises for all 100 items.
+  6. **Working Runtime Learner Model:** Learning events emitted from `LessonScreen.tsx` update item mastery states (Introduced, Practicing, Developing, Proficient, Mastered) and feed the SM-2 retrieval queue (`src/srs.ts`).
+  7. **Migration & Backward Compatibility:** Legacy 582 items preserved under a legacy archive adapter; existing SQLite/AsyncStorage user progress safely migrated per `ORRALI_MIGRATION_COMPATIBILITY_PLAN.md`.
+  8. **Decomposed Root State:** `App.tsx` refactored into modular custom hooks (`useSessionCoordinator`, `useNavigationState`).
+  9. **Real-Device Android Verification:** Clean native APK execution verified on physical Android hardware.
+- **Risks:** Scope creep into advanced adaptive algorithms; React Native RTL layout glitches on older Android versions.
+- **Evidence Required:**
+  - `npm run audit:i18n` reports `0` untranslated JSX literals.
+  - `npm run audit:content` verifies 0 placeholder strings.
+  - Test suite asserting learner model updates on real question attempts.
+  - Real-device Android screenshot and logcat execution receipts.
+- **Acceptance Gate:** Complete beginner lesson path playable in Arabic RTL and English LTR without crashes, with progress persisting across app restarts.
 - **Relative Effort:** **L**
-- **Prerequisites:** Phase 0 approval; Version reset applied (`0.0.1`, `versionCode: 34`).
-- **Objectives:**
-  1. Build a narrow, rock-solid **Beginner Vertical Slice** (Pre-A1 to foundational A1) with 100 items per language across English, French, German, and Spanish.
-  2. Implement real, verified **Arabic RTL layout** across all primary screens by wiring `useRtl` into root and modal containers.
-  3. Replace all 457 Arabic placeholder strings with human-reviewed Modern Standard Arabic translations.
-  4. Extract all 378 hardcoded English JSX literals into `src/i18n.ts`.
-  5. Harmonize course catalogs so English is fully integrated alongside French, German, and Spanish.
-  6. Decompose `App.tsx` into modular state hooks.
-- **Risks:** Linguistic review delays for Arabic translations; React Native RTL layout glitches on older Android API levels.
-- **Acceptance Gate:**
-  - 0 untranslated JSX literals reported by `audit:i18n`.
-  - 0 placeholder strings in `arabicTranslations.ts`.
-  - Tested and visually verified in both Arabic RTL and English LTR on Android device/emulator.
-  - Complete lesson flow passes without crashes.
 
 ---
 
-### Phase 2: Learning & Mastery Engine Hardening
-- **Status:** **Planned**
+### Phase 2: Advanced Adaptive Learning & Recommendation Quality
+- **Mission:** Elevate the working learning foundation with advanced adaptive scheduling, explainable session recommendations, deep error-cluster analysis, and calibrated mastery decay.
+- **Dependencies:** Phase 1 complete and verified.
+- **Deliverables:**
+  1. **FSRS Spaced Retrieval Engine:** Wire `src/fsrs.ts` (DSR model) to the active card deck, replacing basic SM-2; verify retention targeting (requestRetention = 0.90).
+  2. **Explainable Recommendations Engine:** Wire `src/recommendations.ts` to surface transparent practice recommendations based on stumble patterns.
+  3. **Adaptive Error Clustering:** Cluster errors by category (pronunciation, conjugation, gender, syntax) and schedule targeted remedial mini-drills.
+  4. **Mastery Calibration:** Enforce multi-day, multi-exercise verification before items transition to "Mastered" (eliminate single-session lucky-guess mastery).
+  5. **Idempotent XP Hardening:** Enforce strict XP reward caps and diminishing returns on replayed lessons.
+- **Risks:** FSRS parameter over-fitting; database migration overhead for large attempt logs.
+- **Evidence Required:** Deterministic interval scheduling tests; XP farming regression tests; recommendation reasoning assertions.
+- **Acceptance Gate:** FSRS intervals calculate accurately across 100-attempt simulations; replaying completed lessons awards 0 XP or maintenance XP.
 - **Relative Effort:** **M**
-- **Prerequisites:** Phase 1 complete.
-- **Objectives:**
-  1. Connect the learner knowledge model (`src/learnerModel.ts`) and recommendation engine (`src/recommendations.ts`) to live learning events emitted in `App.tsx`.
-  2. Determine authoritative spaced retrieval engine (wire `src/fsrs.ts` to progress deck or harden SM-2 in `src/srs.ts`).
-  3. Close all XP farming loops: make lesson completion, review, and mini-game XP rewards strictly idempotent or diminishing per day.
-  4. Require multi-day, multi-exercise evidence before an item achieves "Mastered" status (eliminate lucky-guess mastery).
-- **Risks:** Migration complexity for existing SQLite user progress databases.
-- **Acceptance Gate:**
-  - FSRS/SM-2 card intervals update deterministically on real lesson completion.
-  - Replaying an already-completed lesson awards 0 XP or minimal maintenance XP.
-  - Mastery status requires >= 3 successful recalls across at least 2 distinct calendar days.
 
 ---
 
-### Phase 3: Curriculum Expansion & Linguistic Quality
-- **Status:** **Planned**
+### Phase 3: Curriculum Expansion & Linguistic Depth
+- **Mission:** Expand each language course to 800 reviewed items covering authentic CEFR A1 and foundational A2 outcomes, with structured distractor banks and explicit dialect profiles.
+- **Dependencies:** Phase 1 and Phase 2 complete.
+- **Deliverables:**
+  1. **800 Curated Items per Language:** Expanding French, German, Spanish, and English across 12 semantic domains.
+  2. **Pedagogical Distractor Banks:** Contextually plausible, linguistically informative distractors for all multiple-choice exercises.
+  3. **Explicit Dialect Profiles:** Documented dialect choices (e.g. Castilian Spanish, Metropolitan French, High German, General American / RP English).
+  4. **Verb Conjugation Expansion:** 100 high-frequency regular and irregular verbs with full tense matrices.
+  5. **Independent Linguistic Review:** Formal sign-off receipts from qualified native language educators for all 4 target languages and Modern Standard Arabic.
+- **Risks:** Content generation velocity vs. pedagogical quality trade-off; reviewer availability.
+- **Evidence Required:** Formal reviewer sign-off reports; zero duplicate IDs; 100% translation coverage.
+- **Acceptance Gate:** 800 validated items per language integrated and playable.
 - **Relative Effort:** **XL**
-- **Prerequisites:** Phase 2 complete.
-- **Objectives:**
-  1. Expand each language course from 100 starter items to 800 items (covering authentic CEFR A1 and foundational A2 outcomes).
-  2. Build structured pedagogical distractor banks for each exercise rather than random lesson-item sampling.
-  3. Expand the verb conjugation gym to 100 high-frequency verbs per language including irregulars.
-  4. Commission native-speaker review for all pedagogical examples, cultural trivia, and grammatical explanations.
-- **Risks:** Quality inconsistency in large-scale curriculum authoring.
-- **Acceptance Gate:**
-  - 800 reviewed items per language with 100% audio and translation coverage.
-  - Zero duplicate item IDs or malformed punctuation.
-  - Independent sign-off from qualified language educators for FR, DE, ES, EN, and AR.
 
 ---
 
-### Phase 4: Free-First Speech & Acoustic Engine
-- **Status:** **Planned**
+### Phase 4: Free-First Offline Speech & Acoustic Engine
+- **Mission:** Eliminate dependency on scraped proprietary TTS; integrate licensed, commercially redistributable open-source neural TTS and robust offline speech recognition.
+- **Dependencies:** Phase 1 complete; Speech Evaluation Matrix approved.
+- **Deliverables:**
+  1. **Open-Source Local TTS:** Integration of a free, open-weights neural TTS engine (e.g. Piper TTS / Kokoro ONNX) with verified commercial redistribution licenses for both engine and model weights.
+  2. **Acoustically Distinct Character Voices:** Authentic multi-speaker model integration providing genuine timbral diversity for all 8 cast members.
+  3. **Offline STT Benchmark:** Validated on-device speech recognition with graceful fallback handling when language packs are unavailable.
+  4. **Single-Stream Acoustic Preemption:** Maintained <100ms switching latency.
+- **Risks:** APK bundle size increase from embedded neural voice weights (must stay <= 100MB total).
+- **Evidence Required:** License audit receipts; latency benchmarks on Android mid-range devices; offline speech decodability logs.
+- **Acceptance Gate:** 100% offline speech synthesis and recognition operating with verified redistributable licenses.
 - **Relative Effort:** **L**
-- **Prerequisites:** Phase 1 complete.
-- **Objectives:**
-  1. Eliminate dependency on scraped Microsoft Edge TTS assets; integrate an open-source, commercially redistributable neural TTS engine (e.g. Piper TTS, Kokoro ONNX, or certified open-weights local models).
-  2. Provide authentic, acoustically distinct voices for all 8 character personas rather than pitch/rate modulations of a single voice.
-  3. Benchmark offline speech recognition resilience on low-end Android hardware.
-- **Risks:** Neural TTS model size constraints (must stay within reasonable APK download limits, <= 100MB total).
-- **Acceptance Gate:**
-  - 100% of bundled audio models/assets have explicit open-source / commercial redistribution licenses.
-  - TTS functions entirely offline without network access.
-  - Audio isolation coordinator strictly maintains single-channel preemption (<100ms switch latency).
 
 ---
 
-### Phase 5: Visual Identity, Mascots & Kid/Adult Presentation
-- **Status:** **Planned**
+### Phase 5: Visual Identity, Mascots & Accessibility Accommodations
+- **Mission:** Implement high-charm vector character artwork, full WCAG 2.2 AA accessibility accommodations in the user interface, and tailored kid/adult presentation modes.
+- **Dependencies:** Phase 1 complete.
+- **Deliverables:**
+  1. **Vector Mascot Artwork:** Replace React Native geometric placeholders with professionally designed Lottie or Rive vector animations for all 8 characters.
+  2. **UI-Wired Accessibility Engine:** Integrate `src/accessibility.ts` into `src/theme.ts` (dyslexia font scaling, line-focus guide, high-contrast monochrome mode).
+  3. **Screen Reader Semantic Tree:** Complete TalkBack and VoiceOver labeling and focus management across all 34 screens and modals.
+  4. **Kid vs. Adult Presentation Modes:** Playful gamified layout for kids; sleek data-focused layout for adult professionals.
+- **Risks:** Memory overhead from complex vector animations on low-end Android devices.
+- **Evidence Required:** Contrast ratio test reports (>4.5:1 text, >3.0:1 UI); TalkBack navigation video/logs.
+- **Acceptance Gate:** WCAG 2.2 AA verified; screen readers navigate complete lesson flow.
 - **Relative Effort:** **M**
-- **Prerequisites:** Phase 1 complete.
-- **Objectives:**
-  1. Commission and integrate high-charm, vector-based mascot illustrations and animations (Lottie or Rive) for all 8 cast members.
-  2. Fully wire `src/accessibility.ts` into `src/theme.ts` to support dyslexia font scaling, high-contrast monochrome, and color-vision accommodation modes.
-  3. Implement distinct visual layouts for Kid Mode (playful, uncluttered, gamified) vs. Adult Pro Mode (sleek, data-dense, minimalist).
-- **Risks:** Asset bloat and memory leaks with complex animated vectors on low-end Android devices.
-- **Acceptance Gate:**
-  - WCAG 2.2 AA contrast verified (>4.5:1 for normal text, >3.0:1 for large UI) across light and dark themes.
-  - Dyslexia font spacing toggle functions across all screens.
-  - TalkBack and VoiceOver screen readers navigate and announce all interactive controls.
 
 ---
 
-### Phase 6: Communication, Reading & Real-World Use
-- **Status:** **Planned**
+### Phase 6: Interactive Real-World Communication & Composition
+- **Mission:** Deliver branching situational dialogues, continuous bilingual graded readers, and structured composition feedback.
+- **Dependencies:** Phase 3 and Phase 4 complete.
+- **Deliverables:**
+  1. **Branching Dialogue Simulator:** Multi-turn situational dialogues with conversational branching and pragmatic feedback (replaces keyword-matching Roleplay).
+  2. **Graded Bilingual Readers:** 20 tap-to-read cultural stories per language with inline lexical popovers and comprehension checks.
+  3. **Interactive Composition Desk:** Free-form writing challenges with morphological and syntactic rule diagnostics.
+- **Risks:** High authoring complexity for conversational branching state machines.
+- **Evidence Required:** Dialogue graph validation tests; story comprehension test coverage.
+- **Acceptance Gate:** Functional communicative scenarios playable across all 4 target languages.
 - **Relative Effort:** **L**
-- **Prerequisites:** Phase 3 and Phase 4 complete.
-- **Objectives:**
-  1. Expand the Café Library to 20 graded bilingual cultural stories per language with comprehension checkpoints.
-  2. Rebuild the Roleplay studio into genuine branching dialogues with situational branching.
-  3. Expand the Writing Lab with targeted morphological and syntactic error diagnostics for intermediate learners.
-- **Risks:** High authoring complexity for branching dialogue state machines.
-- **Acceptance Gate:**
-  - All 4 target languages have equal reading and dialogue practice volume.
-  - Dialogues test functional communicative competence (ordering, asking directions, handling emergencies).
 
 ---
 
 ### Phase 7: Production Qualification & Store Release
-- **Status:** **Planned**
+- **Mission:** Execute rigorous physical multi-device Android validation, complete child privacy legal compliance, and release to Google Play.
+- **Dependencies:** Phases 1 through 6 complete.
+- **Deliverables:**
+  1. **Physical Multi-Device Matrix:** Validation across at least 8 physical Android devices (Android 10 to 15, low-end to flagship, phones and tablets).
+  2. **Legal & Privacy Audit:** Formal compliance verification for COPPA, GDPR-K, and Egyptian Child Protection Law.
+  3. **Production Google Play Build:** Signed release AAB with monotonic `versionCode` (verified against Play Console history).
+  4. **Public Release:** Deployed to Google Play Closed Testing -> Production.
+- **Risks:** Store policy rejections regarding permissions or child safety.
+- **Evidence Required:** Multi-device test logs; 0 crashes across 10,000 automated actions; signed APK/AAB release checksums.
+- **Acceptance Gate:** 100% store approval and successful production release.
 - **Relative Effort:** **M**
-- **Prerequisites:** Phases 1 through 6 complete.
-- **Objectives:**
-  1. Execute comprehensive multi-device physical Android testing across at least 8 device profiles (low-end, mid-range, flagship, tablet; Android 10 to 15).
-  2. Perform formal COPPA, GDPR-K, and Egyptian Child Protection legal privacy audits.
-  3. Build and sign release AAB with Google Play App Signing key; increment `versionCode` monotonically.
-  4. Submit to Google Play Closed Testing / Production tracks.
-- **Risks:** Google Play review rejections or policy flags regarding child safety or background audio permissions.
-- **Acceptance Gate:**
-  - 0 crashes across 10,000 automated monkey-test actions.
-  - Cold startup time < 2.0 seconds on mid-range reference hardware (e.g. Pixel 6a / Galaxy A53).
-  - 100% store compliance sign-off.
