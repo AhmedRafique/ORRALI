@@ -34,8 +34,9 @@ To ensure XP aligns with genuine learning efforts, the following idempotent rule
 - **Mastery Impact:** Fulfills spaced-retrieval requirements; prevents skill decay.
 
 ### 2.4 Invalid Exercise / Duplicate Event / Offline Sync
-- **Condition:** UI defect, accidental double-submission, or batch offline synchronization.
-- **Reward:** XP idempotency for offline synchronization: Learning events are deduplicated by their unique `id` (UUID). Re-transmitting duplicate events awards `0 XP`.
+- **Condition:** UI defect (`invalid_exercise`), accidental double-submission, or batch offline synchronization (`duplicate_event`).
+- **Reward:** XP idempotency for offline synchronization: Learning events are deduplicated by their immutable `id` (UUID). Re-transmitting duplicate events awards `0 XP`.
+- **Mastery Impact:** A `duplicate_event` is ignored. It is not treated as a new pedagogical event and does not alter the spaced-retrieval schedule or mastery state.
 
 ### 2.5 Daily Arcade Cap
 - **Condition:** Learner plays the Speed Recall mini-game.

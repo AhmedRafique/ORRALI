@@ -37,6 +37,7 @@ export type ExerciseKind =
   | 'speed_recall';
 
 export type EventValidity =
+  | 'valid_intro'
   | 'valid_correct'
   | 'valid_incorrect'
   | 'invalid_exercise'
@@ -107,9 +108,9 @@ When a spaced card becomes `review_due` or `review_overdue`:
 - The item is flagged as `retrievalPending: true`.
 - **An overdue review never demotes pedagogical mastery automatically.** Demotion occurs **only** when the learner actually attempts the item and demonstrates true forgetting.
 
-### 3.2 Quad-Partite Failure Classification
+### 3.2 Quint-Partite Failure & Noise Classification
 
-To prevent aggressive, unfair demotions, errors are classified into four distinct categories:
+To prevent aggressive, unfair demotions, non-success events are classified into five distinct categories:
 
 1. **Category A: Input Noise / Exercise Validity Defect (`sensor_noise` / `invalid_exercise`)**
    - *Scenarios:* Device STT dropped microphone stream (zero words recognized), minor accent typo in free text, or ambiguous distractor.
@@ -117,24 +118,30 @@ To prevent aggressive, unfair demotions, errors are classified into four distinc
 2. **Category B: Suspected Farming Behavior (`suspected_farming`)**
    - *Scenarios:* Repeated blind tapping with implausible speed.
    - *Mastery Impact:* **Zero demotion.** Does not count as a linguistic failure. Awards 0 XP. Item requires a valid retry.
-3. **Category C: Isolated Performance Slip (Transient Error) (`valid_incorrect`)**
-   - *Scenarios:* Learner in `proficient` or `mastered` state makes an isolated mistake on a mature card with high historical ease, or repeats a mistake in the *same session*.
-   - *Mastery Impact:* Pedagogical state remains unchanged (flagged `lapse_warning: 1`). Card scheduling enters `relearning` (`interval: 1d`, ease adjusted by `-0.10`). Same-session repeated failures are treated as transient frustration and do not confirm genuine forgetting.
-4. **Category D: Confirmed Forgetting (Genuine Lapse) (`valid_incorrect`)**
-   - *Scenarios:* Repeated failure across distinct sessions, or failure confirmed during a follow-up Mistake Clinic workout.
-   - *Mastery Impact:* Pedagogical state demotes gracefully (e.g. `mastered` -> `developing`). Requires two consecutive successful recalls across separate sessions to restore `mastered`.
+3. **Category C: Duplicate Event Delivery (`duplicate_event`)**
+   - *Scenarios:* Double tap submission or offline queue syncing.
+   - *Mastery Impact:* **Zero demotion.** Safely ignored via UUID deduplication. Awards 0 XP. No retry required.
+4. **Category D: Isolated Performance Slip (Transient Error) (`valid_incorrect`)**
+   - *Scenarios:* Learner makes an isolated mistake (1st failure), or repeats a mistake within the *same session*. This applies to both early learning (`practicing`, `developing`) and mature states (`proficient`, `mastered`).
+   - *Mastery Impact:* Pedagogical state remains unchanged (flagged `lapse_warning: 1`). Card scheduling enters `relearning` or `learning`. Same-session repeated failures are treated as transient frustration and do not confirm genuine forgetting.
+5. **Category E: Confirmed Forgetting (Genuine Lapse) (`valid_incorrect`)**
+   - *Scenarios:* Repeated failure across distinct sessions (a failed confirmation review).
+   - *Mastery Impact:* Pedagogical state demotes gracefully. Requires two consecutive successful recalls across separate sessions to restore the previous peak mastery state.
 
 ### 3.3 Calibrated State Transition & Demotion Rules
 
-| Current Pedagogical State | Attempt Outcome | Quad-Partite Classification | New Pedagogical State | New Scheduling State | Pedagogical Rationale |
+| Current Pedagogical State | Attempt Outcome | Quint-Partite Classification | New Pedagogical State | New Scheduling State | Pedagogical Rationale |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `practicing` | `valid_incorrect` | Transient slip | `introduced` | `learning` (`interval: 1d`, `reps: 0`) | Initial recall failed; item requires re-modeling. |
-| `developing` | `valid_incorrect` | Transient slip | `practicing` | `learning` (`interval: 1d`, `reps: 0`) | Demoted one level; enqueued in Mistake Clinic for reinforcement. |
+| `practicing` | `valid_incorrect` (1st fail or same session) | Transient slip | `practicing` *(flagged)* | `learning` (`interval: 1d`, `reps: 0`) | Early encoding is fragile. Flagged for reinforcement without immediate demotion. |
+| `practicing` | `valid_incorrect` (separate session) | Confirmed forgetting | `introduced` | `learning` (`interval: 1d`, `reps: 0`) | Genuine forgetting confirmed. Demoted to require re-modeling. |
+| `developing` | `valid_incorrect` (1st fail or same session) | Transient slip | `developing` *(flagged)* | `learning` (`interval: 1d`, `reps: 0`) | **No instant demotion on single slip.** Scheduled for confirmation review. |
+| `developing` | `valid_incorrect` (separate session) | Confirmed forgetting | `practicing` | `learning` (`interval: 1d`, `reps: 0`) | Confirmed retention loss. Demoted to `practicing`. |
 | `proficient` | `valid_incorrect` (1st fail or same session) | Transient slip | `proficient` *(flagged)* | `relearning` (`interval: 1d`, `ease -= 0.10`) | **No instant demotion on single slip.** Scheduled for confirmation review. |
 | `proficient` | `valid_incorrect` (separate session) | Confirmed forgetting | `developing` | `learning` (`interval: 1d`, `ease -= 0.25`) | Confirmed retention loss. Demoted to `developing`. |
 | `mastered` | `valid_incorrect` (1st fail or same session) | Transient slip | `mastered` *(flagged)* | `relearning` (`interval: 1d`, `ease -= 0.10`) | **No instant demotion on single slip.** Scheduled for confirmation review. |
 | `mastered` | `valid_incorrect` (separate session) | Confirmed forgetting | `developing` | `learning` (`interval: 1d`, `ease -= 0.25`) | Confirmed retention loss across sessions. Same-session repeats do not confirm forgetting. |
 | *Any* | `suspected_farming` | Suspected farming behavior | *Unchanged* | *Unchanged* | Behavioral flag. Awards 0 XP. Item mastery remains unchanged. |
+| *Any* | `duplicate_event` | Duplicate Delivery | *Unchanged* | *Unchanged* | Idempotent deduplication by UUID. Ignored safely. |
 | *Any* | `sensor_noise` / `invalid_exercise` | Input Noise | *Unchanged* | *Unchanged* | Hardware/sensor failure or UI defect is not a linguistic deficit. |
 
 ---
@@ -158,6 +165,26 @@ To prevent aggressive, unfair demotions, errors are classified into four distinc
 |                  | 4. Zero unverified lapse flags.                                                 |
 +------------------+---------------------------------------------------------------------------------+
 ```
+
+### 4.1 The Mastery Lifecycle (Promotion, Maintenance, Demotion, Restoration)
+
+To ensure consistency across the pedagogical state machine, the lifecycle of the `mastered` state is strictly governed by the following evidence requirements:
+
+1. **Initial Promotion to Mastered:**
+   - *From State:* `proficient`
+   - *Requirement:* A `valid_correct` response during a spaced retrieval review occurring on a **different calendar day** and **>= 48 hours** after the item was first introduced.
+2. **Maintenance of Mastered:**
+   - *From State:* `mastered`
+   - *Requirement:* A `valid_correct` response on a scheduled review (`isDue = true`). The state remains `mastered`, and the SM-2 interval expands.
+3. **Demotion after Confirmed Forgetting:**
+   - *From State:* `mastered` (flagged via a prior `valid_incorrect` slip)
+   - *Requirement:* A subsequent `valid_incorrect` response in a **separate session** (e.g., on a different day or during a distinct Mistake Clinic workout). Same-session repeated failures do not confirm forgetting.
+   - *Result:* State demotes to `developing`.
+4. **Restoration after Confirmed Forgetting:**
+   - *From State:* `developing` (previously lapsed from `mastered`)
+   - *Requirement:* To restore `mastered` status, the learner must complete **two successful recalls across separate sessions**.
+     - Recall 1 (`valid_correct`): Promotes `developing` -> `proficient`.
+     - Recall 2 (`valid_correct` in a separate session/day): Promotes `proficient` -> `mastered`.
 
 ---
 

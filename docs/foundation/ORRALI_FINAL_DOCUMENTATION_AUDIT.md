@@ -19,13 +19,13 @@ Phase 1 requires explicit Product Owner approval to begin.
 
 ## B. Repository Snapshot
 
-- **Latest Commit:** `ce8b91e` (followed by final closure corrections)
+- **Latest Commit:** `fcc8240` (followed by final semantic integrity corrections)
 - **Branch:** `main`
 - **Active Package Version:** `10.1.6`
 - **Active Android versionCode:** `33`
 - **Proposed Clean Baseline:** `0.0.1` (Android versionCode `34`)
 - **Working Tree:** Clean (all files committed)
-- **Files Changed by this Audit:** 5 `.md` foundation files modified in this final correction pass.
+- **Files Changed by this Audit:** Final targeted documentation files updated in the semantic closure pass.
 
 ---
 
@@ -40,9 +40,10 @@ Phase 1 requires explicit Product Owner approval to begin.
 | **F-05** | Critical | `ORRALI_MASTERY_TRANSITION_TABLE.md` | Same-session repeated failures falsely confirmed genuine forgetting. | Updated transition rules to mandate that confirmed forgetting requires failures across *distinct separate sessions*. | **DOCUMENTATION RESOLVED** |
 | **F-06** | High | `ORRALI_LEARNING_VALIDATION_PROTOCOL.md` | Arbitrary `g >= 0.40` performance threshold without statistical baseline. | Replaced arbitrary pass threshold with a mandated Phase 1 exploratory formal pilot methodology to derive statistical distributions. | **DOCUMENTATION RESOLVED** |
 | **F-07** | High | `ORRALI_LEARNING_VALIDATION_PROTOCOL.md` | Conflicting 48h/7d vs 72h retention testing intervals. | Unified protocol to a single 72-hour delayed recall checkpoint for the pilot. Separated exploratory pilot from confirmatory study power analysis. | **DOCUMENTATION RESOLVED** |
-| **F-08** | Medium | `ORRALI_FINAL_EVIDENCE_INDEX.md` | Ambiguous command execution snapshot. | Segregated historical Phase 0 snapshot executions (`3409e00`) from current CI integration checks (`125052b`). | **DOCUMENTATION RESOLVED** |
+| **F-08** | Medium | `ORRALI_FINAL_EVIDENCE_INDEX.md` | Ambiguous command execution snapshot. | Segregated historical Phase 0 snapshot executions (`3409e00`) from current CI integration checks (`fcc8240`). | **DOCUMENTATION RESOLVED** |
 | **F-09** | Critical | `ORRALI_LEARNING_MASTERY_CONTRACT.md` | `isCorrect: boolean` could not distinguish invalid exercises from learning failures. | Replaced `isCorrect` with `EventValidity` schema (`valid_correct`, `valid_incorrect`, `sensor_noise`, `invalid_exercise`, `suspected_farming`, `duplicate_event`). | **DOCUMENTATION RESOLVED** |
 | **F-10** | High | `ORRALI_MASTERY_TRANSITION_TABLE.md` | Contradiction between transition table and mastery contract. | Fully unified the 16-row transition matrix across both documents to use exact `EventValidity` types. | **DOCUMENTATION RESOLVED** |
+| **F-11** | Critical | `ORRALI_MASTERY_TRANSITION_TABLE.md` | Single failure in `practicing` or `developing` states immediately demoted mastery without confirmation. | Applied transient slip rules to all learning states. 1st fail flags item; demotion requires distinct session confirmation. Defined explicit restoration lifecycle. | **DOCUMENTATION RESOLVED** |
 
 ---
 

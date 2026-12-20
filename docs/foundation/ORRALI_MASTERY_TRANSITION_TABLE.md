@@ -24,6 +24,16 @@ A single item's mastery state relies on active skill demonstration. Evidence is 
 
 Success in one skill (e.g. reading recognition) does *not* establish mastery in another (e.g. speaking). Mastery progression requires the modalities specified by the item's primary communicative objective.
 
+### 1.3 The Mastery Lifecycle (Promotion, Maintenance, Demotion, Restoration)
+
+To ensure consistency, the lifecycle of the `mastered` state strictly requires the following evidence:
+1. **Initial Promotion to Mastered:** From `proficient`, requires a `valid_correct` response on a different calendar day and >= 48 hours after introduction.
+2. **Maintenance of Mastered:** From `mastered`, requires a `valid_correct` response on a scheduled review. Interval expands.
+3. **Demotion after Confirmed Forgetting:** From `mastered` (flagged via a prior `valid_incorrect` slip), requires a subsequent `valid_incorrect` response in a **separate session**. State demotes to `developing`.
+4. **Restoration after Confirmed Forgetting:** From `developing`, requires **two successful recalls across separate sessions**:
+   - Recall 1 (`valid_correct`): Promotes `developing` -> `proficient`.
+   - Recall 2 (`valid_correct` in a separate session): Promotes `proficient` -> `mastered`.
+
 ---
 
 ## 2. Complete Transition Matrix
@@ -35,9 +45,11 @@ This table strictly defines the deterministic transitions for the Pedagogical Ma
 | `not_introduced` | `valid_intro` | Passive exposure in lesson modeling. | `introduced` | `new` | Yes (Initial) | No | Item is now in the learner's active deck. |
 | `introduced` | `valid_correct` | 1st active recall (e.g. choice/reading). | `practicing` | `learning` | Yes | No | Learner successfully recognized the item once. |
 | `practicing` | `valid_correct` | 2nd correct recall in a **separate session** (>= 2h gap). | `developing` | `learning` | Yes | No | Short-term retention verified across sessions. |
-| `practicing` | `valid_incorrect` | 1st failed recall. | `introduced` | `learning` | No | Yes | Initial recall failed; item requires re-modeling. |
+| `practicing` | `valid_incorrect` | Isolated performance slip (1st failure or same session). | `practicing` (flagged) | `learning` | No | Yes | Early encoding is fragile. Flagged for reinforcement without immediate demotion. |
+| `practicing` | `valid_incorrect` | Confirmed forgetting (failed confirmation review in a separate session). | `introduced` | `learning` | No | Yes | Genuine forgetting confirmed. Demoted to require re-modeling. |
 | `developing` | `valid_correct` | Correct recall in >= 2 distinct skills (e.g. Reading + Speaking). | `proficient` | `review_ready` | Yes | No | Multi-skill competence demonstrated. |
-| `developing` | `valid_incorrect` | Failed mid-term recall. | `practicing` | `learning` | No | Yes | Memory degraded; demoted one tier for reinforcement. |
+| `developing` | `valid_incorrect` | Isolated performance slip (1st failure or same session). | `developing` (flagged) | `learning` | No | Yes | **No instant demotion on single slip.** Scheduled for confirmation review. |
+| `developing` | `valid_incorrect` | Confirmed forgetting (failed confirmation review in a separate session). | `practicing` | `learning` | No | Yes | Confirmed retention loss. Demoted to `practicing`. |
 | `proficient` | `valid_correct` | 3rd correct recall on a **different calendar day** (>= 48h after intro). | `mastered` | `review_ready` | Yes | No | Durable retention and delayed retrieval verified. |
 | `proficient` | `valid_incorrect` | Isolated performance slip (1st failure or same session). | `proficient` (flagged) | `relearning` | No | Yes | A single mistake does not void prior multi-skill competence. |
 | `proficient` | `valid_incorrect` | Confirmed forgetting (failed confirmation review in a separate session). | `developing` | `learning` | No | Yes | Genuine lapse verified. Demoted to `developing`. |
@@ -45,6 +57,7 @@ This table strictly defines the deterministic transitions for the Pedagogical Ma
 | `mastered` | `valid_incorrect` | Isolated performance slip (1st failure or same session). | `mastered` (flagged) | `relearning` | No | Yes | A single mistake on a mature item does not void prior competence. |
 | `mastered` | `valid_incorrect` | Confirmed forgetting (failed confirmation review in a separate session). | `developing` | `learning` | No | Yes | Genuine lapse verified across sessions. Same-session repeats do not confirm forgetting. |
 | *Any* | `suspected_farming` | Repeated blind tapping. | *Unchanged* | *Unchanged* | No | Yes | Behavioral flag. Awards 0 XP. Genuine mastery state is never demoted by suspected farming. |
+| *Any* | `duplicate_event` | Accidental double submission or offline sync replay. | *Unchanged* | *Unchanged* | No | No | Idempotent deduplication by UUID. Ignored safely. |
 | *Any* | `sensor_noise` | Device STT failure / empty transcript. | *Unchanged* | *Unchanged* | No | Yes | Hardware/sensor failure is not a linguistic deficit. |
 | *Any* | `invalid_exercise` | Distractor collision or minor UI typo. | *Unchanged* | *Unchanged* | No | Yes | Exercise invalidity must not punish the learner. |
 | *Any* | Overdue | `isDue = true` but no attempt made yet. | *Unchanged* | `review_overdue` | N/A | N/A | Time elapsed does not erase pedagogical competence without a failed attempt. |
@@ -56,12 +69,12 @@ This table strictly defines the deterministic transitions for the Pedagogical Ma
 Developers must implement these test cases to verify the transition matrix:
 
 1. **Overdue mastered item, no attempt:** Fast-forward time +10 days. `isDue` becomes true. Pedagogical state remains `mastered`.
-2. **One wrong answer on a mastered item:** Answer incorrectly once. Pedagogical state remains `mastered` with an internal `lapse_warning` flag. Scheduling moves to `relearning`.
-3. **One wrong answer on a proficient item:** Answer incorrectly once. Pedagogical state remains `proficient` with an internal `lapse_warning` flag.
-4. **Repeated failures in the same session:** Answer incorrectly twice on a mastered item in one workout. Pedagogical state remains `mastered` (flagged). Same-session repeats are treated as transient frustration, not confirmed forgetting.
-5. **Confirmed forgetting across distinct sessions:** Answer incorrectly on Monday, then incorrectly on Tuesday's confirmation review. Pedagogical state demotes to `developing`.
-6. **STT returns empty transcript:** `speechConfidence == 0` and `userResponse == ""`. State remains unchanged. Prompt retry with `sensor_input_noise` flag.
-7. **Ambiguous multiple-choice item:** Evaluated as noise. State unchanged.
-8. **Delayed correct recall after 48 hours:** Item `proficient` since Monday. Correctly answered on Thursday. State promotes to `mastered`.
-9. **Correct recognition but failed productive recall:** Item in `developing`. Answers Choice correctly, fails Scramble/Speaking. Remains `developing`.
-10. **Successful remediation after confirmed forgetting:** Lapsed `mastered` item (now `developing`) is answered correctly twice across two separate calendar days. Restored to `mastered`.
+2. **One wrong answer on a mastered item:** Answer incorrectly once (`valid_incorrect`). Pedagogical state remains `mastered` with an internal `lapse_warning` flag. Scheduling moves to `relearning`.
+3. **One wrong answer on early learning (practicing/developing):** Answer incorrectly once (`valid_incorrect`). Pedagogical state remains unchanged (`practicing` or `developing`) with an internal `lapse_warning` flag.
+4. **Repeated failures in the same session:** Answer incorrectly twice on a `mastered` item in one workout. Pedagogical state remains `mastered` (flagged). Same-session repeats are treated as transient frustration, not confirmed forgetting.
+5. **Confirmed forgetting across distinct sessions:** Answer incorrectly on Monday (`valid_incorrect`, becomes flagged), then incorrectly on Tuesday's confirmation review. Pedagogical state demotes gracefully (`mastered` -> `developing`, or `developing` -> `practicing`).
+6. **STT returns empty transcript:** `speechConfidence == 0` and `userResponse == ""`. Yields `sensor_noise`. State remains unchanged. Prompt retry without penalty.
+7. **Ambiguous multiple-choice item:** Yields `invalid_exercise`. State unchanged.
+8. **Delayed correct recall after 48 hours:** Item `proficient` since Monday. Correctly answered on Thursday (`valid_correct`). State promotes to `mastered`.
+9. **Correct recognition but failed productive recall:** Item in `developing`. Answers Choice correctly, fails Scramble/Speaking (`valid_incorrect`). Remains `developing` (flagged).
+10. **Successful restoration after confirmed forgetting:** Lapsed `mastered` item (now `developing`) is answered correctly (`valid_correct`) twice across two separate calendar days. Restored to `mastered`.
