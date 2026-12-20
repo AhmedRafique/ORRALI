@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Modal,
   Pressable,
@@ -36,25 +36,49 @@ const C = {
 interface Props {
   visible: boolean;
   course: Course;
+  initialTab?: 'alphabet' | 'phonics' | 'numbers';
+  instructionLang?: 'en' | 'ar';
   onClose: () => void;
+  onCompleteLesson?: (lessonKey: string, earnedXp: number) => void;
 }
 
-export default function AlphabetModal({ visible, course, onClose }: Props) {
-  const [tab, setTab] = useState<'alphabet' | 'phonics' | 'numbers'>('alphabet');
+export default function AlphabetModal({
+  visible,
+  course,
+  initialTab = 'alphabet',
+  instructionLang = 'en',
+  onClose,
+  onCompleteLesson,
+}: Props) {
+  const isAr = instructionLang === 'ar';
+  const [tab, setTab] = useState<'alphabet' | 'phonics' | 'numbers'>(initialTab);
   const [selectedLetter, setSelectedLetter] = useState<LetterRecord | null>(null);
+  const [quizScore, setQuizScore] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (initialTab) {
+      setTab(initialTab);
+    }
+  }, [initialTab]);
 
   if (!visible) return null;
 
   const letters = ALPHABET_REGISTRY[course.code] ?? ALPHABET_REGISTRY.en;
-  const minimalPairs = MINIMAL_PAIRS_REGISTRY.filter((mp) => mp.language === course.code || mp.language === 'en');
-  const numberWords = NUMBER_WORDS_REGISTRY.filter((n) => n.language === course.code || n.language === 'en');
+  const minimalPairs = MINIMAL_PAIRS_REGISTRY.filter((mp) => mp.language === course.code);
+  const numberWords = NUMBER_WORDS_REGISTRY.filter((n) => n.language === course.code);
   const diacritics = SPECIAL_KEYBOARD_KEYS[course.code] ?? [];
 
   const handlePlayLetter = (l: LetterRecord) => {
     void triggerHaptic('selection');
     setSelectedLetter(l);
-    // Speaks letter name and first example word
-    void speakNaturalPhrase(`${l.char}. ${l.exampleWords[0]?.word ?? ''}`, course.code);
+    // Speaks letter name ONLY - zero auto-chaining (ORR-ALP-004 / F-09)
+    void speakNaturalPhrase(l.letterName ?? l.char, course.code);
+  };
+
+  const handlePlaySound = (soundIpa: string) => {
+    void triggerHaptic('light');
+    // Speaks letter sound alone
+    void speakNaturalPhrase(soundIpa.replace(/\//g, ''), course.code);
   };
 
   const handlePlayWord = (word: string) => {
@@ -234,14 +258,14 @@ export default function AlphabetModal({ visible, course, onClose }: Props) {
             </View>
           )}
 
-          {/* TAB 3: NUMBERS 0-100 */}
+          {/* TAB 3: NUMBERS 0-1000 */}
           {tab === 'numbers' && (
             <View style={s.numbersContainer}>
-              <Text style={s.sectionHeader}>NUMBERS (0 TO 100) WITH AUDIO</Text>
+              <Text style={s.sectionHeader}>NUMBERS (0 TO 1,000) IN {course.name.toUpperCase()}</Text>
               <View style={s.numbersGrid}>
                 {numberWords.map((num) => (
                   <Pressable
-                    key={num.digit}
+                    key={`${num.language}-${num.digit}`}
                     style={s.numberCard}
                     onPress={() => handlePlayWord(num.word)}
                   >
@@ -254,6 +278,30 @@ export default function AlphabetModal({ visible, course, onClose }: Props) {
               </View>
             </View>
           )}
+
+          {/* Level 0 Lesson Completion Action */}
+          <View style={s.completionBox}>
+            <Pressable
+              style={s.completionBtn}
+              onPress={() => {
+                void triggerHaptic('success');
+                const key =
+                  tab === 'numbers'
+                    ? 'l0_numbers'
+                    : tab === 'phonics'
+                    ? 'l0_phonics'
+                    : 'l0_alphabet';
+                onCompleteLesson?.(key, 15);
+                onClose();
+              }}
+            >
+              <Text style={s.completionBtnText}>
+                {isAr
+                  ? '✓ إكمال هذا الدرس واستلام +15 نقطة خبرة'
+                  : '✓ Complete This Lesson (+15 XP) ›'}
+              </Text>
+            </Pressable>
+          </View>
         </ScrollView>
       </View>
     </Modal>
@@ -262,6 +310,20 @@ export default function AlphabetModal({ visible, course, onClose }: Props) {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.ivory },
+  completionBox: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32 },
+  completionBtn: {
+    backgroundColor: C.gold,
+    paddingVertical: 14,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: C.midnight,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  completionBtnText: { color: C.midnight, fontSize: 14, fontWeight: '900', letterSpacing: 0.5 },
   header: {
     paddingHorizontal: 20,
     paddingTop: 24,

@@ -58,6 +58,7 @@ interface Props {
   customExercises?: Exercise[];
   lessonId?: string;
   isReview?: boolean;
+  instructionLang?: 'en' | 'ar';
   initialIndex?: number;
   initialCorrectIds?: string[];
   initialWrongIds?: string[];
@@ -73,6 +74,7 @@ export default function LessonScreen({
   customExercises,
   lessonId,
   isReview = false,
+  instructionLang = 'en',
   initialIndex = 0,
   initialCorrectIds = [],
   initialWrongIds = [],
@@ -262,8 +264,14 @@ export default function LessonScreen({
 
       // Start native speech recognizer in the course target language
       try {
-        const langMap: Record<string, string> = { fr: 'fr-FR', de: 'de-DE', es: 'es-ES' };
-        const sttLang = langMap[course.speechLang] ?? 'fr-FR';
+        const rawLang = (course.speechLang ?? course.code ?? 'fr').toLowerCase();
+        const sttLang = rawLang.startsWith('en')
+          ? 'en-US'
+          : rawLang.startsWith('de')
+          ? 'de-DE'
+          : rawLang.startsWith('es')
+          ? 'es-ES'
+          : 'fr-FR';
 
         const sttPerm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
         if (sttPerm.granted) {
@@ -573,7 +581,9 @@ export default function LessonScreen({
 
         <Text style={s.prompt}>{prompt}</Text>
         {ex.kind !== 'listen' && ex.kind !== 'intro' && ex.kind !== 'speak' && (
-          <Text style={s.meaning}>{ex.item.en}</Text>
+          <Text style={s.meaning}>
+            {instructionLang === 'ar' && ex.item.ar ? ex.item.ar : ex.item.en}
+          </Text>
         )}
 
         {/* Phase 1: Intro Card */}
@@ -584,7 +594,9 @@ export default function LessonScreen({
             </View>
             <Text style={s.introTarget}>{ex.item.target}</Text>
             {ex.item.phonetic && <Text style={s.introPhonetic}>/{ex.item.phonetic}/</Text>}
-            <Text style={s.introMeaning}>{ex.item.en}</Text>
+            <Text style={s.introMeaning}>
+              {instructionLang === 'ar' && ex.item.ar ? ex.item.ar : ex.item.en}
+            </Text>
 
             {/* Tap-to-Inspect Sentence Anatomy with Chromatic Gender Immersion */}
             <View style={s.anatomyRow}>
@@ -689,7 +701,9 @@ export default function LessonScreen({
           <View style={s.speakPanel}>
             <Text style={s.speakTarget}>{ex.item.target}</Text>
             {ex.item.phonetic && <Text style={s.speakPhonetic}>/{ex.item.phonetic}/</Text>}
-            <Text style={s.speakMeaning}>{ex.item.en}</Text>
+            <Text style={s.speakMeaning}>
+              {instructionLang === 'ar' && ex.item.ar ? ex.item.ar : ex.item.en}
+            </Text>
 
             {/* Word Anatomy Explorer: Tap any word for translation & grammar role */}
             <View style={s.anatomyRow}>
@@ -859,7 +873,9 @@ export default function LessonScreen({
         {/* Phase 3b: Interactive Sentence Scramble (Word Tiles) */}
         {ex.kind === 'scramble' && (
           <View style={s.scramblePanel}>
-            <Text style={s.scrambleMeaning}>"{ex.item.en}"</Text>
+            <Text style={s.scrambleMeaning}>
+              "{instructionLang === 'ar' && ex.item.ar ? ex.item.ar : ex.item.en}"
+            </Text>
 
             {/* Selected Word Tiles Slot */}
             <View style={s.slotArea}>

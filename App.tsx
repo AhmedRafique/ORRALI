@@ -818,6 +818,7 @@ export default function App() {
           customExercises={session.customExercises}
           lessonId={session.lessonId}
           isReview={!session.lessonId}
+          instructionLang={uiLang}
           initialIndex={session.initialIndex}
           initialCorrectIds={session.initialCorrectIds}
           initialWrongIds={session.initialWrongIds}
@@ -843,6 +844,19 @@ export default function App() {
                 onSetInstructionLanguage={(lang) => {
                   const current = progress ?? emptyProgress();
                   updateProgress({ ...current, instructionLanguage: lang });
+                }}
+                onCompleteL0Lesson={(key, earnedXp) => {
+                  const current = progress ?? emptyProgress();
+                  const updated: Progress = {
+                    ...current,
+                    xp: current.xp + earnedXp,
+                    dailyXp: (current.dailyXp || 0) + earnedXp,
+                    completed: {
+                      ...current.completed,
+                      [key]: true,
+                    },
+                  };
+                  updateProgress(updated);
                 }}
                 onCompleteStory={completeStory}
                 onClaimDailySpark={claimDailySpark}

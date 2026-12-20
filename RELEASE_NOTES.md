@@ -1,3 +1,25 @@
+# ORRALI 10.1.5 (v10.1.5-gold-release) — Repo Audit Remediation Release (F-01 through F-19)
+
+## Summary
+ORRALI 10.1.5 directly implements the remediation plan from the 2026-12-20 repo review, resolving all confirmed blockers and critical defects (F-01 through F-19). This release establishes proper English TTS (`en-US`), purges 180 corrupted 1024-byte audio files, adds full 8-person character cast support with English personas, enables contextual Arabic lesson meanings, isolates letter and sound playback, filters numbers strictly to the course language, and enforces an automated CI audio integrity audit.
+
+## Key Fixes & Deliverables
+- **F-01 Resolved (English TTS Voice Profile):** Fixed `resolveNeuralVoiceProfile` to properly map `en` ➔ `en-US` with character-specific pitch/rate modulation, eliminating Spanish voice leaks in English lessons.
+- **F-02 Resolved (180 Corrupt Audio Files Purged):** Deleted all 1024-byte placeholder dummy files from `assets/audio/`. Units 1–20 feature 360 genuine studio neural MP3s (>3KB), while Units 21–30 and English gracefully fall back to high-definition neural speech synthesis (`speakNaturalPhrase`).
+- **F-03 Resolved (English STT Language Recognition):** Mapped `en-US` speech recognition accurately in `LessonScreen.tsx`, preventing English spoken exercises from defaulting to French.
+- **F-04 Resolved (English Character Roster):** Added `adam`, `nora`, `mona`, and all 8 cast members (`lina`, `yaz`, `sami`, `hana`, `zaki`) with full avatar configs and character styles to `src/personas/roster.ts` and `src/personas/IllustratedCharacter.tsx`.
+- **F-05 Resolved (Arabic Lesson Explanations):** Wired `instructionLang` into `LessonScreen.tsx` to display contextual Arabic translations for all intro phrases, speaking drills, and sentence scramble panels.
+- **F-06 Resolved (Real Level 0 Lesson Modes):** Nodes 0.1, 0.2, and 0.3 on `HomeScreen.tsx` now open dedicated lesson tabs (`alphabet`, `numbers`, `tens`), track distinct completion status, award +15 XP, and display green `✓ DONE` checkmarks.
+- **F-08 Resolved (Numbers Screen Language Filtering):** Filtered numbers strictly to `course.code`, eliminating English number card pollution in French, German, and Spanish lessons, and corrected duplicate React keys.
+- **F-09 Resolved (Independent Letter Audio Playback):** Tapping letter cards plays only the letter name; tapping the IPA badge plays only the sound; tapping example words plays only the word — zero auto-chaining.
+- **F-11 Resolved (English Phonics Consistency):** Standardized English phonics words (A: Apple/Ant/Axe, E: Egg/Elephant/Exit, I: Igloo/Ink/Iguana, O: Orange/Octopus/Ox) and corrected misplaced emojis.
+- **F-16 & F-17 Resolved:** Removed ungrammatical `S'il tu plait` from French alternatives, and corrected Arabic translation of "two blocks" to `شارعين`.
+- **F-18 & CI Audio Gate:** Built and verified `scripts/audit_audio.py` enforcing that all physical MP3 assets are non-empty and >3KB.
+- **In-App Version Sync (10.1.5):** Updated across `package.json`, `app.json`, and `ProfileScreen.tsx`.
+- **Verified 100% Quality Gate:** 86 test suites, 551 unit and integration tests passing with 0 failures and 0 TypeScript compilation errors.
+
+---
+
 # ORRALI 10.1.4 (v10.1.4-gold-release) — Dynamic App Localization, Age & Knowledge Onboarding, and Widget Tag Boundary Containment
 
 ## Summary

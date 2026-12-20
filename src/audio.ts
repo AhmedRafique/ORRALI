@@ -128,17 +128,49 @@ export interface NeuralVoiceProfile {
 
 const VOICE_CACHE: Record<string, string | undefined> = {};
 
+const BCP47_LANGUAGE_MAP: Record<string, string> = {
+  fr: 'fr-FR',
+  de: 'de-DE',
+  es: 'es-ES',
+  en: 'en-US',
+};
+
+export const CHARACTER_VOICE_SPECS: Record<
+  string,
+  { pitch: number; rate: number; timbreDesc: string }
+> = {
+  lina: { pitch: 1.25, rate: 0.95, timbreDesc: 'bright child girl, high pitch' },
+  yaz: { pitch: 1.18, rate: 0.98, timbreDesc: 'energetic child boy' },
+  nora: { pitch: 1.05, rate: 0.92, timbreDesc: 'clear young woman' },
+  sami: { pitch: 0.92, rate: 0.92, timbreDesc: 'relaxed young man' },
+  mona: { pitch: 1.0, rate: 0.88, timbreDesc: 'warm clear teacher' },
+  adam: { pitch: 0.82, rate: 0.88, timbreDesc: 'deep calm professional' },
+  hana: { pitch: 0.98, rate: 0.82, timbreDesc: 'gentle elder storyteller' },
+  zaki: { pitch: 0.78, rate: 0.80, timbreDesc: 'deep slow elder wisdom' },
+};
+
 /**
  * Resolves natural prosody pacing and target BCP-47 speech language code.
  * Paces speech at natural conversational tempo (0.92) avoiding rushed robotic cadence.
+ * Modulates pitch and rate distinctly based on character persona (ORR-CHR-004).
  */
-export function resolveNeuralVoiceProfile(langCode: string): NeuralVoiceProfile {
+export function resolveNeuralVoiceProfile(
+  langCode: string,
+  characterId?: string
+): NeuralVoiceProfile {
   const lang = langCode.toLowerCase().slice(0, 2);
-  const speechLang = lang === 'fr' ? 'fr-FR' : lang === 'de' ? 'de-DE' : 'es-ES';
+  const speechLang = BCP47_LANGUAGE_MAP[lang];
+  if (!speechLang) {
+    throw new Error(
+      `Unsupported language code for voice synthesis: "${langCode}". Expected one of: fr, de, es, en.`
+    );
+  }
+
+  const charSpec = characterId ? CHARACTER_VOICE_SPECS[characterId.toLowerCase()] : undefined;
   return {
     language: speechLang,
-    rate: 0.92,
-    pitch: 1.0,
+    rate: charSpec?.rate ?? 0.92,
+    pitch: charSpec?.pitch ?? 1.0,
   };
 }
 
@@ -189,11 +221,17 @@ export async function findBestVoiceForLanguage(langCode: string): Promise<string
 export async function speakNaturalPhrase(
   text: string,
   langCode: string,
-  options?: { rate?: number; pitch?: number; onDone?: () => void; onError?: () => void }
+  options?: {
+    rate?: number;
+    pitch?: number;
+    characterId?: string;
+    onDone?: () => void;
+    onError?: () => void;
+  }
 ): Promise<void> {
   await stopAllAudio();
 
-  const profile = resolveNeuralVoiceProfile(langCode);
+  const profile = resolveNeuralVoiceProfile(langCode, options?.characterId);
   const voiceId = await findBestVoiceForLanguage(profile.language);
 
   const Speech = getSpeechModule();

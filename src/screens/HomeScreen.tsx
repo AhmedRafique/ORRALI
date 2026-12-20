@@ -49,6 +49,7 @@ interface Props {
   onRechargeShield?: () => void;
   onSetLearnerMode?: (mode: 'kid' | 'adult_pro' | 'standard') => void;
   onSetInstructionLanguage?: (lang: 'en' | 'ar') => void;
+  onCompleteL0Lesson?: (lessonKey: string, earnedXp: number) => void;
 }
 
 export default function HomeScreen({
@@ -66,6 +67,7 @@ export default function HomeScreen({
   onRechargeShield,
   onSetLearnerMode,
   onSetInstructionLanguage,
+  onCompleteL0Lesson,
 }: Props) {
   const [activeCapsule, setActiveCapsule] = useState<GrammarCapsule | null>(null);
   const [activeStory, setActiveStory] = useState<StoryScenario | null>(null);
@@ -77,7 +79,12 @@ export default function HomeScreen({
   const [isLeaguesOpen, setIsLeaguesOpen] = useState(false);
   const [isGoalCelebrationOpen, setIsGoalCelebrationOpen] = useState(false);
   const [isAlphabetOpen, setIsAlphabetOpen] = useState(false);
+  const [alphabetInitialTab, setAlphabetInitialTab] = useState<'alphabet' | 'phonics' | 'numbers'>('alphabet');
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+
+  const isL0AlphaDone = !!progress.completed['l0_alphabet'];
+  const isL0NumDone = !!progress.completed['l0_numbers'];
+  const isL0TensDone = !!progress.completed['l0_tens'];
 
   const today = dayKey(new Date());
   const sparkWord = useMemo(() => getWordOfTheDay(course.code), [course.code]);
@@ -518,34 +525,42 @@ export default function HomeScreen({
 
       {/* Node 0.1: Sounds and Letters */}
       <Pressable
-        style={s.level0Card}
+        style={[s.level0Card, isL0AlphaDone && s.level0CardDone]}
         onPress={() => {
           void triggerHaptic('selection');
+          setAlphabetInitialTab('alphabet');
           setIsAlphabetOpen(true);
         }}
       >
-        <View style={s.level0Badge}>
-          <Text style={s.level0BadgeText}>0.1</Text>
+        <View style={[s.level0Badge, isL0AlphaDone && s.level0BadgeDone]}>
+          <Text style={[s.level0BadgeText, isL0AlphaDone && s.level0BadgeTextDone]}>
+            {isL0AlphaDone ? '✓' : '0.1'}
+          </Text>
         </View>
         <View style={{ flex: 1 }}>
           <Text style={s.lessonTitle}>🔤 {isArabicInstruction ? 'أصوات الحروف والنطق (A–Z)' : 'Sounds & Letter Phonics (A–Z)'}</Text>
           <Text style={s.lessonMeta}>
-            {isArabicInstruction ? 'الحروف الأبجدية، الأصوات والنطق بالرموز الصوتية' : 'Full A–Z alphabet, letter sounds, and stroke tracing'}
+            {isArabicInstruction ? 'الحروف الأبجدية، الأصوات والنطق وتتبع الخط' : 'Full A–Z alphabet, letter sounds, and stroke tracing'}
           </Text>
         </View>
-        <Text style={s.lessonAction}>START ›</Text>
+        <Text style={[s.lessonAction, isL0AlphaDone && s.lessonActionDone]}>
+          {isL0AlphaDone ? (isArabicInstruction ? 'مكتمل ✓' : 'DONE ✓') : (isArabicInstruction ? 'ابدأ ›' : 'START ›')}
+        </Text>
       </Pressable>
 
       {/* Node 0.2: Numbers 0 to 20 */}
       <Pressable
-        style={s.level0Card}
+        style={[s.level0Card, isL0NumDone && s.level0CardDone]}
         onPress={() => {
           void triggerHaptic('selection');
+          setAlphabetInitialTab('numbers');
           setIsAlphabetOpen(true);
         }}
       >
-        <View style={s.level0Badge}>
-          <Text style={s.level0BadgeText}>0.2</Text>
+        <View style={[s.level0Badge, isL0NumDone && s.level0BadgeDone]}>
+          <Text style={[s.level0BadgeText, isL0NumDone && s.level0BadgeTextDone]}>
+            {isL0NumDone ? '✓' : '0.2'}
+          </Text>
         </View>
         <View style={{ flex: 1 }}>
           <Text style={s.lessonTitle}>🔢 {isArabicInstruction ? 'الأرقام من 0 إلى 20' : 'Numbers 0 to 20'}</Text>
@@ -553,19 +568,24 @@ export default function HomeScreen({
             {isArabicInstruction ? 'نطق الأرقام والعد بالصوت' : `Pronunciation and counting in ${course.name}`}
           </Text>
         </View>
-        <Text style={s.lessonAction}>START ›</Text>
+        <Text style={[s.lessonAction, isL0NumDone && s.lessonActionDone]}>
+          {isL0NumDone ? (isArabicInstruction ? 'مكتمل ✓' : 'DONE ✓') : (isArabicInstruction ? 'ابدأ ›' : 'START ›')}
+        </Text>
       </Pressable>
 
       {/* Node 0.3: Tens, Hundreds & Thousands */}
       <Pressable
-        style={s.level0Card}
+        style={[s.level0Card, isL0TensDone && s.level0CardDone]}
         onPress={() => {
           void triggerHaptic('selection');
+          setAlphabetInitialTab('numbers');
           setIsAlphabetOpen(true);
         }}
       >
-        <View style={s.level0Badge}>
-          <Text style={s.level0BadgeText}>0.3</Text>
+        <View style={[s.level0Badge, isL0TensDone && s.level0BadgeDone]}>
+          <Text style={[s.level0BadgeText, isL0TensDone && s.level0BadgeTextDone]}>
+            {isL0TensDone ? '✓' : '0.3'}
+          </Text>
         </View>
         <View style={{ flex: 1 }}>
           <Text style={s.lessonTitle}>💯 {isArabicInstruction ? 'العشرات والمئات والآلاف' : 'Tens, Hundreds & 1,000'}</Text>
@@ -573,7 +593,9 @@ export default function HomeScreen({
             {isArabicInstruction ? 'مضاعفات العشرة، الأسعار والعد المتقدم' : 'Counting milestones and everyday number scales'}
           </Text>
         </View>
-        <Text style={s.lessonAction}>START ›</Text>
+        <Text style={[s.lessonAction, isL0TensDone && s.lessonActionDone]}>
+          {isL0TensDone ? (isArabicInstruction ? 'مكتمل ✓' : 'DONE ✓') : (isArabicInstruction ? 'ابدأ ›' : 'START ›')}
+        </Text>
       </Pressable>
 
       {/* Chapters list */}
@@ -872,7 +894,12 @@ export default function HomeScreen({
       <AlphabetModal
         visible={isAlphabetOpen}
         course={course}
+        initialTab={alphabetInitialTab}
+        instructionLang={uiLang}
         onClose={() => setIsAlphabetOpen(false)}
+        onCompleteLesson={(key, xp) => {
+          onCompleteL0Lesson?.(key, xp);
+        }}
       />
     </ScrollView>
   );
@@ -955,6 +982,10 @@ const s = StyleSheet.create({
     shadowRadius: 4,
     elevation: 1,
   },
+  level0CardDone: {
+    backgroundColor: '#F5FAF6',
+    borderColor: '#C3E2CC',
+  },
   level0Badge: {
     width: 38,
     height: 38,
@@ -965,7 +996,13 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#DFD1EF',
   },
+  level0BadgeDone: {
+    backgroundColor: '#E2F2E7',
+    borderColor: '#97D2A7',
+  },
   level0BadgeText: { color: C.purple, fontSize: 13, fontWeight: '900' },
+  level0BadgeTextDone: { color: '#276738' },
+  lessonActionDone: { color: '#276738', fontWeight: '900' },
   courseSelectorRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   langChip: {
     flexDirection: 'row',

@@ -117,10 +117,9 @@ describe('ORRALI Learning Engine & Lesson State Logic', () => {
       assert.ok(res.hint?.includes("S'il te plaît"));
     });
 
-    it('accepts alternative S\'il tu plait as valid translation', () => {
-      const res = evaluateAnswer("S'il tu plait", pleaseItem);
+    it('accepts valid alternative S\'il te plait as translation', () => {
+      const res = evaluateAnswer("S'il te plait", pleaseItem);
       assert.equal(res.ok, true);
-      assert.ok(res.hint?.includes("S'il tu plait"));
     });
 
     it('accepts unaccented word with friendly educational hint when not in alternatives', () => {

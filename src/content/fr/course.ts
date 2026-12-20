@@ -57,7 +57,7 @@ export const frCourse: Course = {
             en: 'Please',
             phonetic: 'seel voo pleh',
             notes: "Use 'S'il vous plaît' in formal or polite settings, and 'S'il te plaît' with friends or children.",
-            alternatives: ["S'il te plaît", "S'il te plait", "S'il vous plait", "S'il tu plait", 'svp', 'stp'],
+            alternatives: ["S'il te plaît", "S'il te plait", "S'il vous plait", 'svp', 'stp'],
           },
           {
             id: 'fr-1-5',

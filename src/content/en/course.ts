@@ -265,7 +265,7 @@ export const enCourse: Course = {
           id: 'en-3-3',
           target: 'Go straight ahead for two blocks.',
           en: 'Go straight ahead for two blocks.',
-          ar: 'امشِ إلى الأمام مباشرة لمسافة مبنيين.',
+          ar: 'امشِ إلى الأمام مباشرة لمسافة شارعين.',
           phonetic: 'ɡəʊ streɪt əˈhed fɔːr tuː blɒks',
           notes: 'Continuing straight instruction.',
           alternatives: ['Go straight ahead for two blocks', 'Go straight ahead'],

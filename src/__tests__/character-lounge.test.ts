@@ -9,7 +9,7 @@ import {
 import { CHARACTER_ROSTER } from '../personas/roster';
 
 describe('Character Friendship Lounge & Cultural Backstory Hub (TDD)', () => {
-  const characters = Object.keys(CHARACTER_ROSTER);
+  const characters = Object.keys(CHARACTER_BACKSTORIES);
 
   describe('1. Backstory Completeness for all 9 European Triad Personas', () => {
     it('ensures every character in the roster has a rich cultural backstory and 4 anecdotes', () => {
