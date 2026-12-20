@@ -32,21 +32,21 @@ This table strictly defines the deterministic transitions for the Pedagogical Ma
 
 | Previous State | Event & Validity | Required Evidence (Attempts / Sessions) | New Mastery State | New Scheduling State | XP Awarded? | Retry Required? | Rationale |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `not_introduced` | Valid Intro | Passive exposure in lesson modeling. | `introduced` | `new` | Yes (Initial) | No | Item is now in the learner's active deck. |
-| `introduced` | Valid Correct | 1st active recall (e.g. choice/reading). | `practicing` | `learning` | Yes | No | Learner successfully recognized the item once. |
-| `practicing` | Valid Correct | 2nd correct recall in a **separate session** (>= 2h gap). | `developing` | `learning` | Yes | No | Short-term retention verified across sessions. |
-| `practicing` | Valid Incorrect | 1st failed recall. | `introduced` | `learning` | No | Yes | Initial recall failed; item requires re-modeling. |
-| `developing` | Valid Correct | Correct recall in >= 2 distinct skills (e.g. Reading + Speaking). | `proficient` | `review_ready` | Yes | No | Multi-skill competence demonstrated. |
-| `developing` | Valid Incorrect | Failed mid-term recall. | `practicing` | `learning` | No | Yes | Memory degraded; demoted one tier for reinforcement. |
-| `proficient` | Valid Correct | 3rd correct recall on a **different calendar day** (>= 48h after intro). | `mastered` | `review_ready` | Yes | No | Durable retention and delayed retrieval verified. |
-| `proficient` | Valid Incorrect | Isolated performance slip (1st failure). | `proficient` (flagged) | `relearning` | No | Yes | A single mistake does not void prior multi-skill competence. |
-| `proficient` | Valid Incorrect | Confirmed forgetting (failed confirmation review in a separate session). | `developing` | `learning` | No | Yes | Genuine lapse verified. Demoted to `developing`. |
-| `mastered` | Valid Correct | Successful spaced retrieval review. | `mastered` | `review_ready` | Yes (Maint.) | No | Mastery maintained. Interval increases. |
-| `mastered` | Valid Incorrect | Isolated performance slip (1st failure). | `mastered` (flagged) | `relearning` | No | Yes | A single mistake on a mature item does not void prior competence. |
-| `mastered` | Valid Incorrect | Confirmed forgetting (failed confirmation review in a separate session). | `developing` | `learning` | No | Yes | Genuine lapse verified across sessions. Same-session repeats do not confirm forgetting. |
-| *Any* | Repeated blind tapping | `suspected_farming_behavior` (Flagged) | *Unchanged* | *Unchanged* | No | Yes | Behavioral flag. Awards 0 XP. Genuine mastery state is never demoted by suspected farming. |
-| *Any* | Input Noise | Device STT failure / empty transcript. | *Unchanged* | *Unchanged* | No | Yes | Hardware/sensor failure is not a linguistic deficit. |
-| *Any* | Ambiguous | Distractor collision or minor UI typo. | *Unchanged* | *Unchanged* | No | Yes | Exercise invalidity must not punish the learner. |
+| `not_introduced` | `valid_intro` | Passive exposure in lesson modeling. | `introduced` | `new` | Yes (Initial) | No | Item is now in the learner's active deck. |
+| `introduced` | `valid_correct` | 1st active recall (e.g. choice/reading). | `practicing` | `learning` | Yes | No | Learner successfully recognized the item once. |
+| `practicing` | `valid_correct` | 2nd correct recall in a **separate session** (>= 2h gap). | `developing` | `learning` | Yes | No | Short-term retention verified across sessions. |
+| `practicing` | `valid_incorrect` | 1st failed recall. | `introduced` | `learning` | No | Yes | Initial recall failed; item requires re-modeling. |
+| `developing` | `valid_correct` | Correct recall in >= 2 distinct skills (e.g. Reading + Speaking). | `proficient` | `review_ready` | Yes | No | Multi-skill competence demonstrated. |
+| `developing` | `valid_incorrect` | Failed mid-term recall. | `practicing` | `learning` | No | Yes | Memory degraded; demoted one tier for reinforcement. |
+| `proficient` | `valid_correct` | 3rd correct recall on a **different calendar day** (>= 48h after intro). | `mastered` | `review_ready` | Yes | No | Durable retention and delayed retrieval verified. |
+| `proficient` | `valid_incorrect` | Isolated performance slip (1st failure or same session). | `proficient` (flagged) | `relearning` | No | Yes | A single mistake does not void prior multi-skill competence. |
+| `proficient` | `valid_incorrect` | Confirmed forgetting (failed confirmation review in a separate session). | `developing` | `learning` | No | Yes | Genuine lapse verified. Demoted to `developing`. |
+| `mastered` | `valid_correct` | Successful spaced retrieval review. | `mastered` | `review_ready` | Yes (Maint.) | No | Mastery maintained. Interval increases. |
+| `mastered` | `valid_incorrect` | Isolated performance slip (1st failure or same session). | `mastered` (flagged) | `relearning` | No | Yes | A single mistake on a mature item does not void prior competence. |
+| `mastered` | `valid_incorrect` | Confirmed forgetting (failed confirmation review in a separate session). | `developing` | `learning` | No | Yes | Genuine lapse verified across sessions. Same-session repeats do not confirm forgetting. |
+| *Any* | `suspected_farming` | Repeated blind tapping. | *Unchanged* | *Unchanged* | No | Yes | Behavioral flag. Awards 0 XP. Genuine mastery state is never demoted by suspected farming. |
+| *Any* | `sensor_noise` | Device STT failure / empty transcript. | *Unchanged* | *Unchanged* | No | Yes | Hardware/sensor failure is not a linguistic deficit. |
+| *Any* | `invalid_exercise` | Distractor collision or minor UI typo. | *Unchanged* | *Unchanged* | No | Yes | Exercise invalidity must not punish the learner. |
 | *Any* | Overdue | `isDue = true` but no attempt made yet. | *Unchanged* | `review_overdue` | N/A | N/A | Time elapsed does not erase pedagogical competence without a failed attempt. |
 
 ---

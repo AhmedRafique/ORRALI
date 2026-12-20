@@ -22,8 +22,8 @@ The following commands were executed sequentially on the repository to verify co
 | **C6** | `node -e "...ARABIC_ITEM_TRANSLATIONS..."` | `0` | 457 of 540 European triad items (84.6%) contain English placeholders (`NEEDS_NATIVE_REVIEW`). |
 | **C7** | `git grep -i "useRtl" src/screens/` | `0 (none)` | 0 imports of `useRtl` across UI screens. RTL layout is disconnected. |
 
-### 1.2 Current Continuous Integration Verification (Commit `125052b`)
-- **Status:** CI Pipeline `Build Android APK` ([Run #50649674624](https://github.com/AhmedRafique/ORRALI/actions/runs/50649674624)) executed successfully on the latest documentation corrections. No application code, dependencies, or releases were mutated.
+### 1.2 Current Continuous Integration Verification (Commit `ce8b91e`)
+- **Status:** CI Pipeline `Build Android APK` ([Run #143](https://github.com/AhmedRafique/ORRALI/actions/runs/50652924657)) executed successfully on the latest documentation corrections. No application code, dependencies, or releases were mutated.
 
 ---
 

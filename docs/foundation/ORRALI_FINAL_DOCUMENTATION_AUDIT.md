@@ -19,7 +19,7 @@ Phase 1 requires explicit Product Owner approval to begin.
 
 ## B. Repository Snapshot
 
-- **Latest Commit:** `125052b` (followed by final consistency corrections)
+- **Latest Commit:** `ce8b91e` (followed by final closure corrections)
 - **Branch:** `main`
 - **Active Package Version:** `10.1.6`
 - **Active Android versionCode:** `33`
@@ -41,6 +41,8 @@ Phase 1 requires explicit Product Owner approval to begin.
 | **F-06** | High | `ORRALI_LEARNING_VALIDATION_PROTOCOL.md` | Arbitrary `g >= 0.40` performance threshold without statistical baseline. | Replaced arbitrary pass threshold with a mandated Phase 1 exploratory formal pilot methodology to derive statistical distributions. | **DOCUMENTATION RESOLVED** |
 | **F-07** | High | `ORRALI_LEARNING_VALIDATION_PROTOCOL.md` | Conflicting 48h/7d vs 72h retention testing intervals. | Unified protocol to a single 72-hour delayed recall checkpoint for the pilot. Separated exploratory pilot from confirmatory study power analysis. | **DOCUMENTATION RESOLVED** |
 | **F-08** | Medium | `ORRALI_FINAL_EVIDENCE_INDEX.md` | Ambiguous command execution snapshot. | Segregated historical Phase 0 snapshot executions (`3409e00`) from current CI integration checks (`125052b`). | **DOCUMENTATION RESOLVED** |
+| **F-09** | Critical | `ORRALI_LEARNING_MASTERY_CONTRACT.md` | `isCorrect: boolean` could not distinguish invalid exercises from learning failures. | Replaced `isCorrect` with `EventValidity` schema (`valid_correct`, `valid_incorrect`, `sensor_noise`, `invalid_exercise`, `suspected_farming`, `duplicate_event`). | **DOCUMENTATION RESOLVED** |
+| **F-10** | High | `ORRALI_MASTERY_TRANSITION_TABLE.md` | Contradiction between transition table and mastery contract. | Fully unified the 16-row transition matrix across both documents to use exact `EventValidity` types. | **DOCUMENTATION RESOLVED** |
 
 ---
 
