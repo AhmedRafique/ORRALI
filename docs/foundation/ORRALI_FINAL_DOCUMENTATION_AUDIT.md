@@ -1,0 +1,91 @@
+# ORRALI — Final Documentation Audit & Phase 1 Readiness Report
+
+**Document ID:** ORRALI-FINAL-AUDIT-001  
+**Baseline Target:** `0.0.1` (Proposed — Active application configuration remains `10.1.6`, Android `versionCode: 33`)  
+**Date:** 2026-12-20  
+**Status:** Proposed — Awaiting Product Owner Approval
+
+---
+
+## A. Executive Summary
+
+This independent technical audit concludes the documentation review phase of ORRALI. All foundational documentation has been synchronized to eliminate contradictions, strictly separate pedagogical learning constructs from temporal scheduling mechanisms, explicitly distinguish the legacy repository state from the target foundation, and mandate empirical learning validation over mere software execution. 
+
+No application code, dependencies, or version-bearing files were modified during this audit. The repository is in a clean state.
+
+Phase 1 requires explicit Product Owner approval to begin.
+
+---
+
+## B. Repository Snapshot
+
+- **Latest Commit:** `1072c52` (followed by this documentation audit)
+- **Branch:** `main`
+- **Active Package Version:** `10.1.6`
+- **Active Android versionCode:** `33`
+- **Proposed Clean Baseline:** `0.0.1` (Android versionCode `34`)
+- **Working Tree:** Clean (all files committed)
+- **Files Changed by this Audit:** 11 `.md` files created/modified under `docs/foundation/` and root.
+
+---
+
+## C. Critical Findings Resolved
+
+| Finding ID | Severity | Affected Area | Problem | Required Correction | Final Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **F-01** | Critical | `ORRALI_LEARNING_MASTERY_CONTRACT.md` | Single ambiguous/noisy item demoted pedagogical mastery instantly. | Established Tri-Partite Failure Matrix isolating input noise from genuine forgetting. Created `ORRALI_MASTERY_TRANSITION_TABLE.md`. | **RESOLVED** |
+| **F-02** | High | `ORRALI_SPEECH_EVALUATION_MATRIX.md` | Non-commercial model weights implicitly marked "Approved." | Created `ORRALI_SPEECH_TECHNOLOGY_FINAL_REVIEW.md`. Re-labeled all models as Candidates. Enforced explicit CC-BY-NC rejection. | **RESOLVED** |
+| **F-03** | Medium | `ORRALI_LEARNING_MASTERY_CONTRACT.md` | Hard 600ms latency cutoff penalized fluent/accessibility users. | Created `ORRALI_XP_AND_ENGAGEMENT_RULES.md`. Replaced with multi-signal blind tapping heuristic (latency + error streak). | **RESOLVED** |
+| **F-04** | High | `ROADMAP.md` | Root roadmap contained legacy C1/C2 claims contradicting the Phase 0 audit. | Established `ORRALI_DOCUMENTATION_SOURCE_OF_TRUTH.md` and added warning banners to root `README.md`/`ROADMAP.md`. | **RESOLVED** |
+
+---
+
+## D. Contradiction Register
+
+| Contradiction Discovered | Resolution Applied |
+| :--- | :--- |
+| **Approval Status:** Docs claimed "Approved Master Framework" but PO had not approved. | Standardized all headers to `Proposed — Awaiting Product Owner Approval`. |
+| **Version Truth:** Docs implied `0.0.1` was active. | Mandated dual-reporting in headers: `0.0.1 (Proposed — Active remains 10.1.6)`. |
+| **Curriculum Workload:** 4-skill mastery implied 4 redundant drills for every single item. | Clarified in `ORRALI_PHASE_1_SPECIFICATION.md` that skills are balanced *across the 10-item unit*, not forced per item. |
+| **Speech Footprint:** Docs claimed Kokoro was < 60 MB but listed 82 MB. | Explicitly separated shared-backbone (Kokoro ~45MB INT8) from per-voice models (Piper ~120-240MB). Labeled figures as `[Unverified Engineering Estimate]` vs `[Measured]`. |
+| **STT Assessment:** Transcript matching equated to pronunciation quality. | Separated Lexical Intelligibility (Phase 1) from Phonemic Articulatory Precision (Phase 4). |
+
+---
+
+## E. Unverified Claims Register
+
+The following items are marked as `UNVERIFIED` and require empirical proof during Phase 1:
+
+1. **Android Play Console Release History:** Verification that `versionCode: 33` is actually the highest published build on any Google Play track.
+2. **Physical RTL Layout Mirroring:** Verification that React Native flexbox correctly mirrors on physical Arabic locale devices.
+3. **Physical Device Speech Intelligibility:** Verification of `expo-speech-recognition` accuracy rates on mid-to-low-end Android devices under noisy conditions.
+4. **Learning Outcomes / Educational Efficacy:** Tier 3 delayed retention and Tier 4 transfer validation using human learner cohorts.
+
+---
+
+## F. Phase 1 Readiness Assessment
+
+| Acceptance Category | Readiness | Notes |
+| :--- | :---: | :--- |
+| **Curriculum Scope** | READY | 100 items/lang defined. |
+| **Localization Target** | READY | 378 JSX literals & 457 AR placeholders identified for replacement. |
+| **Learner Mastery Matrix** | READY | Deterministic state transitions defined in `ORRALI_MASTERY_TRANSITION_TABLE.md`. |
+| **Legacy Preservation** | READY | Adapter pattern defined in `ORRALI_MIGRATION_COMPATIBILITY_PLAN.md`. |
+| **Final Acceptance Gate** | READY | 17 empirical pass/fail criteria defined in `ORRALI_PHASE_1_FINAL_ACCEPTANCE_CHECKLIST.md`. |
+
+---
+
+## G. Residual Risks
+
+1. **Linguistic Bottleneck:** Phase 1 requires manual, human-reviewed Modern Standard Arabic translations for 400 new beginner items to clear the 0-placeholder guarantee.
+2. **RTL Navigation:** Changing instruction language dynamically without native restart may cause React Native Navigation stack glitches on older Android versions.
+3. **Data Migration Payload:** Serializing `progress_store` JSON inside SQLite during intensive exercise loops (WAL mode) risks UI thread blocking on low-memory devices.
+
+---
+
+## H. Product Owner Decision
+
+**[ ] READY FOR PO APPROVAL**  
+**[ ] NOT READY — DOCUMENTATION CORRECTIONS REQUIRED**
+
+*(Product Owner: Please indicate approval to execute Phase 1 based on these foundation specifications by signing below.)*

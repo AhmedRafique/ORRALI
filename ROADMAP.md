@@ -1,4 +1,10 @@
-# ORRALI — Development Roadmap
+# [HISTORICAL] ORRALI — Development Roadmap (Pre-Audit)
+
+> **⚠️ DOCUMENTATION SOURCE OF TRUTH NOTICE**
+> This file contains the historical pre-audit roadmap (up to `v10.1.6`).
+> ORRALI has established a rigorous pedagogical and engineering foundation baseline.
+> For the canonical, active Product Vision, Phase Roadmap, and Specifications, see:
+> 👉 `docs/foundation/ORRALI_DOCUMENTATION_SOURCE_OF_TRUTH.md`
 
 **Current Release:** 7.0.0 (Ecosystem Release)  
 **Status Date:** November 18, 2026  

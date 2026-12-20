@@ -1,4 +1,10 @@
-# ORRALI — Beyond the Familiar (v10.1.4)
+# ORRALI — Beyond the Familiar (v10.1.6)
+
+> **⚠️ DOCUMENTATION SOURCE OF TRUTH NOTICE**
+> The active application configuration is `10.1.6` (Android `versionCode: 33`).
+> The repository is preparing a transition to a mathematically and pedagogically verified **`0.0.1`** Foundation Baseline.
+> For the canonical, active Product Vision, Phase Roadmap, and Specifications, see:
+> 👉 `docs/foundation/ORRALI_DOCUMENTATION_SOURCE_OF_TRUTH.md`
 
 A high-performance, offline-first language learning application for French, German, Spanish, and English, built with React Native / Expo, TypeScript, SQLite relational persistence, and pre-rendered studio-quality neural audio.
 

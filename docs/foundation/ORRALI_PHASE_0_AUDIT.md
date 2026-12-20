@@ -154,25 +154,29 @@ Phase 1 must not begin as a broad feature expansion. It must be executed as a **
 
 ## 5. Required Deliverables Manifest
 
-All 14 mandated foundation deliverables have been generated and published in `docs/foundation/`:
+All required foundation deliverables have been generated and published in `docs/foundation/`:
 
 ### Core Audit & Baseline Framework
-1. `docs/foundation/ORRALI_PHASE_0_AUDIT.md` — This master executive audit report and findings.
-2. `docs/foundation/ORRALI_FEATURE_INVENTORY.csv` — 46-row comprehensive feature reality inventory.
-3. `docs/foundation/ORRALI_CONTENT_AUDIT.md` — Language-by-language curriculum and translation audit.
-4. `docs/foundation/ORRALI_ARCHITECTURE_ASSESSMENT.md` — Architecture, coupling, and phantom module assessment.
-5. `docs/foundation/ORRALI_VERSION_RESET_PLAN.md` — Version location inventory, Android `versionCode: 34` plan, and tag policy.
-6. `docs/foundation/ORRALI_PHASE_ROADMAP.md` — 8-phase prioritized master engineering roadmap (Phase 0 to Phase 7).
-7. `docs/foundation/ORRALI_EVIDENCE_INDEX.md` — Command receipts, line citations, and explicit unverified boundaries.
+1. `docs/foundation/ORRALI_DOCUMENTATION_SOURCE_OF_TRUTH.md` — Canonical documentation hierarchy and active version truth matrix.
+2. `docs/foundation/ORRALI_FINAL_DOCUMENTATION_AUDIT.md` — Final executive readiness report and contradiction register.
+3. `docs/foundation/ORRALI_PHASE_0_AUDIT.md` — The original master executive audit report and findings.
+4. `docs/foundation/ORRALI_FEATURE_INVENTORY.csv` — 46-row comprehensive feature reality inventory.
+5. `docs/foundation/ORRALI_CONTENT_AUDIT.md` — Language-by-language curriculum and translation audit.
+6. `docs/foundation/ORRALI_ARCHITECTURE_ASSESSMENT.md` — Architecture, coupling, and phantom module assessment.
+7. `docs/foundation/ORRALI_VERSION_RESET_PLAN.md` — Version location inventory, Android `versionCode: 34` plan, and tag policy.
+8. `docs/foundation/ORRALI_PHASE_ROADMAP.md` — 8-phase prioritized master engineering roadmap.
+9. `docs/foundation/ORRALI_FINAL_EVIDENCE_INDEX.md` — Command receipts, line citations, and explicit unverified boundaries.
 
-### Detailed Engineering & Pedagogical Contracts (Phase 0 Review Revisions)
-8. `docs/foundation/ORRALI_PHASE_1_SPECIFICATION.md` — Detailed Phase 1 scope, architecture, work packages, and exit gates.
-9. `docs/foundation/ORRALI_BEGINNER_CURRICULUM_SPEC.md` — 100-item beginner vertical slice specification, Can-Do outcomes, and dialect rules.
-10. `docs/foundation/ORRALI_LEARNING_MASTERY_CONTRACT.md` — `LearningEvent` schema, 7-tier mastery state machine, SM-2 loop, and anti-farming rules.
-11. `docs/foundation/ORRALI_MIGRATION_COMPATIBILITY_PLAN.md` — Legacy 582 item preservation, SQLite/AsyncStorage schema migration (v1 -> v2), and rollback safety.
-12. `docs/foundation/ORRALI_LINGUISTIC_REVIEW_WORKFLOW.md` — 4-stage native review pipeline, scoring rubrics, and CI sign-off receipts.
-13. `docs/foundation/ORRALI_SPEECH_EVALUATION_MATRIX.md` — Free/offline TTS/STT technology evaluation, commercial weight licensing, and Android performance.
-14. `docs/foundation/ORRALI_LEARNING_VALIDATION_PROTOCOL.md` — 5-tier learning validation protocol, normalized gain ($g$), and construct validity gates.
+### Detailed Engineering & Pedagogical Contracts
+10. `docs/foundation/ORRALI_PHASE_1_SPECIFICATION.md` — Detailed Phase 1 scope, architecture, and work packages.
+11. `docs/foundation/ORRALI_PHASE_1_FINAL_ACCEPTANCE_CHECKLIST.md` — 17 empirical pass/fail acceptance gates for Phase 1.
+12. `docs/foundation/ORRALI_BEGINNER_CURRICULUM_SPEC.md` — 100-item beginner vertical slice specification and Can-Do outcomes.
+13. `docs/foundation/ORRALI_MASTERY_TRANSITION_TABLE.md` — Deterministic state transitions, decoupling scheduling from pedagogical competence.
+14. `docs/foundation/ORRALI_XP_AND_ENGAGEMENT_RULES.md` — Multi-signal anti-farming heuristics and accessibility speed rules.
+15. `docs/foundation/ORRALI_MIGRATION_COMPATIBILITY_PLAN.md` — Legacy 582 item preservation and schema migration safety.
+16. `docs/foundation/ORRALI_LINGUISTIC_REVIEW_WORKFLOW.md` — 4-stage native review pipeline and scoring rubrics.
+17. `docs/foundation/ORRALI_SPEECH_TECHNOLOGY_FINAL_REVIEW.md` — Free/offline TTS/STT technology evaluation and commercial redistribution licenses.
+18. `docs/foundation/ORRALI_LEARNING_VALIDATION_PROTOCOL.md` — 5-tier learning validation protocol and construct validity gates.
 
 ---
 
