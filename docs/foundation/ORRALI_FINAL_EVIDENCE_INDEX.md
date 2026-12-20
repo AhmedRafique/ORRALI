@@ -26,8 +26,9 @@ The following commands were executed sequentially on the repository to verify co
 - **Repository base HEAD for this evidence pass:** `7eb7c3041cc8061e2b4be4a47c6857cfc1352dd0`.
 - **Working-tree receipt:** The documentation pass must not claim a clean tree unless `git status --porcelain` is executed and recorded after all edits and the correction commit.
 - **CI for base HEAD `7eb7c30`:** [Run #146, “Build Android APK”](https://github.com/AhmedRafique/ORRALI/actions/runs/50659102020) — API-reported `completed` / `success` for workflow `.github/workflows/build-android.yml`.
+- **CI for determinism pass HEAD `c5165bf1ea77673b7d687fb784cf3f108fbba2a5`:** [Run #147, “Build Android APK”](https://github.com/AhmedRafique/ORRALI/actions/runs/50660540150) — API-reported `completed` / `success` for workflow `.github/workflows/build-android.yml`.
 - **Historical CI:** [Run #145](https://github.com/AhmedRafique/ORRALI/actions/runs/50655926399) is retained as historical evidence for `b9cb325`, and [Run #143](https://github.com/AhmedRafique/ORRALI/actions/runs/50652924657) is historical only; neither is evidence for the new correction pass.
-- **Self-reference limitation:** a commit cannot contain its own immutable SHA, so the pass commit SHA is reported outside this file in the final report. A workflow result for that pass commit can be recorded only after the commit and workflow complete; documentation cannot predict or contain an immutable fixed-point commit hash.
+- **Self-reference limitation:** a commit cannot contain the SHA of a later commit that adds/changes that commit’s evidence text. The pass commit SHA above is reported outside this file and its CI is recorded after completion; documentation cannot predict or contain an immutable fixed-point of a commit that self-references its own final hash.
 
 ## 1.3 Verification classification
 

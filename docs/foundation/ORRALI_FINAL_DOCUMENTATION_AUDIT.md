@@ -19,7 +19,7 @@ This report does not grant approval and does not authorize Phase 1 implementatio
 
 ## B. Repository Snapshot
 
-- **Audit base HEAD:** `7eb7c3041cc8061e2b4be4a47c6857cfc1352dd0`
+- **Audit base HEAD:** `c5165bf1ea77673b7d687fb784cf3f108fbba2a5`
 - **This correction commit:** SHA cannot be self-referenced by a commit containing this audit; it is reported outside the repository in the final closure report.
 - **Branch:** `main`
 - **Active Package Version:** `10.1.6`
