@@ -45,7 +45,8 @@ export type ErrorCategory =
   | 'vocabulary_lexical'
   | 'spelling_orthography'
   | 'distractor_confusion'
-  | 'sensor_input_noise'; // Distinguishes STT drop or UI typo from linguistic failure
+  | 'sensor_input_noise' // Distinguishes STT drop or UI typo from linguistic failure
+  | 'suspected_farming_behavior'; // Distinguishes blind tapping from genuine learner slip
 
 export interface LearningEvent {
   /** Unique UUID v4 for the event */
@@ -100,23 +101,26 @@ When a spaced card becomes `review_due` or `review_overdue`:
 - The item is flagged as `retrievalPending: true`.
 - **An overdue review never demotes pedagogical mastery automatically.** Demotion occurs **only** when the learner actually attempts the item and demonstrates true forgetting.
 
-### 3.2 Tri-Partite Failure Classification (Noise vs. Slip vs. Forgetting)
+### 3.2 Quad-Partite Failure Classification
 
-To prevent aggressive, unfair demotions, errors are classified into three distinct categories:
+To prevent aggressive, unfair demotions, errors are classified into four distinct categories:
 
 1. **Category A: Input Noise / Exercise Validity Defect**
    - *Scenarios:* Device STT dropped microphone stream (zero words recognized), minor accent typo in free text, or ambiguous distractor.
    - *Mastery Impact:* **Zero demotion.** Flagged as `sensor_input_noise`. Prompts immediate retry or alternative modality.
-2. **Category B: Isolated Performance Slip (Transient Error)**
+2. **Category B: Suspected Farming Behavior**
+   - *Scenarios:* Repeated blind tapping with implausible speed.
+   - *Mastery Impact:* **Zero demotion.** Flagged as `suspected_farming_behavior`. Does not count as a linguistic failure. Awards 0 XP.
+3. **Category C: Isolated Performance Slip (Transient Error)**
    - *Scenarios:* Learner in `mastered` state makes an isolated mistake on a mature card with high historical ease.
    - *Mastery Impact:* Pedagogical state remains `mastered` (flagged `lapse_warning: 1`). Card scheduling enters `relearning` (`interval: 1d`, ease adjusted by `-0.10`). Demotion occurs **only if failure is repeated on the next retrieval attempt**.
-3. **Category C: Confirmed Forgetting (Genuine Lapse)**
+4. **Category D: Confirmed Forgetting (Genuine Lapse)**
    - *Scenarios:* Repeated failure across distinct sessions, or failure confirmed during a follow-up Mistake Clinic workout.
    - *Mastery Impact:* Pedagogical state demotes gracefully (e.g. `mastered` -> `developing`). Requires two consecutive successful recalls across separate sessions to restore `mastered`.
 
 ### 3.3 Calibrated State Transition & Demotion Rules
 
-| Current Pedagogical State | Attempt Outcome | Tri-Partite Classification | New Pedagogical State | New Scheduling State | Pedagogical Rationale |
+| Current Pedagogical State | Attempt Outcome | Quad-Partite Classification | New Pedagogical State | New Scheduling State | Pedagogical Rationale |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `practicing` | Failed recall | Transient slip | `practicing` | `learning` (`interval: 1d`, `reps: 0`) | Keeps practicing; not demoted to `introduced` since already modeled. |
 | `developing` | Failed recall | Transient slip | `practicing` | `learning` (`interval: 1d`, `reps: 0`) | Demoted one level; enqueued in Mistake Clinic for reinforcement. |
@@ -124,6 +128,7 @@ To prevent aggressive, unfair demotions, errors are classified into three distin
 | `proficient` | Confirmed forgetting (failed review in separate session) | Confirmed forgetting | `developing` | `learning` (`interval: 1d`, `ease -= 0.25`) | Confirmed retention loss. Demoted to `developing`. |
 | `mastered` | Single failed recall | Transient slip | `mastered` *(flagged)* | `relearning` (`interval: 1d`, `ease -= 0.10`) | **No instant demotion on single slip.** Scheduled for confirmation review. |
 | `mastered` | Confirmed forgetting (failed review in separate session) | Confirmed forgetting | `developing` | `learning` (`interval: 1d`, `ease -= 0.25`) | Confirmed retention loss across sessions. Same-session repeats do not confirm forgetting. |
+| *Any* | Repeated blind tapping | Suspected farming behavior | *Unchanged* | *Unchanged* | Behavioral flag. Awards 0 XP. Item mastery remains unchanged. |
 
 ---
 

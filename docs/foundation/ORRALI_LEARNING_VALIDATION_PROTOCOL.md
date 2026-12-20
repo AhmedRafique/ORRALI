@@ -27,7 +27,7 @@ Automated software tests (unit tests asserting that TypeScript functions return 
 +----------------------------------------------------------------------------------------------------+
 | Tier 1: Baseline Pre-Test        | Measure learner entry state prior to curriculum exposure.       |
 | Tier 2: Post-Lesson Assessment   | Formative evaluation of immediate working memory recall.        |
-| Tier 3: Delayed Recall Retest    | Re-test durable retention at +48 hours and +7 days.             |
+| Tier 3: Delayed Recall Retest    | Re-test durable retention at 72 hours.                          |
 | Tier 4: Contextual Transfer Task | Apply vocabulary & syntax rules inside completely novel context.|
 | Tier 5: Productive Oral & Aural  | Auditory discrimination and spoken lexical intelligibility.     |
 +----------------------------------------------------------------------------------------------------+
@@ -46,22 +46,20 @@ Automated software tests (unit tests asserting that TypeScript functions return 
 ### Tier 1: Diagnostic Baseline Pre-Test
 - **Purpose:** Establish learner's prior knowledge before introducing a unit.
 - **Protocol:** Learner takes a 10-item diagnostic covering vocabulary and grammatical targets of the upcoming unit.
-- **Metric:** Baseline accuracy score ($S_{	ext{pre}} \in [0, 100]$).
+- **Metric:** Baseline accuracy score ($S_{\text{pre}} \in [0, 100]$).
 
 ### Tier 2: Immediate Post-Lesson Formative Assessment
 - **Purpose:** Evaluate whether immediate scaffolding successfully established working memory encoding.
 - **Protocol:** Administered at the conclusion of the unit. Evaluates recognition and production across all taught items.
-- **Metric:** Immediate post-test score ($S_{	ext{post}} \in [0, 100]$).
+- **Metric:** Immediate post-test score ($S_{\text{post}} \in [0, 100]$).
 
 ### Tier 3: Delayed Retrieval Retention Test
 - **Purpose:** Differentiate fleeting short-term cramming from durable long-term synaptic retention.
 - **Protocol:**
-  - *Checkpoint A:* Spaced recall test administered after **48 hours** without intervening practice.
-  - *Checkpoint B:* Spaced recall test administered after **7 days**.
+  - Spaced recall test administered after **72 hours** without intervening practice.
 - **Metric:** Retention decay ratio:
-  $$R_{7	ext{d}} = \frac{S_{7	ext{d}}}{S_{	ext{post}}}$$
-  *Acceptance Threshold:* $R_{7	ext{d}} \ge 0.75$  
-  *`[Provisional Hypothesis — Subject to Baseline Calibration: Standard Ebbinghaus spaced retention target in mobile CALL literature; will be calibrated against learner pilot cohorts.]`*
+  $$R_{72\text{h}} = \frac{S_{72\text{h}}}{S_{\text{post}}}$$
+  *Acceptance Threshold:* Explicit cutoff thresholds will be derived statistically from the Phase 1 pilot data.
 
 ### Tier 4: Contextual Transfer Tasks (Near & Far Transfer)
 - **Purpose:** Verify that the learner has internalized grammatical rules and lexical meanings rather than memorizing fixed phrase strings.
@@ -69,9 +67,8 @@ Automated software tests (unit tests asserting that TypeScript functions return 
   - *Near Transfer:* The target word is placed into a new sentence frame using other familiar vocabulary.
   - *Far Transfer:* The learner is prompted to produce a spontaneous sentence using the target rule to solve an unscripted communicative task.
 - **Metric:** Transfer Competency Index:
-  $$T = \frac{S_{	ext{transfer}}}{S_{	ext{post}}}$$
-  *Acceptance Threshold:* $T \ge 0.70$  
-  *`[Provisional Hypothesis — Subject to Baseline Calibration: Standard threshold for transfer in communicative language testing.]`*
+  $$T = \frac{S_{\text{transfer}}}{S_{\text{post}}}$$
+  *Acceptance Threshold:* Explicit cutoff thresholds will be derived statistically from the Phase 1 pilot data.
 
 ### Tier 5: Productive Oral & Aural Examination
 - **Purpose:** Ensure passive reading/tapping ability translates into real-world auditory decoding and spoken intelligibility.
@@ -87,25 +84,29 @@ Automated software tests (unit tests asserting that TypeScript functions return 
 
 To prevent arbitrary performance thresholds from dictating educational success without statistical justification, Phase 1 requires a formal pilot study before defining a permanent acceptance baseline.
 
-### 4.1 Pilot Sample Requirements
-- **Cohort Size:** A minimum of 30 learners per target language.
+### 4.1 Exploratory Pilot vs. Confirmatory Claims
+- **Exploratory Pilot (Phase 1):** The initial pilot is an *exploratory* study. It does not establish statistically supported educational efficacy claims. Its purpose is to estimate effect sizes, variance, and baseline feasibility to inform future thresholds.
+- **Confirmatory Study (Post-Phase 2):** Any public claim of educational efficacy must be backed by a confirmatory study. The sample size for a confirmatory study must be justified via a formal power analysis ($1-\beta \ge 0.80$, $\alpha = 0.05$) derived from the Phase 1 pilot variance.
+
+### 4.2 Pilot Sample Requirements
+- **Cohort Size:** A minimum target of $N=30$ learners per target language for the exploratory pilot.
 - **Demographics:** Learners must self-report as absolute beginners (Pre-A1) in the target language.
 - **Control Variables:** Device type, native language, and prior language learning experience must be recorded.
 
-### 4.2 Required Assessment Instruments
+### 4.3 Required Assessment Instruments
 For the 100-item Phase 1 beginner slice, the pilot must administer:
 1. **Baseline Pre-Test:** A 20-item diagnostic administered before any lesson exposure.
 2. **Immediate Post-Test:** A 20-item diagnostic administered within 10 minutes of lesson completion.
 3. **Delayed Recall:** A 20-item spaced diagnostic administered 72 hours post-lesson.
 4. **Transfer Assessment:** A 10-item diagnostic applying the vocabulary in novel syntactic frames.
 
-### 4.3 Statistical Reporting Criteria
+### 4.4 Statistical Reporting Criteria
 The pilot study must generate an `educational_pilot_report.json` containing:
 - **Normalized Learning Gain ($g$):** Calculated via Hake's formula: $g = \frac{S_{\text{post}} - S_{\text{pre}}}{100 - S_{\text{pre}}}$. The report must publish the mean, median, and standard deviation of $g$ across the cohort.
-- **Retention Drop-Off:** Mean difference between $S_{\text{post}}$ and $S_{\text{delayed}}$.
+- **Retention Drop-Off:** Mean difference between $S_{\text{post}}$ and $S_{\text{delayed}}$ (72h).
 - **Transfer Efficacy:** Mean difference between $S_{\text{post}}$ and $S_{\text{transfer}}$.
 
-*Curriculum Acceptance Standard:* Phase 1 establishes the baseline distributions for $g$, retention, and transfer. Explicit pass/fail cutoff thresholds (e.g., $g \ge 0.40$) will be statistically derived from this pilot data and codified in Phase 2.
+*Curriculum Acceptance Standard:* Phase 1 establishes the baseline distributions for $g$, retention, and transfer. Explicit pass/fail cutoff thresholds will be statistically derived from this pilot data and codified in Phase 2.
 
 ---
 

@@ -11,15 +11,19 @@
 
 The following commands were executed sequentially on the repository to verify code compilation and static asset integrity. Passing these tests verifies software execution, but **does not** prove pedagogical validity.
 
+### 1.1 Historical Phase 0 Snapshot Execution (Commit `3409e00`)
 | # | Command Executed | Exit Code | Verified Output / Empirical Outcome |
 | :---: | :--- | :---: | :--- |
-| **C1** | `git status; git branch -a; git describe --tags` | `0` | Branch: `main` (commit `1072c52`). Clean working tree. Latest historical tag: `v10.1.6`. |
-| **C2** | `npm run typecheck` (`tsc --noEmit`) | `0` | 0 TypeScript compilation errors. |
+| **C1** | `git status; git branch -a; git describe --tags` | `0` | Branch: `main` (commit `3409e00`). Clean working tree. Latest historical tag: `v10.1.6`. |
+| **C2** | `npm run typecheck` (`tsc --noEmit`) | `0` | 0 TypeScript compilation errors across entire codebase. |
 | **C3** | `npm test` | `0` | 93 test suites, 575 total tests, **575 passing**. |
 | **C4** | `npm run audit:audio` | `0` | 360 MP3 files verified. MPEG Layer 3 sync headers valid. Duration [0.2s, 15.0s]. |
 | **C5** | `npm run audit:i18n` | `0` | 378 hardcoded English JSX literals identified (budget <= 381). |
 | **C6** | `node -e "...ARABIC_ITEM_TRANSLATIONS..."` | `0` | 457 of 540 European triad items (84.6%) contain English placeholders (`NEEDS_NATIVE_REVIEW`). |
 | **C7** | `git grep -i "useRtl" src/screens/` | `0 (none)` | 0 imports of `useRtl` across UI screens. RTL layout is disconnected. |
+
+### 1.2 Current Continuous Integration Verification (Commit `125052b`)
+- **Status:** CI Pipeline `Build Android APK` ([Run #50649674624](https://github.com/AhmedRafique/ORRALI/actions/runs/50649674624)) executed successfully on the latest documentation corrections. No application code, dependencies, or releases were mutated.
 
 ---
 

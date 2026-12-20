@@ -35,7 +35,7 @@ To ensure XP aligns with genuine learning efforts, the following idempotent rule
 
 ### 2.4 Invalid Exercise / Duplicate Event / Offline Sync
 - **Condition:** UI defect, accidental double-submission, or batch offline synchronization.
-- **Reward:** XP awarded only for unique, valid events synced. Duplicate IDs are ignored.
+- **Reward:** XP idempotency for offline synchronization: Learning events are deduplicated by their unique `id` (UUID). Re-transmitting duplicate events awards `0 XP`.
 
 ### 2.5 Daily Arcade Cap
 - **Condition:** Learner plays the Speed Recall mini-game.
@@ -62,7 +62,7 @@ An interaction is flagged as **Blind Tapping** only when **multiple signals coin
 ### 3.2 Consequence of Detection
 When the multi-signal heuristic detects blind tapping:
 - **XP Eligibility:** The specific question awards `0 XP`.
-- **Learning Mastery:** The item is flagged as `sensor_input_noise` (Category A). It does **not** advance mastery, but it also **never demotes** pedagogical mastery.
+- **Learning Mastery:** The item is flagged as `suspected_farming_behavior`. It does **not** advance mastery, but it also **never demotes** pedagogical mastery. It is explicitly distinguished from `sensor_input_noise` (hardware failure) and valid learner slips.
 - **Review Scheduling:** The item is pushed to the end of the current queue for a valid retry.
 - **Daily Streak:** Streak progression is preserved (we do not break a streak for bad behavior, only for absence).
 

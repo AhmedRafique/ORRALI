@@ -19,26 +19,28 @@ Phase 1 requires explicit Product Owner approval to begin.
 
 ## B. Repository Snapshot
 
-- **Latest Commit:** `2b7b00b` (followed by final consistency corrections)
+- **Latest Commit:** `125052b` (followed by final consistency corrections)
 - **Branch:** `main`
 - **Active Package Version:** `10.1.6`
 - **Active Android versionCode:** `33`
 - **Proposed Clean Baseline:** `0.0.1` (Android versionCode `34`)
 - **Working Tree:** Clean (all files committed)
-- **Files Changed by this Audit:** Final targeted documentation files updated.
+- **Files Changed by this Audit:** 5 `.md` foundation files modified in this final correction pass.
 
 ---
 
-## C. Critical Findings Resolved
+## C. Critical Findings Resolved (Documentation-Only)
 
 | Finding ID | Severity | Affected Area | Problem | Required Correction | Final Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **F-01** | Critical | `ORRALI_LEARNING_MASTERY_CONTRACT.md` | Single ambiguous/noisy item demoted pedagogical mastery instantly. | Established Tri-Partite Failure Matrix isolating input noise from genuine forgetting. Created `ORRALI_MASTERY_TRANSITION_TABLE.md`. | **RESOLVED** |
-| **F-02** | High | `ORRALI_SPEECH_EVALUATION_MATRIX.md` | Non-commercial model weights implicitly marked "Approved." | Created `ORRALI_SPEECH_TECHNOLOGY_FINAL_REVIEW.md`. Re-labeled all models as Candidates. Enforced explicit CC-BY-NC rejection. | **RESOLVED** |
-| **F-03** | Medium | `ORRALI_LEARNING_MASTERY_CONTRACT.md` | Hard 600ms latency cutoff penalized fluent/accessibility users. | Created `ORRALI_XP_AND_ENGAGEMENT_RULES.md`. Replaced with multi-signal blind tapping heuristic (latency + error streak). | **RESOLVED** |
-| **F-04** | High | `ROADMAP.md` | Root roadmap contained legacy C1/C2 claims contradicting the Phase 0 audit. | Established `ORRALI_DOCUMENTATION_SOURCE_OF_TRUTH.md` and added warning banners to root `README.md`/`ROADMAP.md`. | **RESOLVED** |
-| **F-05** | Critical | `ORRALI_MASTERY_TRANSITION_TABLE.md` | Same-session repeated failures falsely confirmed genuine forgetting. | Updated transition rules to mandate that confirmed forgetting requires failures across *distinct separate sessions*. | **RESOLVED** |
-| **F-06** | High | `ORRALI_LEARNING_VALIDATION_PROTOCOL.md` | Arbitrary `g >= 0.40` performance threshold without statistical baseline. | Replaced arbitrary pass threshold with a mandated Phase 1 formal pilot methodology to derive statistical distributions. | **RESOLVED** |
+| **F-01** | Critical | `ORRALI_LEARNING_MASTERY_CONTRACT.md` | Single ambiguous/noisy item demoted pedagogical mastery instantly. | Established Tri-Partite Failure Matrix isolating input noise from genuine forgetting. Created `ORRALI_MASTERY_TRANSITION_TABLE.md`. | **DOCUMENTATION RESOLVED** |
+| **F-02** | High | `ORRALI_SPEECH_EVALUATION_MATRIX.md` | Non-commercial model weights implicitly marked "Approved." | Created `ORRALI_SPEECH_TECHNOLOGY_FINAL_REVIEW.md`. Re-labeled all models as Candidates. Enforced explicit CC-BY-NC rejection. | **DOCUMENTATION RESOLVED** |
+| **F-03** | Medium | `ORRALI_LEARNING_MASTERY_CONTRACT.md` | Hard 600ms latency cutoff penalized fluent/accessibility users. | Created `ORRALI_XP_AND_ENGAGEMENT_RULES.md`. Replaced with multi-signal blind tapping heuristic (latency + error streak). | **DOCUMENTATION RESOLVED** |
+| **F-04** | High | `ROADMAP.md` | Root roadmap contained legacy C1/C2 claims contradicting the Phase 0 audit. | Established `ORRALI_DOCUMENTATION_SOURCE_OF_TRUTH.md` and added warning banners to root `README.md`/`ROADMAP.md`. | **DOCUMENTATION RESOLVED** |
+| **F-05** | Critical | `ORRALI_MASTERY_TRANSITION_TABLE.md` | Same-session repeated failures falsely confirmed genuine forgetting. | Updated transition rules to mandate that confirmed forgetting requires failures across *distinct separate sessions*. | **DOCUMENTATION RESOLVED** |
+| **F-06** | High | `ORRALI_LEARNING_VALIDATION_PROTOCOL.md` | Arbitrary `g >= 0.40` performance threshold without statistical baseline. | Replaced arbitrary pass threshold with a mandated Phase 1 exploratory formal pilot methodology to derive statistical distributions. | **DOCUMENTATION RESOLVED** |
+| **F-07** | High | `ORRALI_LEARNING_VALIDATION_PROTOCOL.md` | Conflicting 48h/7d vs 72h retention testing intervals. | Unified protocol to a single 72-hour delayed recall checkpoint for the pilot. Separated exploratory pilot from confirmatory study power analysis. | **DOCUMENTATION RESOLVED** |
+| **F-08** | Medium | `ORRALI_FINAL_EVIDENCE_INDEX.md` | Ambiguous command execution snapshot. | Segregated historical Phase 0 snapshot executions (`3409e00`) from current CI integration checks (`125052b`). | **DOCUMENTATION RESOLVED** |
 
 ---
 
