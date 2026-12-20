@@ -175,6 +175,14 @@ The existing 80% accuracy requirement is preserved; this pass introduces no new 
 
 The transition table's “two distinct skills” wording is shorthand for “two distinct modalities” and uses this same Proficient rule.
 
+#### Proficient evidence-window policy
+
+- **Current evidence set:** all valid active-recall attempts for the item since the most recent confirmed-forgetting reset. It is cumulative within that evidence epoch; this specification does not use a rolling window or silently discard older attempts.
+- **Reset boundary:** a confirmed lapse resets the evidence set for the item to the post-lapse evidence epoch. A transient slip or unverified lapse flag does not reset it.
+- **Minimum evidence count:** no empirical minimum count is specified. The 80% calculation is executable with any positive denominator, including a single valid attempt; any fixed minimum count is a **Phase 1 pilot decision**, not an adopted threshold.
+- **Excluded events:** `valid_intro` is not active recall evidence. `invalid_exercise`, `sensor_noise`, `suspected_farming`, and duplicate UUID deliveries are excluded before denominator/numerator calculation.
+- **Recalculation:** accuracy is recalculated from the evidence epoch after every included `valid_correct` or `valid_incorrect` event. After confirmed forgetting, the reset evidence epoch replaces the prior evidence set; no pre-lapse accuracy is carried forward.
+
 ### 4.2 The Mastery Lifecycle (Promotion, Maintenance, Demotion, Restoration)
 
 To ensure consistency across the pedagogical state machine, the lifecycle of the `mastered` state is strictly governed by the following evidence requirements:

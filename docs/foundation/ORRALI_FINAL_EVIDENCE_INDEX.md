@@ -23,10 +23,11 @@ The following commands were executed sequentially on the repository to verify co
 | **C7** | `git grep -i "useRtl" src/screens/` | `0 (none)` | 0 imports of `useRtl` across UI screens. RTL layout is disconnected. |
 
 ### 1.2 Current Repository and CI Verification
-- **Repository HEAD used for this evidence pass:** `b9cb325a6f7b11fb211626194c707b700c19dfdb`.
+- **Repository base HEAD for this evidence pass:** `7eb7c3041cc8061e2b4be4a47c6857cfc1352dd0`.
 - **Working-tree receipt:** The documentation pass must not claim a clean tree unless `git status --porcelain` is executed and recorded after all edits and the correction commit.
-- **Latest observed CI for HEAD `b9cb325`:** [Run #145, “Build Android APK”](https://github.com/AhmedRafique/ORRALI/actions/runs/50655926399) — API-reported `completed` / `success` for workflow `.github/workflows/build-android.yml`.
-- **Correction-commit conclusion:** software CI success for `b9cb325` is recorded, but a CI run for this later documentation-only correction commit must be observed before it can be reported as verified. Run #143 / 50652924657 is not the evidence for HEAD `b9cb325`.
+- **CI for base HEAD `7eb7c30`:** [Run #146, “Build Android APK”](https://github.com/AhmedRafique/ORRALI/actions/runs/50659102020) — API-reported `completed` / `success` for workflow `.github/workflows/build-android.yml`.
+- **Historical CI:** [Run #145](https://github.com/AhmedRafique/ORRALI/actions/runs/50655926399) is retained as historical evidence for `b9cb325`, and [Run #143](https://github.com/AhmedRafique/ORRALI/actions/runs/50652924657) is historical only; neither is evidence for the new correction pass.
+- **Self-reference limitation:** a commit cannot contain its own immutable SHA, so the pass commit SHA is reported outside this file in the final report. A workflow result for that pass commit can be recorded only after the commit and workflow complete; documentation cannot predict or contain an immutable fixed-point commit hash.
 
 ## 1.3 Verification classification
 

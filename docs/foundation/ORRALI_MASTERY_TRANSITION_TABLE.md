@@ -38,7 +38,9 @@ To ensure consistency, the lifecycle of the `mastered` state strictly requires t
 
 ### 1.4 Deterministic Proficient criteria
 
-The existing 80% requirement is the sole accuracy threshold: no additional threshold is introduced. “Two distinct skills” in a transition means two distinct modalities. For Proficient, accuracy must be at least 80% in each of at least two modalities, calculated as `valid_correct / (valid_correct + valid_incorrect)` over the current evidence set. A modality with no valid-attempt denominator is excluded. This is identical to `ORRALI_LEARNING_MASTERY_CONTRACT.md`.
+The existing 80% requirement is the sole accuracy threshold: no additional threshold is introduced. “Two distinct skills” in a transition means two distinct modalities. For Proficient, accuracy must be at least 80% in each of at least two modalities, calculated as `valid_correct / (valid_correct + valid_incorrect)` over the current evidence set. A modality with no valid-attempt denominator is excluded.
+
+The current evidence set is cumulative from the item's most recent confirmed-forgetting reset; a reset starts a new post-lapse evidence epoch. No fixed minimum count is adopted. A positive denominator, including one valid attempt, is sufficient for the calculation; whether to impose a later minimum count is a Phase 1 pilot decision. `valid_intro`, `invalid_exercise`, `sensor_noise`, `suspected_farming`, and duplicate UUID deliveries are excluded. This is identical to `ORRALI_LEARNING_MASTERY_CONTRACT.md`.
 
 ---
 
@@ -62,6 +64,11 @@ This table strictly defines the deterministic transitions for the Pedagogical Ma
 | `mastered` | `valid_correct` | Successful spaced retrieval review. | `mastered` | `review_ready` | Yes (Maint.) | No | Mastery maintained. Interval increases. |
 | `mastered` | `valid_incorrect` | Isolated performance slip (1st failure or same session). | `mastered` (flagged) | `relearning` | No | Yes | A single mistake on a mature item does not void prior competence. |
 | `mastered` | `valid_incorrect` | Confirmed forgetting (failed confirmation review in a separate session). | `developing` | `learning` | No | Yes | Genuine lapse verified across sessions. Same-session repeats do not confirm forgetting. |
+| `developing` (restoration eligible; previous peak recorded) | `valid_correct` | Restoration success 1: valid first recall in a separate session from lapse confirmation. | `developing` (restoration stage 1) | `relearning` | Yes | No | First restoration success is recorded; peak remains pending. |
+| `developing` (restoration stage 1) | `valid_correct` | Restoration success 2: separate session, different modality, >=48 elapsed hours after success 1 and on a different calendar day; original >=48h-after-introduction and Proficient evidence rules satisfied. | Previous peak (`mastered` or `proficient`) | `review_ready` | Yes | No | Second qualifying success restores the recorded previous peak. |
+| `developing` (restoration eligible or stage 1) | `valid_correct` | A recall that does not satisfy the stage 2 spacing/modality/delayed-recall rules. | `developing` (restoration stage 1 if success 1, otherwise unchanged) | `relearning` | Yes | No | Non-qualifying success cannot advance restoration or Mastered. |
+| `developing` (restoration eligible or stage 1) | `valid_incorrect` | Transient slip / first failure or same session. | `developing` (restoration stage reset 0) | `relearning` | No | Yes | Restoration success count resets to zero; lapse remains unconfirmed. |
+| `developing` (restoration eligible or stage 1) | `valid_incorrect` | Failure confirmed in a separate session. | `practicing` | `learning` | No | Yes | Confirmed restoration failure applies normal one-state demotion; restoration restarts only when eligible. |
 | *Any* | `suspected_farming` | Repeated blind tapping. | *Unchanged* | *Unchanged* | No | Yes | Behavioral flag. Awards 0 XP. Genuine mastery state is never demoted by suspected farming. |
 | *Any* | `duplicate_event` | Accidental double submission or offline sync replay. | *Unchanged* | *Unchanged* | No | No | Idempotent deduplication by UUID. Ignored safely. |
 | *Any* | `sensor_noise` | Device STT failure / empty transcript. | *Unchanged* | *Unchanged* | No | Yes | Hardware/sensor failure is not a linguistic deficit. |
