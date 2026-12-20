@@ -38,6 +38,17 @@ To ensure XP aligns with genuine learning efforts, the following idempotent rule
 - **Reward:** XP idempotency for offline synchronization: Learning events are deduplicated by their immutable `id` (UUID). Re-transmitting duplicate events awards `0 XP`.
 - **Mastery Impact:** A `duplicate_event` is ignored. It is not treated as a new pedagogical event and does not alter the spaced-retrieval schedule or mastery state.
 
+### 2.6 EventValidity handling
+
+The canonical values and effects are:
+
+- `valid_intro`: passive introduction/exposure may transition `not_introduced` to `introduced` and may receive the initial intro XP specified by the transition matrix. It never counts as active recall or mastery advancement.
+- `valid_correct` / `valid_incorrect`: eligible learning evidence subject to session, modality, and forgetting rules.
+- `invalid_exercise` / `sensor_noise` / `suspected_farming`: no mastery or scheduling change and no XP as specified by the applicable rule.
+- `duplicate_event`: duplicate UUID delivery is idempotently ignored. The original event is the only event considered; duplicates cannot alter mastery, scheduling, or XP.
+
+Duplicate delivery is determined by immutable event UUID before all downstream processing. If the UUID is already recorded, replay is ignored rather than reclassified or retried.
+
 ### 2.5 Daily Arcade Cap
 - **Condition:** Learner plays the Speed Recall mini-game.
 - **Reward:** XP awarded based on score, up to a strict cap.

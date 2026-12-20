@@ -31,8 +31,14 @@ To ensure consistency, the lifecycle of the `mastered` state strictly requires t
 2. **Maintenance of Mastered:** From `mastered`, requires a `valid_correct` response on a scheduled review. Interval expands.
 3. **Demotion after Confirmed Forgetting:** From `mastered` (flagged via a prior `valid_incorrect` slip), requires a subsequent `valid_incorrect` response in a **separate session**. State demotes to `developing`.
 4. **Restoration after Confirmed Forgetting:** From `developing`, requires **two successful recalls across separate sessions**:
-   - Recall 1 (`valid_correct`): Promotes `developing` -> `proficient`.
-   - Recall 2 (`valid_correct` in a separate session): Promotes `proficient` -> `mastered`.
+   - Recall 1 (`valid_correct`) and Recall 2 (`valid_correct`) must occur in separate sessions, use different modalities, and be at least 48 elapsed hours apart on different calendar days.
+   - The original delayed-recall rule remains applicable: a Mastered restoration recall must be at least 48 elapsed hours after first introduction and on a different calendar day.
+   - A previously Mastered item is restored to Mastered only when both recalls qualify and the Proficient criteria are satisfied. A previously Proficient item is restored to Proficient, not Mastered.
+   - A `valid_incorrect` during restoration resets the success count. It is transient unless confirmed by failure in a separate session; confirmed forgetting applies the normal one-state demotion.
+
+### 1.4 Deterministic Proficient criteria
+
+The existing 80% requirement is the sole accuracy threshold: no additional threshold is introduced. “Two distinct skills” in a transition means two distinct modalities. For Proficient, accuracy must be at least 80% in each of at least two modalities, calculated as `valid_correct / (valid_correct + valid_incorrect)` over the current evidence set. A modality with no valid-attempt denominator is excluded. This is identical to `ORRALI_LEARNING_MASTERY_CONTRACT.md`.
 
 ---
 
@@ -47,7 +53,7 @@ This table strictly defines the deterministic transitions for the Pedagogical Ma
 | `practicing` | `valid_correct` | 2nd correct recall in a **separate session** (>= 2h gap). | `developing` | `learning` | Yes | No | Short-term retention verified across sessions. |
 | `practicing` | `valid_incorrect` | Isolated performance slip (1st failure or same session). | `practicing` (flagged) | `learning` | No | Yes | Early encoding is fragile. Flagged for reinforcement without immediate demotion. |
 | `practicing` | `valid_incorrect` | Confirmed forgetting (failed confirmation review in a separate session). | `introduced` | `learning` | No | Yes | Genuine forgetting confirmed. Demoted to require re-modeling. |
-| `developing` | `valid_correct` | Correct recall in >= 2 distinct skills (e.g. Reading + Speaking). | `proficient` | `review_ready` | Yes | No | Multi-skill competence demonstrated. |
+| `developing` | `valid_correct` | Correct recall evidence in >= 2 distinct modalities, with >= 80% accuracy in each modality over the current evidence set. | `proficient` | `review_ready` | Yes | No | Multi-modal competence demonstrated at the canonical 80% threshold. |
 | `developing` | `valid_incorrect` | Isolated performance slip (1st failure or same session). | `developing` (flagged) | `learning` | No | Yes | **No instant demotion on single slip.** Scheduled for confirmation review. |
 | `developing` | `valid_incorrect` | Confirmed forgetting (failed confirmation review in a separate session). | `practicing` | `learning` | No | Yes | Confirmed retention loss. Demoted to `practicing`. |
 | `proficient` | `valid_correct` | 3rd correct recall on a **different calendar day** (>= 48h after intro). | `mastered` | `review_ready` | Yes | No | Durable retention and delayed retrieval verified. |
@@ -77,4 +83,5 @@ Developers must implement these test cases to verify the transition matrix:
 7. **Ambiguous multiple-choice item:** Yields `invalid_exercise`. State unchanged.
 8. **Delayed correct recall after 48 hours:** Item `proficient` since Monday. Correctly answered on Thursday (`valid_correct`). State promotes to `mastered`.
 9. **Correct recognition but failed productive recall:** Item in `developing`. Answers Choice correctly, fails Scramble/Speaking (`valid_incorrect`). Remains `developing` (flagged).
-10. **Successful restoration after confirmed forgetting:** Lapsed `mastered` item (now `developing`) is answered correctly (`valid_correct`) twice across two separate calendar days. Restored to `mastered`.
+10. **Successful restoration after confirmed forgetting:** Lapsed `mastered` item (now `developing`) is answered correctly (`valid_correct`) twice across two separate sessions and calendar days, at least 48 elapsed hours apart, in different modalities. The second recall satisfies the original >=48h-after-introduction rule and both modalities meet >=80% accuracy. Restored to `mastered`.
+11. **Restoration failure reset:** A `valid_incorrect` during restoration resets the two-success restoration count. It remains transient on first/same-session failure; a failure in a separate session confirms forgetting and applies normal one-state demotion.

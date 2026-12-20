@@ -166,7 +166,16 @@ To prevent aggressive, unfair demotions, non-success events are classified into 
 +------------------+---------------------------------------------------------------------------------+
 ```
 
-### 4.1 The Mastery Lifecycle (Promotion, Maintenance, Demotion, Restoration)
+### 4.1 Deterministic Proficient and Mastered criteria
+
+The existing 80% accuracy requirement is preserved; this pass introduces no new educational threshold.
+
+- **Proficient:** At least two distinct modalities have valid-correct/valid-incorrect evidence, and accuracy is at least 80% in **each** of those modalities. Accuracy for a modality is `valid_correct / (valid_correct + valid_incorrect)` over the current evidence set. A modality with no valid-attempt denominator is excluded.
+- **Mastered:** In addition to the Proficient criteria, at least one successful delayed recall must occur on a calendar day different from introduction and at least 48 elapsed hours after first introduction. The item must also have at least three successful retrieval attempts spanning at least two calendar days and zero unverified lapse flags. “At least 48 elapsed hours” is timestamp-based; “different calendar day” is calendar-day-key-based.
+
+The transition table's “two distinct skills” wording is shorthand for “two distinct modalities” and uses this same Proficient rule.
+
+### 4.2 The Mastery Lifecycle (Promotion, Maintenance, Demotion, Restoration)
 
 To ensure consistency across the pedagogical state machine, the lifecycle of the `mastered` state is strictly governed by the following evidence requirements:
 
@@ -180,11 +189,13 @@ To ensure consistency across the pedagogical state machine, the lifecycle of the
    - *From State:* `mastered` (flagged via a prior `valid_incorrect` slip)
    - *Requirement:* A subsequent `valid_incorrect` response in a **separate session** (e.g., on a different day or during a distinct Mistake Clinic workout). Same-session repeated failures do not confirm forgetting.
    - *Result:* State demotes to `developing`.
-4. **Restoration after Confirmed Forgetting:**
-   - *From State:* `developing` (previously lapsed from `mastered`)
-   - *Requirement:* To restore `mastered` status, the learner must complete **two successful recalls across separate sessions**.
-     - Recall 1 (`valid_correct`): Promotes `developing` -> `proficient`.
-     - Recall 2 (`valid_correct` in a separate session/day): Promotes `proficient` -> `mastered`.
+4. **Canonical restoration after Confirmed Forgetting:**
+   - **Required successful recalls:** two `valid_correct` recalls.
+   - **Sessions and spacing:** the recalls must occur in separate sessions; the second recall must begin at least 48 elapsed hours after the first restoration recall and on a different calendar day.
+   - **Modalities:** the two recalls must use different modalities.
+   - **Original delayed-recall rule:** Mastered restoration still requires a successful recall on a different calendar day and at least 48 elapsed hours after the item’s first introduction. An item introduced less than 48 hours before restoration cannot be restored to Mastered until that rule is satisfied.
+   - **Previous peak:** restore a previously Mastered item to Mastered only after both restoration recalls and the Proficient criteria are satisfied. A previously Proficient item is restored to Proficient, not Mastered. Other states follow their normal state-machine transitions.
+   - **New failure:** a `valid_incorrect` during restoration resets restoration-success count to zero and is transient unless confirmed by a failure in a separate session. Once confirmed, apply the normal one-state demotion for the current state (for example, Developing -> Practicing), and restart restoration only after the learner returns to an eligible state.
 
 ---
 

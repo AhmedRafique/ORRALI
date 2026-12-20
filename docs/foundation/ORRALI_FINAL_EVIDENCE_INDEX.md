@@ -22,8 +22,22 @@ The following commands were executed sequentially on the repository to verify co
 | **C6** | `node -e "...ARABIC_ITEM_TRANSLATIONS..."` | `0` | 457 of 540 European triad items (84.6%) contain English placeholders (`NEEDS_NATIVE_REVIEW`). |
 | **C7** | `git grep -i "useRtl" src/screens/` | `0 (none)` | 0 imports of `useRtl` across UI screens. RTL layout is disconnected. |
 
-### 1.2 Current Continuous Integration Verification (Commit `ce8b91e`)
-- **Status:** CI Pipeline `Build Android APK` ([Run #143](https://github.com/AhmedRafique/ORRALI/actions/runs/50652924657)) executed successfully on the latest documentation corrections. No application code, dependencies, or releases were mutated.
+### 1.2 Current Repository and CI Verification
+- **Repository HEAD used for this evidence pass:** `b9cb325a6f7b11fb211626194c707b700c19dfdb`.
+- **Working-tree receipt:** The documentation pass must not claim a clean tree unless `git status --porcelain` is executed and recorded after all edits and the correction commit.
+- **Latest observed CI for HEAD `b9cb325`:** [Run #145, “Build Android APK”](https://github.com/AhmedRafique/ORRALI/actions/runs/50655926399) — API-reported `completed` / `success` for workflow `.github/workflows/build-android.yml`.
+- **Correction-commit conclusion:** software CI success for `b9cb325` is recorded, but a CI run for this later documentation-only correction commit must be observed before it can be reported as verified. Run #143 / 50652924657 is not the evidence for HEAD `b9cb325`.
+
+## 1.3 Verification classification
+
+| Classification | Meaning in this index |
+| :--- | :--- |
+| **Specification Ready** | A foundation document has coherent, reviewable requirements; it is not an implementation claim. |
+| **Implementation Verified** | Repository code/tests/build evidence confirms the behavior. |
+| **Physical Device Verified** | Physical-device receipt exists for the stated Android behavior. |
+| **Empirically Validated** | Human-cohort learning data has been collected and analyzed per the validation protocol. |
+
+No curriculum, localization, or mastery feature is labeled Implementation-ready solely from specification completion.
 
 ---
 
