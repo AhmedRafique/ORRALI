@@ -9,15 +9,16 @@
 
 ## 1. Core Pedagogical Principles & Invariants
 
-ORRALI enforces that **completing a screen, collecting XP, or tapping multiple-choice buttons is not evidence of language acquisition**. A learner must demonstrate active retrieval, contextual application, and durable retention over time.
+ORRALI enforces that **completing a screen, collecting XP, or tapping buttons is not evidence of language acquisition**. A learner must demonstrate active retrieval, contextual application, and durable retention over time.
 
 ### Non-Negotiable Invariants
 1. **Decoupling Mastery from Retrieval Scheduling:** Pedagogical competence (the learner's demonstrated mastery level) is strictly separated from the temporal scheduling state of a spaced-retrieval card. An overdue review card does **not** cause an immediate loss of pedagogical mastery.
-2. **No Single-Guess Mastery:** A single correct multiple-choice or recognition answer must **never** mark an item as mastered.
-3. **Multi-Skill Demonstration:** Item mastery requires demonstrating competence across distinct modalities (e.g. passive recognition + active oral or written production).
-4. **Delayed Spaced Retrieval Requirement:** Items cannot achieve `Mastered` status on the same calendar day they were introduced. Mastery requires a successful delayed recall after at least 48 hours.
-5. **Anti-Farming & Idempotent XP:** Replaying completed lessons or drilling identical items in one sitting yields diminishing or zero XP.
-6. **Honest Speech Assessment:** Automated speech recognition string matching evaluates **Lexical Intelligibility / Transcript Agreement**, not native articulatory phonemic precision.
+2. **Separation of Input Noise, Learner Slips, and True Forgetting:** Overly aggressive mastery demotion on a single ambiguous prompt, minor typo, or STT audio drop is prohibited. True forgetting requires confirmed failure across distinct sessions.
+3. **No Single-Guess Mastery:** A single correct multiple-choice or recognition answer must **never** mark an item as mastered.
+4. **Multi-Skill Demonstration:** Mastery requires demonstrating competence across distinct modalities (e.g. passive recognition + active oral or written production).
+5. **Delayed Spaced Retrieval Requirement:** Items cannot achieve `Mastered` status on the same calendar day they were introduced. Mastery requires a successful delayed recall after at least 48 hours.
+6. **Anti-Farming & Configurable XP Safeguards:** Replaying completed lessons yields diminishing or zero XP. Speed heuristics use multi-signal verification rather than arbitrary latency cutoffs.
+7. **Honest Speech Assessment:** Automated speech recognition string matching evaluates **Lexical Intelligibility / Transcript Agreement**, not native articulatory phonemic precision.
 
 ---
 
@@ -43,7 +44,8 @@ export type ErrorCategory =
   | 'word_order_syntax'
   | 'vocabulary_lexical'
   | 'spelling_orthography'
-  | 'distractor_confusion';
+  | 'distractor_confusion'
+  | 'sensor_input_noise'; // Distinguishes STT drop or UI typo from linguistic failure
 
 export interface LearningEvent {
   /** Unique UUID v4 for the event */
@@ -77,8 +79,6 @@ export interface LearningEvent {
 
 ## 3. Separation: Pedagogical Mastery vs. Spaced-Retrieval Scheduling
 
-A critical architecture correction is the explicit decoupling of **Pedagogical Mastery State** (learner's competence) from **Spaced-Retrieval Scheduling State** (time-decay queue).
-
 ```
 +-------------------------------------------------------+      +-------------------------------------------------------+
 |              PEDAGOGICAL MASTERY STATE                |      |           SPACED-RETRIEVAL SCHEDULING STATE           |
@@ -89,7 +89,7 @@ A critical architecture correction is the explicit decoupling of **Pedagogical M
 | - practicing     : Initial recall demonstrated        |      | - review_ready    : Matured card, not yet due         |
 | - developing     : Multi-session recall demonstrated  |      | - review_due      : Due date reached (isDue = true)   |
 | - proficient     : Multi-skill competence demonstrated|      | - review_overdue  : > 48h past due (retention decays) |
-| - mastered       : Delayed retrieval verified (>=48h) |      | - relearning      : Lapsed card after failed review   |
+| - mastered       : Delayed retrieval verified (>=48h) |      | - relearning      : Lapsed card after confirmed fail  |
 +-------------------------------------------------------+      +-------------------------------------------------------+
 ```
 
@@ -98,22 +98,57 @@ When a spaced card becomes `review_due` or `review_overdue`:
 - The card's scheduling property `isDue` becomes `true`.
 - The learner's pedagogical mastery state **remains unchanged** (e.g. `mastered`).
 - The item is flagged as `retrievalPending: true`.
-- **An overdue review never demotes pedagogical mastery automatically.** Demotion occurs **only** when the learner actually attempts the item and fails to retrieve it.
+- **An overdue review never demotes pedagogical mastery automatically.** Demotion occurs **only** when the learner actually attempts the item and demonstrates true forgetting.
 
-### 3.2 Lapse & Failure State Transitions
-When an item is reviewed and the learner answers **incorrectly**:
+### 3.2 Tri-Partite Failure Classification (Noise vs. Slip vs. Forgetting)
 
-| Current Pedagogical State | Outcome on Failed Review | New Pedagogical State | New Scheduling State | Remediation Action |
-| :--- | :--- | :--- | :--- | :--- |
-| `practicing` | Failed initial recall | `introduced` | `learning` (`interval: 1d`, `reps: 0`) | Immediate corrective scaffolding in next workout. |
-| `developing` | Failed mid-term recall | `practicing` | `learning` (`interval: 1d`, `reps: 0`) | Enqueued in Mistake Clinic for slot drill. |
-| `proficient` | Failed multi-skill recall | `developing` | `relearning` (`interval: 1d`, `reps: 0`) | Requires 1 successful retrieval to return to `proficient`. |
-| `mastered` | Single lapse on mature card | `developing` | `relearning` (`interval: 1d`, `ease -= 0.20`) | Card enters relearning. Requires 2 successful recalls on separate days to restore `mastered`. |
-| `mastered` | Two consecutive lapses | `practicing` | `learning` (`interval: 1d`, `ease -= 0.40`) | Item flagged as persistent stumble; scheduled for comprehensive remedial practice. |
+To prevent aggressive, unfair demotions, errors are classified into three distinct categories:
+
+1. **Category A: Input Noise / Exercise Validity Defect**
+   - *Scenarios:* Device STT dropped microphone stream (zero words recognized), minor accent typo in free text, or ambiguous distractor.
+   - *Mastery Impact:* **Zero demotion.** Flagged as `sensor_input_noise`. Prompts immediate retry or alternative modality.
+2. **Category B: Isolated Performance Slip (Transient Error)**
+   - *Scenarios:* Learner in `mastered` state makes an isolated mistake on a mature card with high historical ease.
+   - *Mastery Impact:* Pedagogical state remains `mastered` (flagged `lapse_warning: 1`). Card scheduling enters `relearning` (`interval: 1d`, ease adjusted by `-0.10`). Demotion occurs **only if failure is repeated on the next retrieval attempt**.
+3. **Category C: Confirmed Forgetting (Genuine Lapse)**
+   - *Scenarios:* Repeated failure across distinct sessions, or failure confirmed during a follow-up Mistake Clinic workout.
+   - *Mastery Impact:* Pedagogical state demotes gracefully (e.g. `mastered` -> `developing`). Requires two consecutive successful recalls across separate sessions to restore `mastered`.
+
+### 3.3 Calibrated State Transition & Demotion Rules
+
+| Current Pedagogical State | Attempt Outcome | Tri-Partite Classification | New Pedagogical State | New Scheduling State | Pedagogical Rationale |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `practicing` | Failed recall | Transient slip | `practicing` | `learning` (`interval: 1d`, `reps: 0`) | Keeps practicing; not demoted to `introduced` since already modeled. |
+| `developing` | Failed recall | Transient slip | `practicing` | `learning` (`interval: 1d`, `reps: 0`) | Demoted one level; enqueued in Mistake Clinic for reinforcement. |
+| `proficient` | Single failed recall | Transient slip | `developing` | `relearning` (`interval: 1d`, `ease -= 0.10`) | Requires 1 successful retrieval to return to `proficient`. |
+| `mastered` | Single failed recall | Transient slip | `mastered` *(flagged)* | `relearning` (`interval: 1d`, `ease -= 0.10`) | **No instant demotion on single slip.** Scheduled for confirmation review. |
+| `mastered` | Second consecutive fail | Confirmed forgetting | `developing` | `learning` (`interval: 1d`, `ease -= 0.25`) | Confirmed retention loss. Demoted to `developing`; requires 2 successful recalls on distinct days. |
 
 ---
 
-## 4. Spaced Retrieval Scheduling Formulas (SM-2 Hardened)
+## 4. Objective Evidence Thresholds for Mastery Transitions
+
+```
++------------------+---------------------------------------------------------------------------------+
+| Pedagogical State| Minimum Verified Evidence Threshold                                             |
++------------------+---------------------------------------------------------------------------------+
+| not_introduced   | Default entry state; 0 attempts recorded.                                       |
+| introduced       | Modeled in lesson intro card; passive exposure logged in telemetry.             |
+| practicing       | >= 1 correct active retrieval attempt (choice, listening, or scramble).         |
+| developing       | >= 2 correct retrieval attempts across at least 2 distinct lesson/workout       |
+|                  | sessions (with at least 2 hours between sessions).                              |
+| proficient       | Demonstrated accuracy >= 80% across at least TWO distinct exercise modalities    |
+|                  | (e.g., Receptive Reading/Listening + Productive Writing/Speaking).              |
+| mastered         | 1. At least 3 successful retrieval attempts.                                    |
+|                  | 2. Attempts span across at least 2 distinct calendar days.                       |
+|                  | 3. Includes at least one delayed retrieval >= 48 hours after introduction.      |
+|                  | 4. Zero unverified lapse flags.                                                 |
++------------------+---------------------------------------------------------------------------------+
+```
+
+---
+
+## 5. Spaced Retrieval Scheduling Formulas (SM-2 Hardened)
 
 Phase 1 uses a verified, hardened SM-2 spaced retrieval scheduler (`src/srs.ts`):
 
@@ -144,7 +179,7 @@ export function reviewCard(card: SpacedCard | undefined, isCorrect: boolean): Sp
       reps: 0,
       interval: 1,
       lapses: c.lapses + 1,
-      ease: Math.max(1.3, Number((c.ease - 0.2).toFixed(2))),
+      ease: Math.max(1.3, Number((c.ease - 0.15).toFixed(2))),
       due: now + 1 * 24 * 60 * 60 * 1000,
       lastReviewed: now,
     };
@@ -169,7 +204,7 @@ export function reviewCard(card: SpacedCard | undefined, isCorrect: boolean): Sp
 
 ---
 
-## 5. Speaking Assessment Validity: Intelligibility vs. Phonemic Accuracy
+## 6. Speaking Assessment Validity: Intelligibility vs. Phonemic Accuracy
 
 ### Crucial Pedagogical Disentanglement
 Levenshtein distance between an automatic speech recognition (STT) transcript and a target string **must never be reported as a pronunciation score**.
@@ -194,16 +229,21 @@ In Phase 1, spoken exercises:
 
 ---
 
-## 6. XP Economy & Anti-Farming Safeguards (With Provisional Thresholds)
+## 7. XP Economy & Anti-Farming Multi-Signal Safeguards
 
-To prevent XP farming and align gamification with genuine learning:
+To prevent XP farming without penalizing fast, confident learners:
+
 1. **Idempotent Lesson XP:**
    - First-time lesson completion awards full XP (`correctAnswers * 5 XP`).
    - Replaying an already-completed lesson on the same calendar day awards **0 XP**.
    - Replaying for maintenance review on subsequent days awards a flat **5 XP maintenance bonus**, regardless of question count.
-2. **Speed Exploit Penalty:**
-   - Any response submitted with `latencyMs < 600` ms is flagged as an automated or blind tap; awards **0 XP** and does not advance the item towards mastery.  
-   *`[Provisional Hypothesis — Subject to Touchscreen Latency Baseline Calibration: 600ms is based on minimum adult reading + motor reaction time in mobile UI literature; will be calibrated during Phase 1 Android testing.]`*
+2. **Multi-Signal Blind Tapping Detection:**
+   - Single-metric latency cutoffs (e.g. 600ms) are eliminated because fluent learners and simple binary recognition tasks can validly execute in under 500ms.
+   - An interaction is flagged as "blind tapping" **only when multiple signals coincide**:
+     - *Signal 1:* Response latency is extremely low (`< 350ms` for multiple-choice; `< 200ms` for true/false).
+     - *Signal 2:* Followed by an incorrect answer or part of a streak of >= 2 consecutive rapid errors.
+   - When multi-signal blind tapping is detected: awards **0 XP** and does not advance item mastery.  
+   *`[Configurable Provisional Hypothesis — Default: 350ms multi-signal threshold; subject to empirical touchscreen calibration across Android hardware profiles.]`*
 3. **Daily Arcade Cap:**
    - Maximum daily XP earnable from any single mini-game arcade (e.g. Speed Recall) is capped at **100 XP per day**.  
-   *`[Provisional Hypothesis — Designed to prevent gamification loops from displacing core curriculum progression.]`*
+   *`[Configurable Provisional Hypothesis — Designed to prevent gamification loops from displacing core curriculum progression.]`*
