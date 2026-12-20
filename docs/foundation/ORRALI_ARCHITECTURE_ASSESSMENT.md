@@ -1,9 +1,10 @@
 # ORRALI Phase 0 — Architecture & Maintainability Assessment
 
-**Document ID:** ORRALI-ARCH-ASSESSMENT-001  
-**Target Baseline:** 0.0.1  
+**Document ID:** ORRALI-ARCH-ASSESSMENT-002 (Revises ORRALI-ARCH-ASSESSMENT-001)  
+**Target Baseline:** `0.0.1` (Proposed — Active application configuration remains `10.1.6`, Android `versionCode: 33`)  
 **Audit Date:** 2026-12-20  
-**Repository State:** Branch `main` (commit `3409e00`), Clean Working Tree
+**Repository State:** Branch `main` (commit `3409e00`), Clean Working Tree  
+**Status:** Proposed — Awaiting Product Owner Approval
 
 ---
 

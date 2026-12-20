@@ -1,20 +1,21 @@
 # ORRALI — Migration & Backward Compatibility Plan
 
-**Document ID:** ORRALI-MIGRATION-001  
-**Baseline Target:** `0.0.1`  
+**Document ID:** ORRALI-MIGRATION-002 (Revises ORRALI-MIGRATION-001)  
+**Baseline Target:** `0.0.1` (Proposed — Active application configuration remains `10.1.6`, Android `versionCode: 33`)  
 **Date:** 2026-12-20  
-**Status:** Approved Master Architecture Contract
+**Status:** Proposed — Awaiting Product Owner Approval
 
 ---
 
 ## 1. Migration Philosophy & Invariants
 
-This plan governs the transition from the legacy prototype releases (v10.1.6) to the clean foundation baseline (**`0.0.1`**).
+This plan governs the proposed transition from the legacy prototype releases (v10.1.6) to the clean foundation baseline (**`0.0.1`**).
 
 ### Core Invariants
 1. **Zero Data Loss for Existing Learners:** Upgrading to version 0.0.1 must **never** wipe user progress, streaks, accumulated XP, or SQLite attempt histories.
 2. **Preservation of the Legacy 582 Baseline:** The existing 582 curriculum items across French, German, Spanish, and English must not be deleted or discarded. They are preserved under an explicit **Legacy Archive Adapter**.
 3. **Atomic Migration & Automatic Recovery:** SQLite database schema upgrades must execute inside an atomic transaction. If migration fails, the app must roll back cleanly to the pre-migration snapshot and alert the user without crashing.
+4. **Android Monotonicity & Play Console Verification:** While `versionCode: 34` is the next monotonic integer above `33` in `app.json`, Google Play Console internal track history must be verified before release builds to confirm no higher internal build code exists.
 
 ---
 
@@ -70,7 +71,10 @@ export interface ProgressV2 extends ProgressV1 {
   migratedAt: number;
   legacyCardIds: string[];
   activeCurriculumVersion: '0.0.1';
-  masteryLevels: Record<string, 'not_introduced' | 'introduced' | 'practicing' | 'developing' | 'proficient' | 'mastered' | 'needs_review'>;
+  masteryLevels: Record<
+    string,
+    'not_introduced' | 'introduced' | 'practicing' | 'developing' | 'proficient' | 'mastered'
+  >;
 }
 
 export function migrateProgressV1ToV2(oldData: any): ProgressV2 {

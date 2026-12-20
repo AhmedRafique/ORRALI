@@ -1,8 +1,9 @@
 # ORRALI Phase 0 — Language-by-Language Content & Curriculum Audit
 
-**Document ID:** ORRALI-AUDIT-CONTENT-001  
-**Target Baseline:** 0.0.1  
+**Document ID:** ORRALI-AUDIT-CONTENT-002 (Revises ORRALI-AUDIT-CONTENT-001)  
+**Target Baseline:** `0.0.1` (Proposed — Active application configuration remains `10.1.6`, Android `versionCode: 33`)  
 **Audit Date:** 2026-12-20  
+**Status:** Proposed — Awaiting Product Owner Approval  
 **Scope:** Verified Source Data across French, German, Spanish, and English Courses; Modern Standard Arabic and English Instruction Layers; and Level 0 Phonics/Letters/Numbers.
 
 ---

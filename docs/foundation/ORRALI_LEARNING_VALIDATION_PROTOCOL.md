@@ -1,20 +1,21 @@
 # ORRALI — Educational Effectiveness & Learning Validation Protocol
 
-**Document ID:** ORRALI-LEARNING-VALIDATION-001  
-**Baseline Target:** `0.0.1`  
+**Document ID:** ORRALI-LEARNING-VALIDATION-002 (Revises ORRALI-LEARNING-VALIDATION-001)  
+**Baseline Target:** `0.0.1` (Proposed — Active application configuration remains `10.1.6`, Android `versionCode: 33`)  
 **Date:** 2026-12-20  
-**Status:** Approved Master Pedagogical Validation Standard
+**Status:** Proposed — Awaiting Product Owner Approval
 
 ---
 
 ## 1. Educational Integrity Invariants
 
-Automated software tests (e.g. unit tests asserting that TypeScript functions return `true`, component render checks, or audio header verifications) validate **software execution integrity**, but they **must never be presented as proof of educational effectiveness**.
+Automated software tests (unit tests asserting that TypeScript functions return `true`, component render tests, or audio decodability checks) validate **software execution integrity**, but they **must never be presented as proof of educational effectiveness**.
 
 ### Core Pedagogical Invariants
-1. **Separation of Software Verification from Learning Validation:** Code passing in CI does not prove that a human learner has acquired or retained language ability.
+1. **Software Verification != Learning Validation:** Passing tests in CI prove only that code executes without runtime exceptions; they do not prove that a human learner has acquired or retained language competence.
 2. **Empirical Learning Evidence:** Educational claims require evidence measured from actual human learner cohorts across baseline pre-testing, immediate post-testing, delayed retrieval, and contextual transfer.
-3. **Construct Validity Audit:** Assessment tasks must be reviewed by qualified language educators to guarantee they measure communicative competence rather than test-taking heuristics or UI visual elimination tricks.
+3. **Speaking Assessment Honesty:** Speech recognition transcript comparisons evaluate **Lexical Intelligibility / Transcript Agreement**, not phonemic articulatory precision or native accent quality.
+4. **Construct Validity Audit:** Assessment tasks must be reviewed by qualified language educators to guarantee they measure communicative competence rather than test-taking heuristics or UI elimination cues.
 
 ---
 
@@ -28,7 +29,7 @@ Automated software tests (e.g. unit tests asserting that TypeScript functions re
 | Tier 2: Post-Lesson Assessment   | Formative evaluation of immediate working memory recall.        |
 | Tier 3: Delayed Recall Retest    | Re-test durable retention at +48 hours and +7 days.             |
 | Tier 4: Contextual Transfer Task | Apply vocabulary & syntax rules inside completely novel context.|
-| Tier 5: Productive Oral & Aural  | Authentic auditory discrimination and spoken pronunciation task.|
+| Tier 5: Productive Oral & Aural  | Auditory discrimination and spoken lexical intelligibility.     |
 +----------------------------------------------------------------------------------------------------+
                                                   |
                                                   v
@@ -59,7 +60,8 @@ Automated software tests (e.g. unit tests asserting that TypeScript functions re
   - *Checkpoint B:* Spaced recall test administered after **7 days**.
 - **Metric:** Retention decay ratio:
   $$R_{7	ext{d}} = \frac{S_{7	ext{d}}}{S_{	ext{post}}}$$
-  *Acceptance Threshold:* $R_{7	ext{d}} \ge 0.75$ (at least 75% retention after 7 days).
+  *Acceptance Threshold:* $R_{7	ext{d}} \ge 0.75$  
+  *`[Provisional Hypothesis — Subject to Baseline Calibration: Standard Ebbinghaus spaced retention target in mobile CALL literature; will be calibrated against learner pilot cohorts.]`*
 
 ### Tier 4: Contextual Transfer Tasks (Near & Far Transfer)
 - **Purpose:** Verify that the learner has internalized grammatical rules and lexical meanings rather than memorizing fixed phrase strings.
@@ -68,14 +70,16 @@ Automated software tests (e.g. unit tests asserting that TypeScript functions re
   - *Far Transfer:* The learner is prompted to produce a spontaneous sentence using the target rule to solve an unscripted communicative task.
 - **Metric:** Transfer Competency Index:
   $$T = \frac{S_{	ext{transfer}}}{S_{	ext{post}}}$$
-  *Acceptance Threshold:* $T \ge 0.70$.
+  *Acceptance Threshold:* $T \ge 0.70$  
+  *`[Provisional Hypothesis — Subject to Baseline Calibration: Standard threshold for transfer in communicative language testing.]`*
 
-### Tier 5: Productive Aural & Oral Examination
-- **Purpose:** Ensure passive reading/tapping ability translates into real-world auditory decoding and oral intelligibility.
+### Tier 5: Productive Oral & Aural Examination
+- **Purpose:** Ensure passive reading/tapping ability translates into real-world auditory decoding and spoken intelligibility.
 - **Protocol:**
   - Aural discrimination test against native fast speech.
-  - Speech recording evaluated for phonemic intelligibility and correct word stress.
-- **Metric:** Oral intelligibility pass rate (minimum 80% phonemic accuracy).
+  - Speech recording evaluated for spoken lexical intelligibility (target words correctly recognized by STT without error substitution).
+- **Metric:** Spoken lexical intelligibility rate >= 80% with positive recognizer confidence.  
+  *Note:* True phonemic articulatory precision and native accent evaluation require human phonetic review or acoustic forced-alignment models (deferred to Phase 4).
 
 ---
 
@@ -89,7 +93,8 @@ $$g = \frac{S_{	ext{post}} - S_{	ext{pre}}}{100 - S_{	ext{pre}}}$$
 - **Medium Gain:** $0.30 \le g < 0.70$
 - **Low Gain (Unsatisfactory):** $g < 0.30$
 
-*Curriculum Acceptance Standard:* Any unit demonstrating an average normalized gain of $g < 0.40$ across a pilot cohort of 20 learners must be halted and redesigned.
+*Curriculum Acceptance Standard:* Any unit demonstrating an average normalized gain of $g < 0.40$ across a pilot cohort of 20 learners must be halted and redesigned.  
+*`[Provisional Hypothesis — Subject to Baseline Calibration: Derived from Hake (1998) normalized gain standard in introductory interactive coursework.]`*
 
 ---
 

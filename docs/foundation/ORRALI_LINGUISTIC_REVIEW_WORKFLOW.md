@@ -1,9 +1,9 @@
 # ORRALI — Linguistic Review & Content Approval Workflow
 
-**Document ID:** ORRALI-LING-REVIEW-001  
-**Baseline Target:** `0.0.1`  
+**Document ID:** ORRALI-LING-REVIEW-002 (Revises ORRALI-LING-REVIEW-001)  
+**Baseline Target:** `0.0.1` (Proposed — Active application configuration remains `10.1.6`, Android `versionCode: 33`)  
 **Date:** 2026-12-20  
-**Status:** Approved Master Quality Governance Standard
+**Status:** Proposed — Awaiting Product Owner Approval
 
 ---
 

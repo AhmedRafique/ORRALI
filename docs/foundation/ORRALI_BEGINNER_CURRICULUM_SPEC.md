@@ -1,9 +1,9 @@
 # ORRALI — Beginner Vertical-Slice Curriculum Specification
 
-**Document ID:** ORRALI-CURR-SPEC-001  
-**Baseline Target:** `0.0.1`  
+**Document ID:** ORRALI-CURR-SPEC-002 (Revises ORRALI-CURR-SPEC-001)  
+**Baseline Target:** `0.0.1` (Proposed — Active application configuration remains `10.1.6`, Android `versionCode: 33`)  
 **Date:** 2026-12-20  
-**Status:** Approved Master Curriculum Framework
+**Status:** Proposed — Awaiting Product Owner Approval
 
 ---
 
@@ -17,6 +17,7 @@ This specification governs the authoring, validation, and delivery of ORRALI's *
 3. **Explicit Dialect Selection:** Dialects are explicit product decisions, not incidental translation artifacts.
 4. **Target vs. Instruction Separation:** Target language content is kept strictly distinct from instruction translations.
 5. **No Bulk Auto-Translation:** Every phrase and gloss must be reviewed by qualified native speakers or language educators.
+6. **Curriculum Workload Balance:** Learners are **not** subjected to 4 redundant drills (listening, speaking, reading, writing) for every item. Skills are mapped across unit-level communicative objectives.
 
 ---
 
@@ -56,26 +57,51 @@ This specification governs the authoring, validation, and delivery of ORRALI's *
 
 Each target language implements the following 10 structured thematic units:
 
-| Unit # | Unit Key | Communicative Can-Do Outcome | Core Grammatical Focus | Vocabulary Domain |
-| :---: | :--- | :--- | :--- | :--- |
-| **01** | `u01_greetings` | Can greet people, say goodbye, and use basic politeness expressions at different times of day. | Formal vs. informal register (*Tu/Vous*, *Du/Sie*, *Tú/Usted*). | Greetings, partings, thanks, apologies. |
-| **02** | `u02_identity` | Can state name, nationality, origin, and ask others who they are. | Subject pronouns; present tense of "to be" (*être, sein, ser, be*). | Countries, languages, professions, names. |
-| **03** | `u03_numbers` | Can count from 0 to 20, ask for quantities, and state phone numbers or age. | Numeral nouns, plural agreement, age idioms (*avoir/tener* years). | Digits 0–20, age, phone numbers, quantities. |
-| **04** | `u04_cafe_ordering` | Can order a drink or snack, state preferences, and ask for the bill politely. | Definite vs. indefinite articles; polite conditional requests (*je voudrais, ich möchte, quisiera*). | Coffee, tea, water, bread, bill, prices. |
-| **05** | `u05_needs_wants` | Can express immediate needs, hunger, thirst, and basic desires. | Modal verbs & auxiliaries (*avoir faim, Durst haben, tener hambre, need/want*). | Physical states, essential needs, requests. |
-| **06** | `u06_family_people` | Can describe immediate family members and people using simple adjectives. | Possessive adjectives (*mon/ma, mein/meine, mi/mis*); adjective agreement. | Father, mother, sibling, friend, big, small. |
-| **07** | `u07_places_navigation`| Can ask where a place is and understand basic directional responses (left, right, straight). | Prepositions of place; basic interrogatives (*où, wo, dónde, where*). | Station, hotel, bathroom, street, left, right. |
-| **08** | `u08_time_schedule` | Can tell the time, name days of the week, and schedule simple appointments. | Temporal prepositions; numbers 20–60; clock time syntax. | Days, hours, morning, evening, today, tomorrow. |
-| **09** | `u09_daily_routine` | Can state common daily activities and simple likes/dislikes. | High-frequency present tense verbs; simple sentence negation. | Eat, drink, work, sleep, like, dislike. |
-| **10** | `u10_emergencies` | Can ask for help, report pain or illness, and communicate in urgent situations. | Imperative mood; key emergency vocabulary. | Doctor, hospital, police, help, pain, lost. |
+| Unit # | Unit Key | Communicative Can-Do Outcome | Core Grammatical Focus | Vocabulary Domain | Primary Skill Focus |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| **01** | `u01_greetings` | Can greet people, say goodbye, and use basic politeness expressions at different times of day. | Formal vs. informal register (*Tu/Vous*, *Du/Sie*, *Tú/Usted*). | Greetings, partings, thanks, apologies. | Listening & Speaking |
+| **02** | `u02_identity` | Can state name, nationality, origin, and ask others who they are. | Subject pronouns; present tense of "to be" (*être, sein, ser, be*). | Countries, languages, professions, names. | Reading & Speaking |
+| **03** | `u03_numbers` | Can count from 0 to 20, ask for quantities, and state phone numbers or age. | Numeral nouns, plural agreement, age idioms (*avoir/tener* years). | Digits 0–20, age, phone numbers, quantities. | Listening & Reading |
+| **04** | `u04_cafe_ordering` | Can order a drink or snack, state preferences, and ask for the bill politely. | Definite vs. indefinite articles; polite conditional requests (*je voudrais, ich möchte, quisiera*). | Coffee, tea, water, bread, bill, prices. | Listening & Speaking |
+| **05** | `u05_needs_wants` | Can express immediate needs, hunger, thirst, and basic desires. | Modal verbs & auxiliaries (*avoir faim, Durst haben, tener hambre, need/want*). | Physical states, essential needs, requests. | Reading & Writing |
+| **06** | `u06_family_people` | Can describe immediate family members and people using simple adjectives. | Possessive adjectives (*mon/ma, mein/meine, mi/mis*); adjective agreement. | Father, mother, sibling, friend, big, small. | Reading & Writing |
+| **07** | `u07_places_navigation`| Can ask where a place is and understand basic directional responses (left, right, straight). | Prepositions of place; basic interrogatives (*où, wo, dónde, where*). | Station, hotel, bathroom, street, left, right. | Listening & Reading |
+| **08** | `u08_time_schedule` | Can tell the time, name days of the week, and schedule simple appointments. | Temporal prepositions; numbers 20–60; clock time syntax. | Days, hours, morning, evening, today, tomorrow. | Reading & Writing |
+| **09** | `u09_daily_routine` | Can state common daily activities and simple likes/dislikes. | High-frequency present tense verbs; simple sentence negation. | Eat, drink, work, sleep, like, dislike. | Reading & Writing |
+| **10** | `u10_emergencies` | Can ask for help, report pain or illness, and communicate in urgent situations. | Imperative mood; key emergency vocabulary. | Doctor, hospital, police, help, pain, lost. | Listening & Speaking |
 
 ---
 
-## 5. Curricular Item Data Contract (TypeScript Schema)
+## 5. Workload Balance & 4-Skill Evidence Distribution
+
+To avoid fatigue and mechanical repetition, learners are **not** forced through 4 redundant exercises for every single item.
+
+### The Unit-Level Progression
+Within each 10-item unit:
+1. **Introductory Modeling (Items 1–2):** Presented with audio, IPA, and tap-to-inspect sentence anatomy (Primary: *Listening & Receptive Reading*).
+2. **Receptive Discrimination (Items 3–5):** Tested via multiple-choice meaning match and aural word identification (Primary: *Listening Comprehension & Reading*).
+3. **Productive Syntactic Construction (Items 6–8):** Tested via scramble word-tile assembly and keyboard diacritic spelling (Primary: *Productive Writing & Orthography*).
+4. **Spoken Conversational Production (Items 9–10):** Prompted to orally produce the phrase with automated speech recognition feedback (Primary: *Oral Intelligibility & Pronunciation*).
+
+### Item-Level Learning Objectives (ILO)
+Each item defines an ILO that specifies which skill evidence satisfies its mastery milestones:
+- *Formulaic chunks (Greetings, Emergency cries):* Requires oral production + auditory recognition.
+- *Lexical nouns (Beverages, Places, Family):* Requires visual reading + productive orthographic writing.
+- *Structural verbs (To be, To have, To want):* Requires syntactic sentence assembly.
+
+---
+
+## 6. Curricular Item Data Contract (TypeScript Schema)
 
 Every item in the 100-item beginner slice must conform to the following strongly typed schema:
 
 ```typescript
+export type PrimaryModality =
+  | 'listening_recognition'
+  | 'receptive_reading'
+  | 'productive_writing'
+  | 'oral_production';
+
 export interface BeginnerCurricularItem {
   /** Globally unique stable identifier, e.g. 'fr-b1-u01-01' */
   id: string;
@@ -85,17 +111,19 @@ export interface BeginnerCurricularItem {
   unitId: string;
   /** Target language phrase/sentence (clean punctuation, normalized whitespace) */
   target: string;
-  /** International Phonetic Alphabet or standardized phonetic transcription */
+  /** Standardized phonetic transcription or IPA */
   phonetic: string;
   /** High-quality English instruction translation */
   en: string;
-  /** High-quality Modern Standard Arabic translation (vocalized where ambiguous) */
+  /** High-quality Modern Standard Arabic translation with tashkeel on ambiguous vowels */
   ar: string;
+  /** Primary target modality for lesson introduction and initial testing */
+  primaryModality: PrimaryModality;
   /** Grammatical category or communicative chunk type */
   category: 'greeting' | 'noun_phrase' | 'verb_phrase' | 'question' | 'clause';
   /** Grammatical gender where applicable */
   gender?: 'masculine' | 'feminine' | 'neuter' | 'invariant';
-  /** 4-skill practice support flags */
+  /** Skills supported and verified for this item */
   skills: {
     listening: boolean;
     speaking: boolean;
@@ -113,12 +141,3 @@ export interface BeginnerCurricularItem {
   };
 }
 ```
-
----
-
-## 6. Distractor Bank Pedagogical Integrity
-
-Distractors must **never** be picked randomly from unrelated course items. Distractors must be:
-1. **Plausible:** Share grammatical category (noun with noun, verb with verb).
-2. **Instructive:** Target common learner confusions (e.g. false friends, gender traps, opposite adjectives).
-3. **Punctuation Clean:** Match capitalisation context (sentence-initial tokens capitalized; internal tokens lowercase).

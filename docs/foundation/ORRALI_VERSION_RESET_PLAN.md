@@ -1,10 +1,10 @@
 # ORRALI Phase 0 — Version Reset Plan & Release Policy
 
-**Document ID:** ORRALI-VERSION-RESET-001  
-**Target Product Baseline:** `0.0.1`  
-**Target Android versionCode:** `34`  
+**Document ID:** ORRALI-VERSION-RESET-002 (Revises ORRALI-VERSION-RESET-001)  
+**Target Product Baseline:** `0.0.1` (Proposed — Active application configuration remains `10.1.6`, Android `versionCode: 33`)  
+**Target Android versionCode:** `34` (Proposed — Subject to Google Play Console track verification before implementation)  
 **Date:** 2026-12-20  
-**Status:** Proposed Change Plan (Awaiting Human Approval Before File Modification)
+**Status:** Proposed — Awaiting Product Owner Approval
 
 ---
 
@@ -15,7 +15,12 @@ The ORRALI repository has historically tagged release milestones up to `v10.1.6`
 - 84.6% of European triad Arabic translations are unverified English placeholders.
 - Advanced features like FSRS, real RTL rendering, and WCAG accommodations exist only as disconnected scaffolding.
 
-Per the Product Vision & Master Plan, the product semantic version is being reset to **`0.0.1`** to establish an honest, verifiable engineering foundation.
+Per the Product Vision & Master Plan, the product semantic version is proposed to be reset to **`0.0.1`** to establish an honest, verifiable engineering foundation.
+
+**Active Configuration vs. Proposed Reset:**
+- *Current Committed Configuration:* `package.json: 10.1.6`, `app.json: 10.1.6`, `versionCode: 33`.
+- *Proposed Foundation Target:* `package.json: 0.0.1`, `app.json: 0.0.1`, `versionCode: 34` (or verified higher integer).
+- *Implementation Policy:* No version-bearing files shall be mutated until Product Owner sign-off and Play Console release history verification are complete.
 
 ---
 

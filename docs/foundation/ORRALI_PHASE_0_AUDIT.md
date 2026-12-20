@@ -1,11 +1,12 @@
 # ORRALI Phase 0 — Comprehensive Reality Audit & Foundation Report
 
-**Document ID:** ORRALI-PHASE-0-AUDIT-001  
-**Target Product Baseline:** `0.0.1`  
+**Document ID:** ORRALI-PHASE-0-AUDIT-002 (Revises ORRALI-PHASE-0-AUDIT-001)  
+**Target Product Baseline:** `0.0.1` (Proposed — Active application configuration remains `10.1.6`, Android `versionCode: 33`)  
 **Audit Date:** Sunday, December 20, 2026  
 **Auditor Roles:** Principal Software Architect, Independent QA Lead, Mobile Engineer, Language-Learning Product Auditor  
 **Repository:** `https://github.com/AhmedRafique/ORRALI`  
 **Branch:** `main` | **Commit SHA:** `3409e00` | **Working Tree:** Clean  
+**Status:** Proposed — Awaiting Product Owner Approval  
 
 ---
 

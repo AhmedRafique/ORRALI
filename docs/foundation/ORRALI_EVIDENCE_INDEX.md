@@ -1,8 +1,9 @@
 # ORRALI Phase 0 — Comprehensive Evidence Index
 
-**Document ID:** ORRALI-EVIDENCE-INDEX-001  
-**Target Baseline:** `0.0.1`  
+**Document ID:** ORRALI-EVIDENCE-INDEX-002 (Revises ORRALI-EVIDENCE-INDEX-001)  
+**Target Baseline:** `0.0.1` (Proposed — Active application configuration remains `10.1.6`, Android `versionCode: 33`)  
 **Audit Date:** 2026-12-20  
+**Status:** Proposed — Awaiting Product Owner Approval  
 **Scope:** Verifiable Empirical Proof, Commands, File Anchors, and Explicit Unverified Boundaries.
 
 ---
