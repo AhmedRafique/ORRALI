@@ -19,13 +19,13 @@ Phase 1 requires explicit Product Owner approval to begin.
 
 ## B. Repository Snapshot
 
-- **Latest Commit:** `1072c52` (followed by this documentation audit)
+- **Latest Commit:** `2b7b00b` (followed by final consistency corrections)
 - **Branch:** `main`
 - **Active Package Version:** `10.1.6`
 - **Active Android versionCode:** `33`
 - **Proposed Clean Baseline:** `0.0.1` (Android versionCode `34`)
 - **Working Tree:** Clean (all files committed)
-- **Files Changed by this Audit:** 11 `.md` files created/modified under `docs/foundation/` and root.
+- **Files Changed by this Audit:** Final targeted documentation files updated.
 
 ---
 
@@ -37,6 +37,8 @@ Phase 1 requires explicit Product Owner approval to begin.
 | **F-02** | High | `ORRALI_SPEECH_EVALUATION_MATRIX.md` | Non-commercial model weights implicitly marked "Approved." | Created `ORRALI_SPEECH_TECHNOLOGY_FINAL_REVIEW.md`. Re-labeled all models as Candidates. Enforced explicit CC-BY-NC rejection. | **RESOLVED** |
 | **F-03** | Medium | `ORRALI_LEARNING_MASTERY_CONTRACT.md` | Hard 600ms latency cutoff penalized fluent/accessibility users. | Created `ORRALI_XP_AND_ENGAGEMENT_RULES.md`. Replaced with multi-signal blind tapping heuristic (latency + error streak). | **RESOLVED** |
 | **F-04** | High | `ROADMAP.md` | Root roadmap contained legacy C1/C2 claims contradicting the Phase 0 audit. | Established `ORRALI_DOCUMENTATION_SOURCE_OF_TRUTH.md` and added warning banners to root `README.md`/`ROADMAP.md`. | **RESOLVED** |
+| **F-05** | Critical | `ORRALI_MASTERY_TRANSITION_TABLE.md` | Same-session repeated failures falsely confirmed genuine forgetting. | Updated transition rules to mandate that confirmed forgetting requires failures across *distinct separate sessions*. | **RESOLVED** |
+| **F-06** | High | `ORRALI_LEARNING_VALIDATION_PROTOCOL.md` | Arbitrary `g >= 0.40` performance threshold without statistical baseline. | Replaced arbitrary pass threshold with a mandated Phase 1 formal pilot methodology to derive statistical distributions. | **RESOLVED** |
 
 ---
 
@@ -49,6 +51,9 @@ Phase 1 requires explicit Product Owner approval to begin.
 | **Curriculum Workload:** 4-skill mastery implied 4 redundant drills for every single item. | Clarified in `ORRALI_PHASE_1_SPECIFICATION.md` that skills are balanced *across the 10-item unit*, not forced per item. |
 | **Speech Footprint:** Docs claimed Kokoro was < 60 MB but listed 82 MB. | Explicitly separated shared-backbone (Kokoro ~45MB INT8) from per-voice models (Piper ~120-240MB). Labeled figures as `[Unverified Engineering Estimate]` vs `[Measured]`. |
 | **STT Assessment:** Transcript matching equated to pronunciation quality. | Separated Lexical Intelligibility (Phase 1) from Phonemic Articulatory Precision (Phase 4). |
+| **Same-Session Demotion:** Table previously demoted mastery on a second same-session fail. | Corrected `ORRALI_MASTERY_TRANSITION_TABLE.md` to require failures across distinct sessions for confirmed forgetting. |
+| **Speech Offline Fallback:** Missing explicit fallback if device TTS/STT packs are missing offline. | Added offline fallback policy to `ORRALI_SPEECH_TECHNOLOGY_FINAL_REVIEW.md` (disables speech production exercises gracefully). |
+| **Pilot Methodology vs Arbitrary Thresholds:** The `g >= 0.40` threshold was arbitrary. | Rewrote `ORRALI_LEARNING_VALIDATION_PROTOCOL.md` and Phase 1 checklist to mandate a formal N=30 pilot study to establish the baseline. |
 
 ---
 

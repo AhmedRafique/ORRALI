@@ -120,9 +120,10 @@ To prevent aggressive, unfair demotions, errors are classified into three distin
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `practicing` | Failed recall | Transient slip | `practicing` | `learning` (`interval: 1d`, `reps: 0`) | Keeps practicing; not demoted to `introduced` since already modeled. |
 | `developing` | Failed recall | Transient slip | `practicing` | `learning` (`interval: 1d`, `reps: 0`) | Demoted one level; enqueued in Mistake Clinic for reinforcement. |
-| `proficient` | Single failed recall | Transient slip | `developing` | `relearning` (`interval: 1d`, `ease -= 0.10`) | Requires 1 successful retrieval to return to `proficient`. |
+| `proficient` | Single failed recall | Transient slip | `proficient` *(flagged)* | `relearning` (`interval: 1d`, `ease -= 0.10`) | **No instant demotion on single slip.** Scheduled for confirmation review. |
+| `proficient` | Confirmed forgetting (failed review in separate session) | Confirmed forgetting | `developing` | `learning` (`interval: 1d`, `ease -= 0.25`) | Confirmed retention loss. Demoted to `developing`. |
 | `mastered` | Single failed recall | Transient slip | `mastered` *(flagged)* | `relearning` (`interval: 1d`, `ease -= 0.10`) | **No instant demotion on single slip.** Scheduled for confirmation review. |
-| `mastered` | Second consecutive fail | Confirmed forgetting | `developing` | `learning` (`interval: 1d`, `ease -= 0.25`) | Confirmed retention loss. Demoted to `developing`; requires 2 successful recalls on distinct days. |
+| `mastered` | Confirmed forgetting (failed review in separate session) | Confirmed forgetting | `developing` | `learning` (`interval: 1d`, `ease -= 0.25`) | Confirmed retention loss across sessions. Same-session repeats do not confirm forgetting. |
 
 ---
 

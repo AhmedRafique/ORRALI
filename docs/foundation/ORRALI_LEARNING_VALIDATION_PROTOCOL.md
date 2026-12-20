@@ -83,18 +83,29 @@ Automated software tests (unit tests asserting that TypeScript functions return 
 
 ---
 
-## 4. Normalized Learning Gain Calculation
+## 4. Phase 1 Pilot Methodology & Educational Reporting
 
-Educational efficacy across learner cohorts is evaluated using Hake's normalized learning gain formula:
+To prevent arbitrary performance thresholds from dictating educational success without statistical justification, Phase 1 requires a formal pilot study before defining a permanent acceptance baseline.
 
-$$g = \frac{S_{	ext{post}} - S_{	ext{pre}}}{100 - S_{	ext{pre}}}$$
+### 4.1 Pilot Sample Requirements
+- **Cohort Size:** A minimum of 30 learners per target language.
+- **Demographics:** Learners must self-report as absolute beginners (Pre-A1) in the target language.
+- **Control Variables:** Device type, native language, and prior language learning experience must be recorded.
 
-- **High Gain:** $g \ge 0.70$
-- **Medium Gain:** $0.30 \le g < 0.70$
-- **Low Gain (Unsatisfactory):** $g < 0.30$
+### 4.2 Required Assessment Instruments
+For the 100-item Phase 1 beginner slice, the pilot must administer:
+1. **Baseline Pre-Test:** A 20-item diagnostic administered before any lesson exposure.
+2. **Immediate Post-Test:** A 20-item diagnostic administered within 10 minutes of lesson completion.
+3. **Delayed Recall:** A 20-item spaced diagnostic administered 72 hours post-lesson.
+4. **Transfer Assessment:** A 10-item diagnostic applying the vocabulary in novel syntactic frames.
 
-*Curriculum Acceptance Standard:* Any unit demonstrating an average normalized gain of $g < 0.40$ across a pilot cohort of 20 learners must be halted and redesigned.  
-*`[Provisional Hypothesis — Subject to Baseline Calibration: Derived from Hake (1998) normalized gain standard in introductory interactive coursework.]`*
+### 4.3 Statistical Reporting Criteria
+The pilot study must generate an `educational_pilot_report.json` containing:
+- **Normalized Learning Gain ($g$):** Calculated via Hake's formula: $g = \frac{S_{\text{post}} - S_{\text{pre}}}{100 - S_{\text{pre}}}$. The report must publish the mean, median, and standard deviation of $g$ across the cohort.
+- **Retention Drop-Off:** Mean difference between $S_{\text{post}}$ and $S_{\text{delayed}}$.
+- **Transfer Efficacy:** Mean difference between $S_{\text{post}}$ and $S_{\text{transfer}}$.
+
+*Curriculum Acceptance Standard:* Phase 1 establishes the baseline distributions for $g$, retention, and transfer. Explicit pass/fail cutoff thresholds (e.g., $g \ge 0.40$) will be statistically derived from this pilot data and codified in Phase 2.
 
 ---
 

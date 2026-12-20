@@ -63,12 +63,18 @@ Any neural model moving from "Conditional Candidate" to "Approved" must pass thi
 
 ---
 
-## 5. Phase 1 Speech Policy
+## 5. Phase 1 Speech Policy & Offline Fallback
 
 Phase 1 relies on the guaranteed, unencumbered **Candidate** solutions:
 1. **Studio MP3s** for primary listening.
 2. **Android Native TTS** (`expo-speech`) for dynamic fallback.
 3. **Android Native STT** (`expo-speech-recognition`) for spoken input.
 
+**Offline Fallback for Android Native Speech Services:**
+If the device lacks the required native TTS/STT language packs and is operating entirely offline, the application must gracefully degrade by:
+1. Disabling spoken production exercises with an explicit UI notice: `"Voice recognition requires an offline language pack or an internet connection."`
+2. Falling back to orthographic text-based equivalents for listening/comprehension drills.
+3. Providing clear UI instructions on how the user can download the required language pack via their Android Text-to-Speech system settings.
+
 **Crucial Phase 1 Constraint:**
-The application must honestly communicate that STT evaluates *lexical intelligibility*, not native accent. Transcript agreement is never represented as phonetic pronunciation accuracy.
+The application must honestly communicate that STT evaluates *lexical intelligibility*, not native accent. Transcript agreement is never represented as phonetic pronunciation accuracy. No engine is permitted to advance to "Approved" status without explicit, documented license manifests linking the neural weights directly to commercial redistribution clearance.
