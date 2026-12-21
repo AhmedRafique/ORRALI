@@ -123,12 +123,45 @@ describe('French Unit 1 vertical slice mastery', () => {
     assert.equal(terminated.isRestored, false);
   });
 
+  it('uses persisted sessionStatus when resolving actual lifecycle input', () => {
+    assert.deepEqual(resolveVerticalSliceSession({ sessionId: 'active-retrieval', phase: 'retrieval', sessionStatus: 'active' }, 100, 'n'), { sessionId: 'active-retrieval', isRestored: true });
+    assert.deepEqual(resolveVerticalSliceSession({ sessionId: 'active-feedback', phase: 'feedback', sessionStatus: 'active' }, 100, 'n'), { sessionId: 'active-feedback', isRestored: true });
+    assert.equal(resolveVerticalSliceSession({ sessionId: 'terminated-retrieval', phase: 'retrieval', sessionStatus: 'terminated' }, 100, 'n').isRestored, false);
+    assert.equal(resolveVerticalSliceSession({ sessionId: 'completed', phase: 'complete', sessionStatus: 'completed' }, 100, 'n').isRestored, false);
+  });
+
+  it('treats legacy records without sessionStatus as active unfinished records', () => {
+    assert.deepEqual(resolveVerticalSliceSession({ sessionId: 'legacy-active', phase: 'retrieval' }, 100, 'n'), { sessionId: 'legacy-active', isRestored: true });
+  });
+
+  it('does not reuse terminal state when restoring exercise state', () => {
+    assert.deepEqual(restoreVerticalSliceState({ sessionId: 'terminated' } as any, 18), { phase: 'intro', exerciseIndex: 0, feedback: null });
+    assert.deepEqual(restoreVerticalSliceState({ phase: 'retrieval', sessionStatus: 'terminated', exerciseIndex: 7 } as any, 18), { phase: 'intro', exerciseIndex: 0, feedback: null });
+  });
+
   it('preserves immutable introductions across save and restart serialization', () => {
     const initial = resolveIntroducedAt(undefined, ['x', 'y'], 1234, false);
     const introduced = introduceItemsAtModel(initial, ['x', 'y'], 1234);
     assert.deepEqual(introduced, { x: 1234, y: 1234 });
     const restarted = resolveIntroducedAt(JSON.parse(JSON.stringify(introduced)), ['x', 'y'], 9999, true);
     assert.deepEqual(restarted, introduced);
+  });
+
+  it('introduces existing null timestamps only when Model is presented', () => {
+    const existing = { x: null, y: null };
+    const introduced = introduceItemsAtModel(existing, ['x', 'y'], 1234);
+    assert.deepEqual(introduced, { x: 1234, y: 1234 });
+  });
+
+  it('preserves valid timestamps when filling a mixture of null timestamps', () => {
+    const mixed = introduceItemsAtModel({ x: 555, y: null }, ['x', 'y'], 1234);
+    assert.deepEqual(mixed, { x: 555, y: 1234 });
+  });
+
+  it('does not change introductions on repeated Model rendering', () => {
+    const once = introduceItemsAtModel({ x: null, y: 555 }, ['x', 'y'], 1234);
+    const twice = introduceItemsAtModel(once, ['x', 'y'], 9999);
+    assert.deepEqual(twice, once);
   });
 
   it('does not invent introductions for legacy records', () => {

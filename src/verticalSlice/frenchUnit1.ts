@@ -145,7 +145,7 @@ export function restoreVerticalSliceState(saved: {
   exerciseIndex: number;
   feedback: { ok: boolean; expected: string } | null;
 } {
-  if (!saved || (saved.sessionStatus ?? 'active') !== 'active') {
+  if (!saved || (saved.sessionStatus ?? 'active') !== 'active' || saved.phase === 'complete') {
     return { phase: 'intro', exerciseIndex: 0, feedback: null };
   }
   const phase = recoverPhase(saved.phase);

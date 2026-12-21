@@ -15,6 +15,7 @@ import {
   resolveIntroducedAt,
   normalizeRecoveredExerciseIndex,
   introduceItemsAtModel,
+  restoreVerticalSliceState,
 } from '../../verticalSlice/frenchUnit1';
 
 type Saved = NonNullable<Progress['verticalSliceFrenchUnit1']>;
@@ -40,24 +41,21 @@ export default function FrenchUnit1VerticalSliceScreen({
   onExit,
 }: Props) {
   const rtl = resolveRtlLayout(instructionLang);
+  const recoveredState = restoreVerticalSliceState(savedProgress, 18);
   const sessionLifecycle = useMemo(
-    () => resolveVerticalSliceSession(savedProgress ? { sessionId: savedProgress.sessionId, phase: savedProgress.phase } : undefined),
+    () => resolveVerticalSliceSession(savedProgress ? {
+      sessionId: savedProgress.sessionId,
+      phase: savedProgress.phase,
+      sessionStatus: savedProgress.sessionStatus,
+    } : undefined),
     [savedProgress],
   );
   const [sessionId] = useState(sessionLifecycle.sessionId);
-  const [phase, setPhase] = useState<Saved['phase']>(
-    savedProgress?.sessionStatus === 'active' || !savedProgress?.sessionStatus
-      ? savedProgress?.phase === 'complete' ? 'intro' : savedProgress?.phase ?? 'intro'
-      : 'intro',
-  );
-  const [exerciseIndex, setExerciseIndex] = useState(() =>
-    normalizeRecoveredExerciseIndex(savedProgress?.exerciseIndex, 18),
-  );
+  const [phase, setPhase] = useState<Saved['phase']>(recoveredState.phase);
+  const [exerciseIndex, setExerciseIndex] = useState(recoveredState.exerciseIndex);
   const [answer, setAnswer] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ ok: boolean; expected: string } | null>(
-    savedProgress?.phase === 'feedback' ? savedProgress.feedback ?? null : null,
-  );
+  const [feedback, setFeedback] = useState<{ ok: boolean; expected: string } | null>(recoveredState.feedback);
   const [evidence, setEvidence] = useState<MasteryEvidence[]>(
     savedProgress?.evidence ?? [],
   );
@@ -122,17 +120,17 @@ export default function FrenchUnit1VerticalSliceScreen({
   };
 
   useEffect(() => {
-    if (phase !== 'model' || savedProgress) return;
-    setIntroducedAt((previous) => {
-      const next = introduceItemsAtModel(
-        previous,
-        FRENCH_UNIT1_ITEMS.map((item) => item.id),
-        Date.now(),
-      );
+    if (phase !== 'model') return;
+    const next = introduceItemsAtModel(
+      introducedAt,
+      FRENCH_UNIT1_ITEMS.map((item) => item.id),
+      Date.now(),
+    );
+    if (FRENCH_UNIT1_ITEMS.some((item) => introducedAt[item.id] !== next[item.id])) {
+      setIntroducedAt(next);
       void persist('model', evidence, mastery, dueAt, lapseFlags, exerciseIndex, null, next);
-      return next;
-    });
-  }, [phase]);
+    }
+  }, [phase, introducedAt]);
 
   const instruction = (en: string, ar: string) => instructionLang === 'ar' ? ar : en;
   const exercise = exercises[exerciseIndex];
