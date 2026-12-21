@@ -24,7 +24,8 @@ The following commands were executed sequentially on the repository to verify co
 
 ### 1.2 Current Repository and CI Verification
 - **Repository audit base HEAD:** `6e6c1bf5399e2c8a5c2e41efd2af28a64096ca1f`.
-- **Implementation pass:** final implementation commit and CI cannot be predicted or self-referenced in this file; the final report records the immutable commit and the workflow for that commit.
+- **Implementation evidence HEAD:** `d83c0822ba0ccc9ac305170f2c5369349a0cc3e2` (`15` changed files).
+- **Implementation CI:** [Run #149, “Build Android APK”](https://github.com/AhmedRafique/ORRALI/actions/runs/50752681075) — API-reported `completed` / `success` for workflow `.github/workflows/build-android.yml`.
 - **Working-tree receipt:** The documentation pass must not claim a clean tree unless `git status --porcelain` is executed and recorded after all edits and the correction commit.
 - **CI for base HEAD `7eb7c30`:** [Run #146, “Build Android APK”](https://github.com/AhmedRafique/ORRALI/actions/runs/50659102020) — API-reported `completed` / `success` for workflow `.github/workflows/build-android.yml`.
 - **CI for determinism pass HEAD `c5165bf1ea77673b7d687fb784cf3f108fbba2a5`:** [Run #147, “Build Android APK”](https://github.com/AhmedRafique/ORRALI/actions/runs/50660540150) — API-reported `completed` / `success` for workflow `.github/workflows/build-android.yml`.

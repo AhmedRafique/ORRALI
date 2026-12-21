@@ -20,14 +20,16 @@ This report does not grant approval and does not authorize Phase 1 implementatio
 ## B. Repository Snapshot
 
 - **Audit base HEAD:** `6e6c1bf5399e2c8a5c2e41efd2af28a64096ca1f`
-- **Final implementation pass:** the implementation commit and its workflow are recorded externally in the final closure report; a commit cannot contain its own immutable SHA.
+- **Implementation evidence HEAD:** `d83c0822ba0ccc9ac305170f2c5369349a0cc3e2`
+- **Implementation CI:** [Run #149](https://github.com/AhmedRafique/ORRALI/actions/runs/50752681075) completed successfully.
+- **Final closure commit:** cannot contain its own immutable SHA; it is reported externally.
 - **This correction commit:** SHA cannot be self-referenced by a commit containing this audit; it is reported outside the repository in the final closure report.
 - **Branch:** `main`
 - **Active Package Version:** `10.1.6`
 - **Active Android versionCode:** `33`
 - **Proposed Clean Baseline:** `0.0.1` (Android versionCode `34`)
 - **Working Tree:** Clean receipt is recorded only after post-edit `git status --porcelain` verification.
-- **Current pass changed-file count:** to be computed exactly from `git diff --name-only` plus untracked implementation files before commit.
+- **Implementation pass changed-file count:** `15` exact files.
 
 ---
 
