@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { playPhraseAudio } from '../../audio';
 import { createLearningEvent, recordLearningEvent } from '../../events';
@@ -13,6 +13,8 @@ import {
   VerticalItem,
   resolveVerticalSliceSession,
   resolveIntroducedAt,
+  normalizeRecoveredExerciseIndex,
+  introduceItemsAtModel,
 } from '../../verticalSlice/frenchUnit1';
 
 type Saved = NonNullable<Progress['verticalSliceFrenchUnit1']>;
@@ -44,19 +46,25 @@ export default function FrenchUnit1VerticalSliceScreen({
   );
   const [sessionId] = useState(sessionLifecycle.sessionId);
   const [phase, setPhase] = useState<Saved['phase']>(
-    savedProgress?.phase === 'complete' ? 'intro' : savedProgress?.phase ?? 'intro',
+    savedProgress?.sessionStatus === 'active' || !savedProgress?.sessionStatus
+      ? savedProgress?.phase === 'complete' ? 'intro' : savedProgress?.phase ?? 'intro'
+      : 'intro',
   );
-  const [exerciseIndex, setExerciseIndex] = useState(0);
+  const [exerciseIndex, setExerciseIndex] = useState(() =>
+    normalizeRecoveredExerciseIndex(savedProgress?.exerciseIndex, 18),
+  );
   const [answer, setAnswer] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ ok: boolean; expected: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ ok: boolean; expected: string } | null>(
+    savedProgress?.phase === 'feedback' ? savedProgress.feedback ?? null : null,
+  );
   const [evidence, setEvidence] = useState<MasteryEvidence[]>(
     savedProgress?.evidence ?? [],
   );
   const [mastery, setMastery] = useState<Saved['mastery']>(savedProgress?.mastery ?? {});
   const [dueAt, setDueAt] = useState<Saved['dueAt']>(savedProgress?.dueAt ?? {});
   const [lapseFlags, setLapseFlags] = useState(savedProgress?.lapseFlags ?? 0);
-  const [introducedAt] = useState<Saved['introducedAt']>(() => {
+  const [introducedAt, setIntroducedAt] = useState<Saved['introducedAt']>(() => {
     return resolveIntroducedAt(
       savedProgress?.introducedAt,
       FRENCH_UNIT1_ITEMS.map((item) => item.id),
@@ -78,22 +86,53 @@ export default function FrenchUnit1VerticalSliceScreen({
     nextMastery = mastery,
     nextDueAt = dueAt,
     nextLapseFlags = lapseFlags,
+    nextExerciseIndex = exerciseIndex,
+    nextFeedback: { ok: boolean; expected: string } | null = feedback,
+    nextIntroducedAt = introducedAt,
+    nextSessionStatus: Saved['sessionStatus'] = 'active',
   ) => {
     const saved = await onSave({
       revision: 1,
       sessionId,
       phase: nextPhase,
+      sessionStatus: nextPhase === 'complete' ? 'completed' : nextSessionStatus,
+      exerciseIndex: normalizeRecoveredExerciseIndex(nextExerciseIndex, exercises.length),
+      feedback: nextFeedback,
       completedItemIds: FRENCH_UNIT1_ITEMS.filter((item) => nextEvidence.some((attempt) => attempt.itemId === item.id && attempt.correct)).map((item) => item.id),
       mastery: nextMastery,
       dueAt: nextDueAt,
       evidenceEpoch: savedProgress?.evidenceEpoch ?? 1,
-      introducedAt,
+      introducedAt: nextIntroducedAt,
       evidence: nextEvidence,
       lapseFlags: nextLapseFlags,
       updatedAt: Date.now(),
     });
     setSaveFailed(!saved);
+    return saved;
   };
+
+  const terminate = async () => {
+    const saved = await persist(phase, evidence, mastery, dueAt, lapseFlags, exerciseIndex, feedback, introducedAt, 'terminated');
+    if (saved) onExit();
+  };
+
+  const exitCompleted = async () => {
+    const saved = await persist('complete', evidence, mastery, dueAt, lapseFlags, exerciseIndex, null, introducedAt, 'completed');
+    if (saved) onExit();
+  };
+
+  useEffect(() => {
+    if (phase !== 'model' || savedProgress) return;
+    setIntroducedAt((previous) => {
+      const next = introduceItemsAtModel(
+        previous,
+        FRENCH_UNIT1_ITEMS.map((item) => item.id),
+        Date.now(),
+      );
+      void persist('model', evidence, mastery, dueAt, lapseFlags, exerciseIndex, null, next);
+      return next;
+    });
+  }, [phase]);
 
   const instruction = (en: string, ar: string) => instructionLang === 'ar' ? ar : en;
   const exercise = exercises[exerciseIndex];
@@ -153,7 +192,7 @@ export default function FrenchUnit1VerticalSliceScreen({
     setEvidence(nextEvidence);
     setMastery(nextMastery);
     setDueAt(nextDueAt);
-    await persist('feedback', nextEvidence, nextMastery, nextDueAt, lapseFlags);
+    await persist('feedback', nextEvidence, nextMastery, nextDueAt, lapseFlags, exerciseIndex, { ok, expected });
   };
 
   const continueExercise = () => {
@@ -161,11 +200,12 @@ export default function FrenchUnit1VerticalSliceScreen({
     setAnswer('');
     setPicked(null);
     if (exerciseIndex + 1 < exercises.length) {
-      setExerciseIndex(exerciseIndex + 1);
-      persist('retrieval');
+      const nextIndex = exerciseIndex + 1;
+      setExerciseIndex(nextIndex);
+      void persist('retrieval', evidence, mastery, dueAt, lapseFlags, nextIndex, null);
     } else {
       setPhase('complete');
-      persist('complete');
+      void persist('complete', evidence, mastery, dueAt, lapseFlags, exerciseIndex, null);
     }
   };
 
@@ -178,6 +218,7 @@ export default function FrenchUnit1VerticalSliceScreen({
         <Pressable style={styles.primary} onPress={() => { setPhase('model'); persist('model'); }}>
           <Text style={styles.primaryText}>{instruction('Continue', 'متابعة')}</Text>
         </Pressable>
+        <Pressable style={styles.secondary} onPress={() => void terminate()}><Text style={styles.secondaryText}>{instruction('Exit', 'خروج')}</Text></Pressable>
       </View>
     );
   }
@@ -198,6 +239,7 @@ export default function FrenchUnit1VerticalSliceScreen({
         <Pressable style={styles.primary} onPress={() => { setPhase('retrieval'); persist('retrieval'); }}>
           <Text style={styles.primaryText}>{instruction('Start retrieval', 'ابدأ الاسترجاع')}</Text>
         </Pressable>
+        <Pressable style={styles.secondary} onPress={() => void terminate()}><Text style={styles.secondaryText}>{instruction('Exit', 'خروج')}</Text></Pressable>
       </ScrollView>
     );
   }
@@ -209,7 +251,7 @@ export default function FrenchUnit1VerticalSliceScreen({
         <Text style={styles.body}>{saveFailed
           ? instruction('Progress could not be saved locally. Retry before exiting.', 'تعذر حفظ التقدم محليًا. أعد المحاولة قبل الخروج.')
           : instruction('Progress is saved locally. This slice is not a pronunciation or educational-effectiveness claim.', 'تم حفظ التقدم محليًا. هذه الشريحة ليست ادعاءً لدقة النطق أو الفعالية التعليمية.')}</Text>
-        <Pressable style={styles.primary} onPress={onExit}><Text style={styles.primaryText}>{instruction('Exit', 'خروج')}</Text></Pressable>
+        <Pressable style={styles.primary} onPress={() => void exitCompleted()}><Text style={styles.primaryText}>{instruction('Exit', 'خروج')}</Text></Pressable>
       </View>
     );
   }
@@ -224,6 +266,7 @@ export default function FrenchUnit1VerticalSliceScreen({
   return (
     <ScrollView contentContainerStyle={[styles.scroll, rtl.direction === 'rtl' && styles.rtl]}>
       <Text style={styles.title}>{instruction('Retrieval', 'الاسترجاع')}</Text>
+      <Pressable style={styles.secondary} onPress={() => void terminate()}><Text style={styles.secondaryText}>{instruction('Exit', 'خروج')}</Text></Pressable>
       <Text style={[styles.body, rtl.textStyle]}>{prompt}</Text>
       {exercise.kind === 'listening' && (
         <Pressable style={styles.secondary} onPress={() => void playPhraseAudio({ id: exercise.item.id, target: exercise.item.target, en: exercise.item.en } as any, 'fr')}>

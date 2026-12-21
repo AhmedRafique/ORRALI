@@ -59,7 +59,7 @@ export function hasCompleteMasteredEvidence(
   );
   const successes = eligible.filter((attempt) => attempt.validity === 'valid_correct');
   if (lapseFlags !== 0 || successes.length < 3) return false;
-  const calendarDays = new Set(successes.map((attempt) => new Date(attempt.at).toISOString().slice(0, 10)));
+  const calendarDays = new Set(successes.map((attempt) => localCalendarDayKey(attempt.at)));
   if (calendarDays.size < 2) return false;
   if (introducedAt === null || !successes.some((attempt) => attempt.at - introducedAt >= 48 * 60 * 60 * 1000)) return false;
   const counts = new Map<string, { correct: number; incorrect: number }>();
@@ -92,8 +92,9 @@ export function migrateLegacyVerticalSlice(raw: unknown): unknown {
 export function resolveVerticalSliceSession(saved: {
   sessionId: string;
   phase: string;
+  sessionStatus?: 'active' | 'completed' | 'terminated';
 } | undefined, now = Date.now(), nonce = `${Math.random()}`): { sessionId: string; isRestored: boolean } {
-  if (saved && saved.phase !== 'complete') {
+  if (saved && (saved.sessionStatus ?? 'active') === 'active' && saved.phase !== 'complete') {
     return { sessionId: saved.sessionId, isRestored: true };
   }
   return { sessionId: createSessionId('fr-beginner-unit1', now, nonce), isRestored: false };
@@ -105,11 +106,60 @@ export function resolveIntroducedAt(
   now = Date.now(),
   legacyRecord = false,
 ): Record<string, number | null> {
-  if (!saved && legacyRecord) {
-    return Object.fromEntries(itemIds.map((itemId) => [itemId, null]));
-  }
   if (saved) {
     return Object.fromEntries(itemIds.map((itemId) => [itemId, saved[itemId] ?? null]));
   }
-  return Object.fromEntries(itemIds.map((itemId) => [itemId, now]));
+  if (legacyRecord) {
+    return Object.fromEntries(itemIds.map((itemId) => [itemId, null]));
+  }
+  return Object.fromEntries(itemIds.map((itemId) => [itemId, null]));
+}
+
+export function introduceItemsAtModel(
+  current: Record<string, number | null>,
+  itemIds: string[],
+  now = Date.now(),
+): Record<string, number | null> {
+  return Object.fromEntries(itemIds.map((itemId) => [itemId, current[itemId] ?? now]));
+}
+
+export function normalizeRecoveredExerciseIndex(index: number | undefined, exerciseCount: number): number {
+  if (!Number.isFinite(index) || index === undefined) return 0;
+  return Math.max(0, Math.min(exerciseCount - 1, Math.floor(index)));
+}
+
+export function recoverPhase(savedPhase: string | undefined): 'intro' | 'model' | 'retrieval' | 'feedback' | 'complete' {
+  if (savedPhase === 'intro' || savedPhase === 'model' || savedPhase === 'retrieval' || savedPhase === 'feedback' || savedPhase === 'complete') {
+    return savedPhase;
+  }
+  return 'intro';
+}
+
+export function restoreVerticalSliceState(saved: {
+  phase?: string;
+  sessionStatus?: 'active' | 'completed' | 'terminated';
+  exerciseIndex?: number;
+  feedback?: { ok: boolean; expected: string } | null;
+} | undefined, exerciseCount: number): {
+  phase: 'intro' | 'model' | 'retrieval' | 'feedback' | 'complete';
+  exerciseIndex: number;
+  feedback: { ok: boolean; expected: string } | null;
+} {
+  if (!saved || (saved.sessionStatus ?? 'active') !== 'active') {
+    return { phase: 'intro', exerciseIndex: 0, feedback: null };
+  }
+  const phase = recoverPhase(saved.phase);
+  return {
+    phase,
+    exerciseIndex: normalizeRecoveredExerciseIndex(saved.exerciseIndex, exerciseCount),
+    feedback: phase === 'feedback' ? saved.feedback ?? null : null,
+  };
+}
+
+export function localCalendarDayKey(timestamp: number, utcOffsetMinutes = -new Date(timestamp).getTimezoneOffset()): string {
+  const local = new Date(timestamp + utcOffsetMinutes * 60 * 1000);
+  const year = local.getUTCFullYear();
+  const month = String(local.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(local.getUTCDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }

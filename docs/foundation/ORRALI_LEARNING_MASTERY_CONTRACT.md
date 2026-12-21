@@ -97,9 +97,13 @@ export interface LearningEvent {
 
 Unfinished sessions are restored with their saved `sessionId` after process/app restart. A completed/explicitly exited session is terminal; reopening Unit 1 creates a new `sessionId` and starts a new journey while preserving evidence history. Learning-event UUIDs are idempotent; replay of the same UUID is ignored and does not duplicate session/evidence history.
 
+The vertical slice persists `phase`, `exerciseIndex`, and terminal `sessionStatus` atomically with progress saves. Process termination restores unfinished active state at the exact saved exercise (or feedback state, when feedback is the saved phase). Explicit Exit and unit Completion persist `terminated` or `completed`; reopening creates a new session ID. Moving to the next exercise persists the next index in the same progress save as the phase transition.
+
 ### 2.2 Immutable per-item introduction timestamps
 
-The vertical slice persists `introducedAt[itemId]` at actual first item introduction. Ordinary saves, app restarts, and session recreation do not overwrite it. Existing records with no reliable timestamp migrate as `null`; `null` is not an invented introduction and cannot create delayed-recall credit. Only a reliable timestamp can satisfy the >=48 elapsed-hour/different-calendar-day Mastered requirement.
+The vertical slice persists `introducedAt[itemId]` at actual first presentation in the Model phase, not when the Unit screen or Intro phase opens. Ordinary saves, app restarts, and session recreation do not overwrite it. Existing records with no reliable timestamp migrate as `null`; `null` is not an invented introduction and cannot create delayed-recall credit. Only a reliable timestamp can satisfy the >=48 elapsed-hour/different-calendar-day Mastered requirement.
+
+Calendar-day boundaries use the learner device's local calendar timezone. The implementation does not silently substitute UTC date keys. The 48-hour rule is elapsed timestamp duration independently of calendar-day boundaries.
 
 ---
 

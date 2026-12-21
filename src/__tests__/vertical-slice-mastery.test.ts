@@ -8,6 +8,11 @@ import {
   migrateLegacyVerticalSlice,
   resolveIntroducedAt,
   resolveVerticalSliceSession,
+  normalizeRecoveredExerciseIndex,
+  recoverPhase,
+  localCalendarDayKey,
+  introduceItemsAtModel,
+  restoreVerticalSliceState,
 } from '../verticalSlice/frenchUnit1';
 
 describe('French Unit 1 vertical slice mastery', () => {
@@ -113,10 +118,14 @@ describe('French Unit 1 vertical slice mastery', () => {
     const fresh = resolveVerticalSliceSession({ sessionId: 'completed', phase: 'complete' }, 100, 'n');
     assert.notEqual(fresh.sessionId, 'completed');
     assert.equal(fresh.isRestored, false);
+    const terminated = resolveVerticalSliceSession({ sessionId: 'terminated', phase: 'retrieval', sessionStatus: 'terminated' }, 100, 'n');
+    assert.notEqual(terminated.sessionId, 'terminated');
+    assert.equal(terminated.isRestored, false);
   });
 
   it('preserves immutable introductions across save and restart serialization', () => {
-    const introduced = resolveIntroducedAt(undefined, ['x', 'y'], 1234, false);
+    const initial = resolveIntroducedAt(undefined, ['x', 'y'], 1234, false);
+    const introduced = introduceItemsAtModel(initial, ['x', 'y'], 1234);
     assert.deepEqual(introduced, { x: 1234, y: 1234 });
     const restarted = resolveIntroducedAt(JSON.parse(JSON.stringify(introduced)), ['x', 'y'], 9999, true);
     assert.deepEqual(restarted, introduced);
@@ -124,5 +133,30 @@ describe('French Unit 1 vertical slice mastery', () => {
 
   it('does not invent introductions for legacy records', () => {
     assert.deepEqual(resolveIntroducedAt(undefined, ['x'], 9999, true), { x: null });
+  });
+
+  it('normalizes and restores exact exercise positions', () => {
+    assert.equal(normalizeRecoveredExerciseIndex(7, 18), 7);
+    assert.equal(normalizeRecoveredExerciseIndex(-1, 18), 0);
+    assert.equal(normalizeRecoveredExerciseIndex(99, 18), 17);
+    assert.equal(recoverPhase('feedback'), 'feedback');
+    assert.equal(recoverPhase('unknown'), 'intro');
+  });
+
+  it('restores intro, model, retrieval, and feedback recovery states', () => {
+    assert.deepEqual(restoreVerticalSliceState({ phase: 'intro', sessionStatus: 'active', exerciseIndex: 0 }, 18), { phase: 'intro', exerciseIndex: 0, feedback: null });
+    assert.deepEqual(restoreVerticalSliceState({ phase: 'model', sessionStatus: 'active', exerciseIndex: 0 }, 18), { phase: 'model', exerciseIndex: 0, feedback: null });
+    assert.deepEqual(restoreVerticalSliceState({ phase: 'retrieval', sessionStatus: 'active', exerciseIndex: 7 }, 18), { phase: 'retrieval', exerciseIndex: 7, feedback: null });
+    assert.deepEqual(restoreVerticalSliceState({ phase: 'feedback', sessionStatus: 'active', exerciseIndex: 8, feedback: { ok: true, expected: 'Bonjour' } }, 18), { phase: 'feedback', exerciseIndex: 8, feedback: { ok: true, expected: 'Bonjour' } });
+  });
+
+  it('does not restore terminal sessions as unfinished', () => {
+    assert.deepEqual(restoreVerticalSliceState({ phase: 'retrieval', sessionStatus: 'terminated', exerciseIndex: 7 }, 18), { phase: 'intro', exerciseIndex: 0, feedback: null });
+  });
+
+  it('uses explicit local-calendar-day boundaries instead of UTC silently', () => {
+    const instant = Date.UTC(2026, 0, 1, 1, 0);
+    assert.equal(localCalendarDayKey(instant, 0), '2026-01-01');
+    assert.equal(localCalendarDayKey(instant, -300), '2025-12-31');
   });
 });

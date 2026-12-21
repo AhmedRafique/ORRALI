@@ -212,6 +212,9 @@ export interface Progress {
     revision: 1;
     sessionId: string;
     phase: 'intro' | 'model' | 'retrieval' | 'feedback' | 'complete';
+    sessionStatus: 'active' | 'completed' | 'terminated';
+    exerciseIndex: number;
+    feedback: { ok: boolean; expected: string } | null;
     completedItemIds: string[];
     mastery: Record<string, 'introduced' | 'practicing' | 'developing' | 'proficient' | 'mastered'>;
     dueAt: Record<string, number>;
