@@ -1,4 +1,5 @@
 import { LangCode } from '../types';
+import { speakNaturalPhrase, stopAllAudio } from '../audio';
 
 export type EmotionalInflection =
   | 'neutral'
@@ -222,23 +223,13 @@ export async function playEmotionalSpeech(
   options: EmotionalSpeechOptions = {}
 ): Promise<ResolvedSpeechParameters> {
   const params = resolveEmotionalSpeechParams(options);
-  const speech = getSpeech();
-
-  try {
-    speech?.stop();
-    speech?.speak(text, {
-      language: params.language,
-      rate: params.rate,
-      pitch: params.pitch,
-      onDone: options.onDone,
-      onError: (err: any) => {
-        options.onError?.(new Error(String(err)));
-      },
-    });
-  } catch (err) {
-    console.warn('[ORRALI EmotionalTTS] Playback error:', err);
-    options.onError?.(err as Error);
-  }
+  await speakNaturalPhrase(text, params.language, {
+    rate: params.rate,
+    pitch: params.pitch,
+    characterId: options.characterId,
+    onDone: options.onDone,
+    onError: () => options.onError?.(new Error('TTS playback failed')),
+  });
 
   return params;
 }
@@ -247,7 +238,5 @@ export async function playEmotionalSpeech(
  * Immediately stops any active emotional speech synthesis.
  */
 export function stopEmotionalSpeech(): void {
-  try {
-    getSpeech()?.stop();
-  } catch {}
+  void stopAllAudio();
 }

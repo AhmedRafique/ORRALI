@@ -575,6 +575,7 @@ export default function LessonScreen({
           state={companionState}
           characterIndex={index}
           comboCount={comboCount}
+          lessonInteraction
           onPress={() => speak(ex.item, false)}
           onOpenTrivia={() => setActiveTrivia(getCulturalTrivia(course.code, index))}
         />

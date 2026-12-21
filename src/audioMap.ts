@@ -14,6 +14,14 @@ export const AUDIO_ASSETS: Record<string, any> = {
   'fr-1-4': require('../assets/audio/fr/fr-1-4.mp3'),
   'fr-1-5': require('../assets/audio/fr/fr-1-5.mp3'),
   'fr-1-6': require('../assets/audio/fr/fr-1-6.mp3'),
+  // French vertical-slice IDs explicitly alias Unit 1 assets whose canonical target text matches.
+  // Mappings must be re-verified against audio content before any "recording verified" claim.
+  'fr-vs-1': require('../assets/audio/fr/fr-1-1.mp3'),
+  'fr-vs-2': require('../assets/audio/fr/fr-1-2.mp3'),
+  'fr-vs-3': require('../assets/audio/fr/fr-1-3.mp3'),
+  'fr-vs-4': require('../assets/audio/fr/fr-1-4.mp3'),
+  'fr-vs-5': require('../assets/audio/fr/fr-1-5.mp3'),
+  'fr-vs-6': require('../assets/audio/fr/fr-1-6.mp3'),
   'fr-2-1': require('../assets/audio/fr/fr-2-1.mp3'),
   'fr-2-2': require('../assets/audio/fr/fr-2-2.mp3'),
   'fr-2-3': require('../assets/audio/fr/fr-2-3.mp3'),

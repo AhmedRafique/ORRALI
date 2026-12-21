@@ -50,6 +50,7 @@ let currentPhrasePlayer: any = null;
 let currentEarconPlayer: any = null;
 let currentSequenceTimer: NodeJS.Timeout | null = null;
 let isSpeakingTts = false;
+let playbackGeneration = 0;
 
 export const EARCON_ASSETS: Record<EarconType, any> = {
   success: require('../assets/audio/earcons/chime_success.wav'),
@@ -74,7 +75,7 @@ export function getActiveAudioChannelsCount(): number {
  * Atomically halts all phrase audio, earcon chimes, speech synthesis,
  * and any pending sequenced playback timers.
  */
-export async function stopAllAudio(): Promise<void> {
+async function haltAllAudio(): Promise<void> {
   // 1. Clear any pending sequence timer
   if (currentSequenceTimer) {
     clearTimeout(currentSequenceTimer);
@@ -118,6 +119,11 @@ export async function stopAllAudio(): Promise<void> {
     isSpeakingTts = false;
     testHooks.onSpeechStop?.();
   }
+}
+
+export async function stopAllAudio(): Promise<void> {
+  playbackGeneration++;
+  await haltAllAudio();
 }
 
 export interface NeuralVoiceProfile {
@@ -229,10 +235,12 @@ export async function speakNaturalPhrase(
     onError?: () => void;
   }
 ): Promise<void> {
-  await stopAllAudio();
-
+  playbackGeneration++;
+  const requestId = playbackGeneration;
+  await haltAllAudio();
   const profile = resolveNeuralVoiceProfile(langCode, options?.characterId);
   const voiceId = await findBestVoiceForLanguage(profile.language);
+  if (requestId !== playbackGeneration) return;
 
   const Speech = getSpeechModule();
   if (Speech && Speech.speak) {
@@ -255,13 +263,23 @@ export async function speakNaturalPhrase(
       },
     });
   } else {
-    isSpeakingTts = true;
-    testHooks.onSpeechStart?.();
-    setTimeout(() => {
-      isSpeakingTts = false;
-      testHooks.onSpeechStop?.();
-      options?.onDone?.();
-    }, 40);
+    const isNonProductionRuntime =
+      process.env.NODE_ENV !== 'production' &&
+      (typeof __DEV__ === 'undefined' || __DEV__ !== false);
+    if (typeof process !== 'undefined' && isNonProductionRuntime) {
+      isSpeakingTts = true;
+      testHooks.onSpeechStart?.();
+      setTimeout(() => {
+        if (requestId !== playbackGeneration) return;
+        isSpeakingTts = false;
+        testHooks.onSpeechStop?.();
+        options?.onDone?.();
+      }, 40);
+      return;
+    }
+    const error = new Error(`TTS unavailable for language ${profile.language}`);
+    options?.onError?.();
+    throw error;
   }
 }
 
@@ -304,7 +322,10 @@ export async function playPhraseAudio(
   preferredVoiceId?: string,
   isSlow = false
 ): Promise<void> {
-  await stopAllAudio();
+  playbackGeneration++;
+  const requestId = playbackGeneration;
+  await haltAllAudio();
+  if (requestId !== playbackGeneration) return;
 
   const { playerRate, ttsRate } = resolvePlaybackRate(isSlow);
   const audioSource = item.audio ?? AUDIO_ASSETS[item.id];
@@ -315,9 +336,15 @@ export async function playPhraseAudio(
   if (audioSource && audioModule && audioModule.createAudioPlayer) {
     try {
       const player = audioModule.createAudioPlayer(audioSource);
+      if (requestId !== playbackGeneration) {
+        player.release();
+        return;
+      }
       currentPhrasePlayer = player;
       player.shouldCorrectPitch = true;
-      player.setPlaybackRate(playerRate);
+      if (typeof player.setPlaybackRate === 'function') {
+        player.setPlaybackRate(playerRate);
+      }
       testHooks.onPlayerStart?.();
       player.play();
       return;

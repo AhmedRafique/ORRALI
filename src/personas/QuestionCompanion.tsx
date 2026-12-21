@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import { LangCode } from '../types';
 import { triggerHaptic } from '../sensory';
-import { speakCharacterLine } from '../audio/characterVoice';
 import {
   CompanionPose,
   CompanionVisualTheme,
@@ -17,6 +16,7 @@ import {
 } from './companionIllustrations';
 import IllustratedCharacter from './IllustratedCharacter';
 import { resolveDynamicFeedback } from './dynamicFeedback';
+import { invokeLessonCharacterPhrase } from './lessonCharacterInteraction';
 
 interface Props {
   courseCode: LangCode;
@@ -26,6 +26,7 @@ interface Props {
   comboCount?: number;
   onPress?: () => void;
   onOpenTrivia?: () => void;
+  lessonInteraction?: boolean;
 }
 
 export default function QuestionCompanion({
@@ -36,6 +37,7 @@ export default function QuestionCompanion({
   comboCount = 0,
   onPress,
   onOpenTrivia,
+  lessonInteraction = false,
 }: Props) {
   const theme = resolveQuestionCompanionTheme({
     courseCode,
@@ -193,9 +195,13 @@ export default function QuestionCompanion({
       characterId: theme.characterId,
     });
     setActiveQuip(tappedFeedback.text);
-    void speakCharacterLine(theme.characterId, 'wisdom', characterIndex);
-
-    onPress?.();
+    // Lesson character taps are handled by LessonScreen as one exact-phrase request.
+    // Dedicated character experiences may speak their own intentional lines.
+    if (!lessonInteraction) {
+      onPress?.();
+      return;
+    }
+    if (onPress) invokeLessonCharacterPhrase(onPress);
   };
 
   const rotationInterpolate = rotateAnim.interpolate({

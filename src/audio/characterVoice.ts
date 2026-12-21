@@ -212,14 +212,10 @@ export async function speakCharacterLine(
   const profile = CHARACTER_VOICE_PROFILES[characterId] ?? CHARACTER_VOICE_PROFILES.pierre;
   const line = getCharacterVoiceLine(characterId, occasion, index);
 
-  try {
-    await speakNaturalPhrase(line.text, profile.lang, {
-      pitch: profile.pitch,
-      rate: profile.rate,
-    });
-  } catch {
-    // Non-blocking fallback
-  }
+  await speakNaturalPhrase(line.text, profile.lang, {
+    pitch: profile.pitch,
+    rate: profile.rate,
+  });
 
   return line;
 }
