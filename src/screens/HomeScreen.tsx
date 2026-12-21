@@ -16,6 +16,7 @@ import AlphabetModal from './AlphabetModal';
 import { LEVEL0_LESSON_KEYS } from './level0/constants';
 import { resolveLeagueTier } from '../leagues';
 import { t, UiLanguage } from '../i18n';
+import { useTheme } from '../theme/ThemeContext';
 import WorldMapView from '../world/WorldMapView';
 import { InteractiveMapBuilding } from '../world/types';
 
@@ -70,6 +71,7 @@ export default function HomeScreen({
   onSetInstructionLanguage,
   onCompleteL0Lesson,
 }: Props) {
+  const { palette } = useTheme();
   const [activeCapsule, setActiveCapsule] = useState<GrammarCapsule | null>(null);
   const [activeStory, setActiveStory] = useState<StoryScenario | null>(null);
   const [storyAnswer, setStoryAnswer] = useState<number | null>(null);
@@ -172,7 +174,7 @@ export default function HomeScreen({
   }
 
   return (
-    <ScrollView style={s.root} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+    <ScrollView style={[s.root, { backgroundColor: palette.background }]} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
       {/* Top Header */}
       <View style={s.header}>
         <View>

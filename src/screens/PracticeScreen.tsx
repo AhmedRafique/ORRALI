@@ -32,6 +32,7 @@ import MasterCertificationModal from './MasterCertificationModal';
 import { MasterDiplomaCertificate } from '../milestones/certification';
 import { MissionScoreBreakdown } from '../missions/types';
 import { WritingCorrectionResult } from '../writing/types';
+import { useTheme } from '../theme/ThemeContext';
 
 const C = {
   midnight: '#1B1536',
@@ -97,6 +98,7 @@ export default function PracticeScreen({
   onCompleteRapidRetort,
   onAwardCertificate,
 }: Props) {
+  const { palette } = useTheme();
   // Modal states
   const [isTutorOpen, setIsTutorOpen] = useState(false);
   const [isClinicOpen, setIsClinicOpen] = useState(false);
@@ -127,7 +129,7 @@ export default function PracticeScreen({
   const dueCount = allItems.filter((i) => isDue(progress.cards[i.id])).length;
 
   return (
-    <ScrollView style={s.root} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+    <ScrollView style={[s.root, { backgroundColor: palette.background }]} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
       {/* Studio Header */}
       <View style={s.header}>
         <Text style={s.eyebrow}>IMMERSION & DRILL ECOSYSTEM</Text>

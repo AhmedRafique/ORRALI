@@ -35,6 +35,9 @@ import { playEarcon } from '../earcons';
 import { evaluatePronunciation } from '../scoring';
 import { triggerHaptic } from '../sensory';
 import QuestionCompanion from '../personas/QuestionCompanion';
+import { useTheme } from '../theme/ThemeContext';
+import { useMotion } from '../animation/AnimationContext';
+import { useMascot } from '../personas/MascotContext';
 import { getCulturalTrivia, CulturalTriviaItem } from '../content/trivia';
 import { Course, Exercise, Item, LessonCheckpoint, PronunciationResult } from '../types';
 
@@ -82,6 +85,10 @@ export default function LessonScreen({
   onSaveCheckpoint,
   onExit,
 }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const { activeMascotId } = useMascot();
+
   const exercises = useMemo(() => {
     if (customExercises && customExercises.length > 0) {
       return customExercises;
@@ -484,7 +491,7 @@ export default function LessonScreen({
     const earnedXp = 20 + (accuracyPercent >= 90 ? 10 : accuracyPercent >= 75 ? 5 : 0);
 
     return (
-      <View style={s.victoryRoot}>
+      <View style={[s.victoryRoot, { backgroundColor: palette.background }]}>
         <View style={s.victoryCard}>
           <Text style={s.victoryTrophy}>🏆</Text>
           <Text style={s.victoryEyebrow}>UNIT MASTERED · {course.name.toUpperCase()}</Text>
@@ -548,7 +555,7 @@ export default function LessonScreen({
 
   return (
     <KeyboardAvoidingView
-      style={s.keyboardView}
+      style={[s.keyboardView, { backgroundColor: palette.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
@@ -576,6 +583,7 @@ export default function LessonScreen({
           characterIndex={index}
           comboCount={comboCount}
           lessonInteraction
+          preferredMascotId={activeMascotId}
           onPress={() => speak(ex.item, false)}
           onOpenTrivia={() => setActiveTrivia(getCulturalTrivia(course.code, index))}
         />

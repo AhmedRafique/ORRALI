@@ -3,6 +3,7 @@ import { getEffectiveStreak } from '../store';
 import { Course, Progress } from '../types';
 import { calculateCEFRReadiness } from '../milestones/readinessScore';
 import { CEFRLevel } from '../milestones';
+import { useTheme } from '../theme/ThemeContext';
 
 const C = {
   midnight: '#1B1536',
@@ -18,6 +19,7 @@ const C = {
 };
 
 export default function ProgressScreen({ courses, progress }: { courses: Course[]; progress: Progress }) {
+  const { palette } = useTheme();
   const totalLessons = courses.reduce((sum, c) => sum + c.lessons.length, 0);
   const completed = Object.keys(progress?.completed ?? {}).length;
   const learnedCards = Object.keys(progress?.cards ?? {}).length;
@@ -28,7 +30,7 @@ export default function ProgressScreen({ courses, progress }: { courses: Course[
   const readinessEvaluations = cefrLevels.map((lvl) => calculateCEFRReadiness(primaryCourse, progress, lvl));
 
   return (
-    <ScrollView style={s.root} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+    <ScrollView style={[s.root, { backgroundColor: palette.background }]} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
       <Text style={s.kicker}>YOUR PERSONAL JOURNEY</Text>
       <Text style={s.title}>Every step counts.</Text>
       <Text style={s.subtitle}>A little progress, repeated with care, becomes something remarkable.</Text>

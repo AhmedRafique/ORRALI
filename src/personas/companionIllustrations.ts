@@ -44,10 +44,14 @@ export function resolveQuestionCompanionTheme(params: {
   exerciseKind: ExerciseKind;
   state: 'waiting' | 'evaluating' | 'correct' | 'incorrect';
   characterIndex?: number;
+  preferredMascotId?: string;
 }): CompanionVisualTheme {
-  const { courseCode, exerciseKind, state, characterIndex = 0 } = params;
+  const { courseCode, exerciseKind, state, characterIndex = 0, preferredMascotId } = params;
   const companionList = LANGUAGE_PRIMARY_COMPANIONS[courseCode] ?? ['pierre'];
-  const characterId = companionList[characterIndex % companionList.length];
+  const characterId =
+    preferredMascotId && companionList.includes(preferredMascotId)
+      ? preferredMascotId
+      : companionList[characterIndex % companionList.length];
 
   // Resolve pose
   let pose: CompanionPose = 'presenting';

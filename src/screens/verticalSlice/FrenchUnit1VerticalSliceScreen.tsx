@@ -18,6 +18,9 @@ import { resolveRtlLayout } from '../../i18n/useRtl';
 import { Progress } from '../../types';
 import { triggerHaptic } from '../../sensory';
 import QuestionCompanion from '../../personas/QuestionCompanion';
+import { useTheme } from '../../theme/ThemeContext';
+import { useMotion } from '../../animation/AnimationContext';
+import { useMascot } from '../../personas/MascotContext';
 import {
   FRENCH_UNIT1_ITEMS,
   hasCompleteMasteredEvidence,
@@ -91,6 +94,9 @@ export default function FrenchUnit1VerticalSliceScreen({
   onSave,
   onExit,
 }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const { activeMascotId } = useMascot();
   const rtl = resolveRtlLayout(instructionLang);
   const isRtl = rtl.direction === 'rtl';
   const recoveredState = restoreVerticalSliceState(savedProgress, 18);
@@ -150,52 +156,52 @@ export default function FrenchUnit1VerticalSliceScreen({
 
   // Smooth entrance transition on phase or exercise transition
   useEffect(() => {
-    entranceOpacity.setValue(0);
-    entranceTranslateY.setValue(12);
+    entranceOpacity.setValue(reducedMotion ? 1 : 0);
+    entranceTranslateY.setValue(reducedMotion ? 0 : 12);
     const animation = Animated.parallel([
       Animated.timing(entranceOpacity, {
         toValue: 1,
-        duration: 240,
+        duration: reducedMotion ? 0 : 240,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
       Animated.timing(entranceTranslateY, {
         toValue: 0,
-        duration: 240,
+        duration: reducedMotion ? 0 : 240,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
     ]);
     animation.start();
     return () => animation.stop();
-  }, [phase, exerciseIndex, entranceOpacity, entranceTranslateY]);
+  }, [phase, exerciseIndex, entranceOpacity, entranceTranslateY, reducedMotion]);
 
   // Smooth feedback pop transition
   useEffect(() => {
     if (!feedback) {
       feedbackOpacity.setValue(0);
-      feedbackTranslateY.setValue(10);
+      feedbackTranslateY.setValue(reducedMotion ? 0 : 10);
       return;
     }
-    feedbackOpacity.setValue(0);
-    feedbackTranslateY.setValue(10);
+    feedbackOpacity.setValue(reducedMotion ? 1 : 0);
+    feedbackTranslateY.setValue(reducedMotion ? 0 : 10);
     const animation = Animated.parallel([
       Animated.timing(feedbackOpacity, {
         toValue: 1,
-        duration: 200,
+        duration: reducedMotion ? 0 : 200,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
       Animated.timing(feedbackTranslateY, {
         toValue: 0,
-        duration: 200,
+        duration: reducedMotion ? 0 : 200,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
     ]);
     animation.start();
     return () => animation.stop();
-  }, [feedback, feedbackOpacity, feedbackTranslateY]);
+  }, [feedback, feedbackOpacity, feedbackTranslateY, reducedMotion]);
 
   // Smooth progress bar width transition
   useEffect(() => {
@@ -210,13 +216,13 @@ export default function FrenchUnit1VerticalSliceScreen({
 
     const anim = Animated.timing(progressAnim, {
       toValue: targetProgress,
-      duration: 320,
+      duration: reducedMotion ? 0 : 320,
       easing: Easing.out(Easing.quad),
       useNativeDriver: false,
     });
     anim.start();
     return () => anim.stop();
-  }, [phase, exerciseIndex, feedback, exercises.length, progressAnim]);
+  }, [phase, exerciseIndex, feedback, exercises.length, progressAnim, reducedMotion]);
 
   const persist = async (
     nextPhase: Saved['phase'],
@@ -465,7 +471,7 @@ export default function FrenchUnit1VerticalSliceScreen({
   // Phase 1: Intro Experience
   if (phase === 'intro') {
     return (
-      <View style={[styles.root, isRtl && styles.rtl]}>
+      <View style={[styles.root, { backgroundColor: palette.background }, isRtl && styles.rtl]}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
@@ -505,6 +511,7 @@ export default function FrenchUnit1VerticalSliceScreen({
               state="waiting"
               characterIndex={0}
               lessonInteraction
+              preferredMascotId={activeMascotId}
               onPress={() =>
                 void playPhraseAudio(
                   {
@@ -589,7 +596,7 @@ export default function FrenchUnit1VerticalSliceScreen({
   // Phase 2: Model / Listen & Repeat Experience
   if (phase === 'model') {
     return (
-      <View style={[styles.root, isRtl && styles.rtl]}>
+      <View style={[styles.root, { backgroundColor: palette.background }, isRtl && styles.rtl]}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
@@ -622,6 +629,7 @@ export default function FrenchUnit1VerticalSliceScreen({
               state="waiting"
               characterIndex={1}
               lessonInteraction
+              preferredMascotId={activeMascotId}
               onPress={() =>
                 void playPhraseAudio(
                   {
@@ -727,7 +735,7 @@ export default function FrenchUnit1VerticalSliceScreen({
   // Phase 6: Completion Experience
   if (phase === 'complete') {
     return (
-      <View style={[styles.root, isRtl && styles.rtl]}>
+      <View style={[styles.root, { backgroundColor: palette.background }, isRtl && styles.rtl]}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
@@ -750,6 +758,7 @@ export default function FrenchUnit1VerticalSliceScreen({
               characterIndex={0}
               comboCount={5}
               lessonInteraction
+              preferredMascotId={activeMascotId}
             />
 
             <Text style={styles.victoryTrophy}>🏆</Text>
@@ -864,7 +873,7 @@ export default function FrenchUnit1VerticalSliceScreen({
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={[styles.root, isRtl && styles.rtl]}
+      style={[styles.root, { backgroundColor: palette.background }, isRtl && styles.rtl]}
     >
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -886,6 +895,7 @@ export default function FrenchUnit1VerticalSliceScreen({
             characterIndex={exerciseIndex}
             comboCount={comboCount}
             lessonInteraction
+            preferredMascotId={activeMascotId}
             onPress={() =>
               void playPhraseAudio(
                 {

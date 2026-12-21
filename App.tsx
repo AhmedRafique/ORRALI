@@ -44,6 +44,9 @@ import { getWritingChallengeById } from './src/writing/catalog';
 import { WritingCorrectionResult } from './src/writing/types';
 import { evaluateBadges } from './src/badges';
 import { getThemeColors, toggleTheme, ThemeMode } from './src/theme';
+import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
+import { MotionProvider } from './src/animation/AnimationContext';
+import { MascotProvider } from './src/personas/MascotContext';
 import { DailySparkWord } from './src/wordOfDay';
 import {
   dayKey,
@@ -87,22 +90,30 @@ const C = {
 };
 
 export default function App() {
+  return (
+    <ThemeProvider>
+      <MotionProvider>
+        <MascotProvider>
+          <AppContent />
+        </MascotProvider>
+      </MotionProvider>
+    </ThemeProvider>
+  );
+}
+
+function AppContent() {
+  const { themeMode, palette, isDark, toggleMode } = useTheme();
   const [progress, setProgress] = useState<Progress | null>(null);
   const [code, setCode] = useState<LangCode>('fr');
   const [session, setSession] = useState<Session>(null);
   const [isFrenchUnit1VerticalSliceOpen, setIsFrenchUnit1VerticalSliceOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('home');
-  const [themeMode, setThemeMode] = useState<ThemeMode>('light');
   const [isPlacementOpen, setIsPlacementOpen] = useState(false);
-  const theme = getThemeColors(themeMode);
+  const theme = palette;
 
   const toggleActiveTheme = useCallback(() => {
-    setThemeMode((m) => {
-      const next = toggleTheme(m);
-      void saveThemeMode(next);
-      return next;
-    });
-  }, []);
+    void toggleMode();
+  }, [toggleMode]);
 
   const [resumeTarget, setResumeTarget] = useState<{
     lesson: { id: string; title: string; items: Item[] };
@@ -112,12 +123,11 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([loadProgress(), loadLanguage(), loadThemeMode()]).then(
-      ([savedProgress, savedLanguage, savedTheme]) => {
+    Promise.all([loadProgress(), loadLanguage()]).then(
+      ([savedProgress, savedLanguage]) => {
         if (!active) return;
         setProgress(savedProgress);
         setCode(savedLanguage);
-        setThemeMode(savedTheme);
         if (!savedProgress.hasCompletedInitialSurvey) {
           setIsSurveyOpen(true);
         }
@@ -815,8 +825,8 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <SafeAreaView style={[s.root, { backgroundColor: theme.ivory }]}>
-        <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
+      <SafeAreaView style={[s.root, { backgroundColor: palette.background }]}>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
       {isFrenchUnit1VerticalSliceOpen ? (
         <FrenchUnit1VerticalSliceScreen
           instructionLang={uiLang}
@@ -926,7 +936,7 @@ export default function App() {
               />
             )}
           </View>
-          <View style={s.tabBar}>
+          <View style={[s.tabBar, { backgroundColor: palette.card, borderTopColor: palette.border }]}>
             <TabButton label={t('tab_learn', uiLang)} symbol="⌂" active={tab === 'home'} onPress={() => setTab('home')} />
             <TabButton label={t('tab_practice', uiLang)} symbol="⚡" active={tab === 'practice'} onPress={() => setTab('practice')} />
             <TabButton label={t('tab_progress', uiLang)} symbol="✧" active={tab === 'journey'} onPress={() => setTab('journey')} />
@@ -1064,6 +1074,7 @@ function TabButton({
   active: boolean;
   onPress: () => void;
 }) {
+  const { palette } = useTheme();
   return (
     <Pressable
       accessibilityRole="tab"
@@ -1071,9 +1082,13 @@ function TabButton({
       onPress={onPress}
       style={s.tabButton}
     >
-      <Text style={[s.tabSymbol, active && s.tabActive]}>{symbol}</Text>
-      <Text style={[s.tabLabel, active && s.tabActive]}>{label}</Text>
-      {active && <View style={s.tabIndicator} />}
+      <Text style={[s.tabSymbol, { color: active ? palette.primary : palette.textSecondary }]}>
+        {symbol}
+      </Text>
+      <Text style={[s.tabLabel, { color: active ? palette.primary : palette.textSecondary }]}>
+        {label}
+      </Text>
+      {active && <View style={[s.tabIndicator, { backgroundColor: palette.primary }]} />}
     </Pressable>
   );
 }

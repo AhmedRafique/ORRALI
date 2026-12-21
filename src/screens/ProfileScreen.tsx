@@ -4,6 +4,11 @@ import { getBadgesWithProgress } from '../badges';
 import { createCloudBackupSnapshot } from '../cloudSync';
 import { triggerHaptic } from '../sensory';
 import PlacementTestModal from './PlacementTestModal';
+import { ThemeAppearanceModal } from './ThemeAppearanceModal';
+import { THEME_METADATA, ThemeId } from '../theme';
+import { useTheme } from '../theme/ThemeContext';
+import { useMascot } from '../personas/MascotContext';
+import { useMotion } from '../animation/AnimationContext';
 import { Course, LangCode, Progress } from '../types';
 
 const C = {
@@ -44,11 +49,15 @@ export default function ProfileScreen({
   const shields = progress.streakShields ?? 1;
   const [backupStatus, setBackupStatus] = useState<string | null>(null);
   const [isPlacementOpen, setIsPlacementOpen] = useState(false);
+  const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
+  const { themeId, themeMode: activeThemeMode, appearance, palette } = useTheme();
+  const { activeMascot } = useMascot();
+  const { reducedMotion } = useMotion();
 
   const activeCourse = courses.find((c) => c.code === code) ?? courses[0];
 
   return (
-    <ScrollView style={s.root} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+    <ScrollView style={[s.root, { backgroundColor: palette.background }]} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
       <Text style={s.kicker}>YOUR SPACE</Text>
       <Text style={s.title}>Made for your journey.</Text>
       <Text style={s.subtitle}>Shape your learning rhythm. ORRALI will grow with you.</Text>
@@ -164,24 +173,49 @@ export default function ProfileScreen({
       </View>
 
       <View style={s.panel}>
-        <Text style={s.label}>APPEARANCE & THEME</Text>
+        <View style={s.cloudHeader}>
+          <Text style={s.label}>APPEARANCE, THEME & COMPANIONS</Text>
+          <View style={s.cloudActivePill}>
+            <Text style={s.cloudActiveText}>✦ {THEME_METADATA[themeId as ThemeId]?.name ?? 'ORRALI'}</Text>
+          </View>
+        </View>
+
         <Pressable
-          style={[s.choice, themeMode === 'dark' && s.choiceActive]}
+          accessibilityRole="button"
+          accessibilityLabel="Open theme and companion personalization"
+          style={s.choice}
+          onPress={() => {
+            void triggerHaptic('selection');
+            setIsThemeModalOpen(true);
+          }}
+        >
+          <Text style={s.flag}>🎨</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={s.choiceName}>{THEME_METADATA[themeId as ThemeId]?.name ?? 'ORRALI Signature'}</Text>
+            <Text style={s.choiceMeta}>
+              Mode: {appearance === 'system' ? 'System ⚙️' : activeThemeMode === 'dark' ? 'Dark 🌙' : 'Light ☀️'} · Companion: {activeMascot.name} {activeMascot.avatar}
+            </Text>
+          </View>
+          <Text style={s.check}>›</Text>
+        </Pressable>
+
+        <Pressable
+          style={[s.choice, activeThemeMode === 'dark' && s.choiceActive]}
           onPress={() => {
             void triggerHaptic('selection');
             onToggleTheme?.();
           }}
         >
-          <Text style={s.flag}>{themeMode === 'dark' ? '🌙' : '☀️'}</Text>
+          <Text style={s.flag}>{activeThemeMode === 'dark' ? '🌙' : '☀️'}</Text>
           <View style={{ flex: 1 }}>
             <Text style={s.choiceName}>Midnight Dark Mode (OLED)</Text>
             <Text style={s.choiceMeta}>
-              {themeMode === 'dark' ? 'Active · Velvet dark night palette' : 'Off · Warm ivory day palette'}
+              {activeThemeMode === 'dark' ? 'Active · Deep velvet night' : 'Off · Natural daylight'} · {reducedMotion ? 'Reduced Motion 🌿' : 'Standard Motion ⚡'}
             </Text>
           </View>
-          <View style={[s.themePill, themeMode === 'dark' && s.themePillActive]}>
-            <Text style={[s.themePillText, themeMode === 'dark' && s.themePillTextActive]}>
-              {themeMode === 'dark' ? 'ON' : 'OFF'}
+          <View style={[s.themePill, activeThemeMode === 'dark' && s.themePillActive]}>
+            <Text style={[s.themePillText, activeThemeMode === 'dark' && s.themePillTextActive]}>
+              {activeThemeMode === 'dark' ? 'ON' : 'OFF'}
             </Text>
           </View>
         </Pressable>
@@ -276,6 +310,12 @@ export default function ProfileScreen({
           onApplyPlacement?.(updatedProgress);
         }}
         onClose={() => setIsPlacementOpen(false)}
+      />
+
+      {/* Global Theme, Mascot & Motion Customization Modal */}
+      <ThemeAppearanceModal
+        visible={isThemeModalOpen}
+        onClose={() => setIsThemeModalOpen(false)}
       />
     </ScrollView>
   );

@@ -27,6 +27,7 @@ interface Props {
   onPress?: () => void;
   onOpenTrivia?: () => void;
   lessonInteraction?: boolean;
+  preferredMascotId?: string;
 }
 
 export default function QuestionCompanion({
@@ -38,12 +39,14 @@ export default function QuestionCompanion({
   onPress,
   onOpenTrivia,
   lessonInteraction = false,
+  preferredMascotId,
 }: Props) {
   const theme = resolveQuestionCompanionTheme({
     courseCode,
     exerciseKind,
     state,
     characterIndex,
+    preferredMascotId,
   });
 
   const [activeQuip, setActiveQuip] = useState<string | null>(null);

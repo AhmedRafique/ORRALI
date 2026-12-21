@@ -6,7 +6,7 @@ skinparam packageBackgroundColor #FFFFFF
 skinparam packageBorderColor #1B1536
 skinparam componentStyle uml2
 
-title ORRALI Architecture (Version 0.0.1 — Foundation Baseline · French Unit 1 Visual Parity & Full Scaffolding)
+title ORRALI Architecture (Version 0.0.1 — Global Design System, Theme Engine, Mascot Customization & Motion System)
 
 package "Presentation & Navigation Layer (React Native / Expo)" {
   [ErrorBoundary.tsx
@@ -27,6 +27,17 @@ Tab: You · Goals, Diplomas, Backup & Theme] as ProfileScreen
 Interactive Scaffolding, Sentence Anatomy & Speech Lab] as LessonScreen
     [FrenchUnit1VerticalSliceScreen
 Salutations & Courtoisie First-Class Visual Lesson] as FrenchUnit1Screen
+  }
+
+  package "Personalization & Styling Hub" {
+    [ThemeAppearanceModal
+Theme, Mascot & Motion Customization Hub] as ThemeModalView
+    [ThemeProvider & ThemeEngine
+7 Curated Palettes (Light/Dark/System)] as GlobalThemeEngine
+    [MascotProvider & MascotContext
+Curated Multi-Language Companion Roster] as GlobalMascotEngine
+    [MotionProvider & AnimationSystem
+Transitions & Reduced Motion Controls] as GlobalAnimationEngine
   }
 
   package "First-Run & Onboarding" {
@@ -352,7 +363,15 @@ App --> LessonScreen : "Active Session"
 App --> FrenchUnit1Screen : "Unit 1 French Lesson (fr-1)"
 App --> OnboardingModal : "First-Run"
 App --> PlacementModal : "Fast-Track Placement"
-App --> ThemeEngine
+App --> GlobalThemeEngine : "ThemeProvider Root"
+App --> GlobalMascotEngine : "MascotProvider Root"
+App --> GlobalAnimationEngine : "MotionProvider Root"
+
+' ProfileScreen Personalization Wiring
+ProfileScreen --> ThemeModalView : "Customize Theme & Companion"
+ThemeModalView --> GlobalThemeEngine : "Live Theme Palette Switch"
+ThemeModalView --> GlobalMascotEngine : "Select Preferred Companion"
+ThemeModalView --> GlobalAnimationEngine : "Reduced Motion Mode"
 
 ' HomeScreen internal links
 HomeScreen --> ExpressModal

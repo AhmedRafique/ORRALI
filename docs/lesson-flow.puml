@@ -5,12 +5,14 @@ skinparam defaultFontName Arial
 skinparam sequenceParticipantBackgroundColor #FFFFFF
 skinparam sequenceParticipantBorderColor #1B1536
 
-title Lesson Flow, Scaffolding & Resumption Checkpoint (ORRALI 0.0.1 — Foundation Baseline & French Unit 1 UI Parity)
+title Lesson Flow, Personalization & Resumption (ORRALI 0.0.1 — Global Themes, Mascot System & Motion System)
 
 actor Learner
 participant "HomeScreen
 (Tab: Learn)" as Home
 participant "App (Root)" as App
+participant "ThemeAppearanceModal
+(Personalization)" as Personalize
 participant "OnboardingModal
 (First Run)" as Onboarding
 participant "LessonScreen" as Lesson
@@ -21,6 +23,16 @@ participant "exercises.ts
 (Scaffolding Engine)" as Scaffold
 participant "audio.ts / AudioEngine" as Audio
 participant "store.ts / SQLite WAL" as Storage
+
+== Global Personalization & Theme Customization ==
+opt Learner opens Theme & Appearance from Profile
+  Learner -> Personalize : Tap "Customize Theme & Companion ›"
+  Personalize -> App : Switch Theme Palette (Signature, Lavender, Ocean, Sage, Rose, Golden, Midnight)
+  Personalize -> Companion : Update Preferred Companion (Pierre, Claire, Antoine, Julia, Hans, Mateo...)
+  Personalize -> App : Toggle Motion Preference (Standard ⚡ / Reduced Motion 🌿)
+  Personalize -> Storage : Persist theme, mascot, and motion preferences
+  App -> Learner : Instant application-wide styling update without restart
+end
 
 == First-Run Onboarding (New Learners) ==
 opt Learner has not completed onboarding

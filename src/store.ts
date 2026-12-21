@@ -10,6 +10,10 @@ const KEY = 'orrali.progress.v2';
 const LEGACY_KEY = 'orrali.progress.v1';
 const LANGUAGE_KEY = 'orrali.lang.v1';
 const THEME_KEY = 'orrali.theme.v1';
+const THEME_ID_KEY = 'orrali.theme.id.v1';
+const APPEARANCE_KEY = 'orrali.appearance.v1';
+const MASCOT_KEY = 'orrali.mascot.v1';
+const REDUCED_MOTION_KEY = 'orrali.motion.reduced.v1';
 
 export async function loadProgress(): Promise<Progress> {
   let sqliteRaw: string | null = null;
@@ -138,3 +142,73 @@ export async function saveThemeMode(value: ThemeMode): Promise<void> {
     /* best-effort */
   }
 }
+
+export async function loadThemeId(): Promise<string> {
+  try {
+    const value = await AsyncStorage.getItem(THEME_ID_KEY);
+    return value ?? 'signature';
+  } catch {
+    return 'signature';
+  }
+}
+
+export async function saveThemeId(value: string): Promise<void> {
+  try {
+    await AsyncStorage.setItem(THEME_ID_KEY, value);
+  } catch {
+    /* best-effort */
+  }
+}
+
+export async function loadAppearancePreference(): Promise<string> {
+  try {
+    const value = await AsyncStorage.getItem(APPEARANCE_KEY);
+    if (value === 'dark' || value === 'light' || value === 'system') return value;
+    return 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+export async function saveAppearancePreference(value: string): Promise<void> {
+  try {
+    await AsyncStorage.setItem(APPEARANCE_KEY, value);
+  } catch {
+    /* best-effort */
+  }
+}
+
+export async function loadMascotPreference(): Promise<string> {
+  try {
+    const value = await AsyncStorage.getItem(MASCOT_KEY);
+    return value ?? 'pierre';
+  } catch {
+    return 'pierre';
+  }
+}
+
+export async function saveMascotPreference(value: string): Promise<void> {
+  try {
+    await AsyncStorage.setItem(MASCOT_KEY, value);
+  } catch {
+    /* best-effort */
+  }
+}
+
+export async function loadReducedMotionPreference(): Promise<boolean> {
+  try {
+    const value = await AsyncStorage.getItem(REDUCED_MOTION_KEY);
+    return value === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export async function saveReducedMotionPreference(value: boolean): Promise<void> {
+  try {
+    await AsyncStorage.setItem(REDUCED_MOTION_KEY, value ? 'true' : 'false');
+  } catch {
+    /* best-effort */
+  }
+}
+

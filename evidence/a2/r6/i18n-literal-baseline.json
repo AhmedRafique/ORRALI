@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-21T16:41:56.189Z",
+  "timestamp": "2026-12-21T18:31:54.545Z",
   "baselineCount": 381,
   "currentCount": 378,
   "perScreen": {
@@ -33,6 +33,7 @@
     "SpeedRecallModal.tsx": 9,
     "StreakVaultModal.tsx": 2,
     "SyntaxRadarModal.tsx": 6,
+    "ThemeAppearanceModal.tsx": 0,
     "TutorModal.tsx": 7,
     "VerbGymModal.tsx": 7,
     "VideoLoungeModal.tsx": 3,
