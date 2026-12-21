@@ -1,3 +1,22 @@
+# ORRALI 0.0.1 (v0.0.1 / v0.0.1-gold-release) — Foundation Baseline & French Unit 1 Visual Parity Release
+
+## Summary
+ORRALI 0.0.1 establishes the clean baseline foundation release, resetting the application version to 0.0.1 (Android `versionCode: 33`) and delivering complete first-class UI visual parity for French Beginner Unit 1 (**Salutations & Courtoisie**). This release elevates the vertical slice from a prototype into a seamless, fully integrated ORRALI lesson across all 6 phases: Header & Progress, Character Mascot, Intro, Model (Listen & Repeat), Retrieval (Listening, Reading, Writing), Feedback States, and Completion. All functional learning algorithms, SQLite persistence, FSRS spaced repetition, and neural audio coordinator invariants are strictly preserved.
+
+## Key Deliverables in v0.0.1
+- **Application Version Reset (0.0.1):** Version metadata reset to `0.0.1` with Android `versionCode = 33` across `package.json`, `app.json`, `android/app/build.gradle`, `src/screens/ProfileScreen.tsx`, and verified by `STATUS.md`.
+- **First-Class Header & Smooth Progress:** Replaced jumping progress with cubic-animated progress track (`progressAnim`), circular exit touch targets, and clean bidirectional RTL counter presentation.
+- **Full Mascot Integration (Pierre - Parisian Host):** Pierre character mascot integrated across all 6 phases: welcoming in Intro, presenting in Model, reacting dynamically with combo heat in Retrieval, and celebrating in Victory.
+- **Polished Intro & Immersion:** Rich overview card with 3-pill curriculum summary (6 Core Phrases, 18 Active Drills, Spoken Cadence), Midnight Purple card headers, and encouragement footer.
+- **Model / Listen & Repeat Parity:** Standardized cards with French item numbering (`01`–`06`), prominent target typography (`24pt`, LTR-isolated), and dual Normal (`▶`) and Slow Turtle (`🐢`) audio controls.
+- **Retrieval Drill Experience:** Drill modality badges, dedicated listening audio card with Normal/Slow controls, choice cards with `A`/`B`/`C`/`D` letter badges, and active French typing with quick-accent toolbar (`é`, `è`, `ê`, `à`, `ç`, `ù`, `œ`).
+- **Standardized Feedback States:** Polished feedback banners with icon verification (`✓` / `✕`), correct answer callouts, and smooth slide-up entrance animations.
+- **Truthful Victory & Completion Screen:** Complete achievement screen with celebratory mascot, trophy (`🏆`), 3-stat truthful metric grid (18 Drills, 6 Phrases, 100% Completion), daily habit reminder, and FSRS spaced review scheduling card.
+- **PlantUML Architecture Synchronization:** Updated `docs/architecture.puml` and `docs/lesson-flow.puml` to document `FrenchUnit1VerticalSliceScreen` first-class presentation, component wiring, and lesson sequence.
+- **Automated Verification Gate:** All 614 unit tests, TypeScript typecheck (`tsc --noEmit`), audio decodability audit (360/360 MP3s), content audit (582 items with Arabic), and Android native prebuild verified passing with 0 errors.
+
+---
+
 # ORRALI 10.1.6 (v10.1.6-gold-release) — Phase A2 Verified Remediation Release
 
 ## Summary
