@@ -821,9 +821,11 @@ export default function App() {
         <FrenchUnit1VerticalSliceScreen
           instructionLang={uiLang}
           savedProgress={progress?.verticalSliceFrenchUnit1}
-          onSave={(savedProgress) => {
+          onSave={async (savedProgress) => {
             const current = progress ?? emptyProgress();
-            updateProgress({ ...current, verticalSliceFrenchUnit1: savedProgress });
+            const next = { ...current, verticalSliceFrenchUnit1: savedProgress };
+            setProgress(next);
+            return saveProgress(next);
           }}
           onExit={() => setIsFrenchUnit1VerticalSliceOpen(false)}
         />

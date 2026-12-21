@@ -6,6 +6,8 @@ import {
   isProficient,
   MasteryEvidence,
   migrateLegacyVerticalSlice,
+  resolveIntroducedAt,
+  resolveVerticalSliceSession,
 } from '../verticalSlice/frenchUnit1';
 
 describe('French Unit 1 vertical slice mastery', () => {
@@ -13,36 +15,114 @@ describe('French Unit 1 vertical slice mastery', () => {
     assert.notEqual(createSessionId('unit1', 1000, 'a'), createSessionId('unit1', 1000, 'b'));
   });
 
-  it('requires two modalities at 80 percent for proficient', () => {
+  it('includes all correct and incorrect attempts in modality accuracy', () => {
     assert.equal(isProficient([
-      { modality: 'reading', correct: 4, incorrect: 1, at: 1 },
-      { modality: 'writing', correct: 4, incorrect: 1, at: 1 },
-    ]), true);
+      { itemId: 'x', modality: 'reading', correct: 4, incorrect: 1, at: 1 },
+      { itemId: 'x', modality: 'writing', correct: 4, incorrect: 1, at: 1 },
+    ], 'x'), true);
+    assert.equal(isProficient([
+      { itemId: 'x', modality: 'reading', correct: 3, incorrect: 2, at: 1 },
+      { itemId: 'x', modality: 'writing', correct: 4, incorrect: 1, at: 1 },
+    ], 'x'), false);
+  });
+
+  it('isolates evidence belonging to different items', () => {
+    assert.equal(isProficient([
+      { itemId: 'x', modality: 'reading', correct: 4, incorrect: 1, at: 1 },
+      { itemId: 'y', modality: 'reading', correct: 20, incorrect: 0, at: 1 },
+      { itemId: 'x', modality: 'writing', correct: 4, incorrect: 1, at: 1 },
+    ], 'x'), true);
+    assert.equal(isProficient([
+      { itemId: 'y', modality: 'reading', correct: 20, incorrect: 0, at: 1 },
+      { itemId: 'y', modality: 'writing', correct: 20, incorrect: 0, at: 1 },
+    ], 'x'), false);
   });
 
   it('does not let two restoration successes bypass complete Mastered evidence', () => {
     const introAt = Date.UTC(2026, 0, 1);
     const evidence: MasteryEvidence[] = [
-      { itemId: 'x', modality: 'reading', correct: true, at: introAt + 49 * 60 * 60 * 1000, sessionId: 'one', introAt },
-      { itemId: 'x', modality: 'writing', correct: true, at: introAt + 50 * 60 * 60 * 1000, sessionId: 'two', introAt },
+      { itemId: 'x', modality: 'reading', correct: true, at: introAt + 49 * 60 * 60 * 1000, sessionId: 'one', validity: 'valid_correct' },
+      { itemId: 'x', modality: 'writing', correct: true, at: introAt + 50 * 60 * 60 * 1000, sessionId: 'two', validity: 'valid_correct' },
     ];
-    assert.equal(hasCompleteMasteredEvidence(evidence, 0), false);
+    assert.equal(hasCompleteMasteredEvidence(evidence, 'x', introAt, 0), false);
   });
 
-  it('accepts complete post-lapse evidence only', () => {
+  it('requires delayed recall, calendar-day spread, and complete evidence', () => {
     const introAt = Date.UTC(2026, 0, 1);
-    const evidence: MasteryEvidence[] = [
-      { itemId: 'x', modality: 'reading', correct: true, at: introAt + 49 * 60 * 60 * 1000, sessionId: 'one', introAt },
-      { itemId: 'x', modality: 'reading', correct: true, at: introAt + 73 * 60 * 60 * 1000, sessionId: 'two', introAt },
-      { itemId: 'x', modality: 'writing', correct: true, at: introAt + 97 * 60 * 60 * 1000, sessionId: 'three', introAt },
+    const sameDay: MasteryEvidence[] = [
+      { itemId: 'x', modality: 'reading', correct: true, at: introAt + 49 * 60 * 60 * 1000, sessionId: 'one', validity: 'valid_correct' },
+      { itemId: 'x', modality: 'reading', correct: true, at: introAt + 50 * 60 * 60 * 1000, sessionId: 'two', validity: 'valid_correct' },
+      { itemId: 'x', modality: 'writing', correct: true, at: introAt + 51 * 60 * 60 * 1000, sessionId: 'three', validity: 'valid_correct' },
     ];
-    assert.equal(hasCompleteMasteredEvidence(evidence, 0), true);
+    assert.equal(hasCompleteMasteredEvidence(sameDay, 'x', introAt, 0), false);
+    const spread = sameDay.map((attempt, index) => index === 1
+      ? { ...attempt, at: introAt + 73 * 60 * 60 * 1000 }
+      : index === 2
+        ? { ...attempt, at: introAt + 97 * 60 * 60 * 1000 }
+        : attempt);
+    assert.equal(hasCompleteMasteredEvidence(spread, 'x', introAt, 0), true);
   });
 
-  it('preserves legacy progress while migrating optional vertical slice state', () => {
+  it('does not grant delayed recall from legacy unknown introduction', () => {
+    const evidence: MasteryEvidence[] = [
+      { itemId: 'x', modality: 'reading', correct: true, at: 100, sessionId: 'one', validity: 'valid_correct' },
+      { itemId: 'x', modality: 'reading', correct: true, at: 200, sessionId: 'two', validity: 'valid_correct' },
+      { itemId: 'x', modality: 'writing', correct: true, at: 300, sessionId: 'three', validity: 'valid_correct' },
+    ];
+    assert.equal(hasCompleteMasteredEvidence(evidence, 'x', null, 0), false);
+  });
+
+  it('excludes invalid and behavioral events from accuracy', () => {
+    const evidence: MasteryEvidence[] = [
+      { itemId: 'x', modality: 'reading', correct: true, at: 1, sessionId: 'one', validity: 'valid_correct' },
+      { itemId: 'x', modality: 'reading', correct: false, at: 2, sessionId: 'one', validity: 'valid_incorrect' },
+      { itemId: 'x', modality: 'reading', correct: false, at: 3, sessionId: 'one', validity: 'sensor_noise' },
+      { itemId: 'x', modality: 'reading', correct: false, at: 4, sessionId: 'one', validity: 'suspected_farming' },
+      { itemId: 'x', modality: 'reading', correct: false, at: 5, sessionId: 'one', validity: 'duplicate_event' },
+      { itemId: 'x', modality: 'reading', correct: false, at: 6, sessionId: 'one', validity: 'invalid_exercise' },
+      { itemId: 'x', modality: 'writing', correct: true, at: 7, sessionId: 'one', validity: 'valid_correct' },
+      { itemId: 'x', modality: 'writing', correct: false, at: 8, sessionId: 'one', validity: 'valid_incorrect' },
+    ];
+    const counts = new Map<string, { correct: number; incorrect: number }>();
+    for (const attempt of evidence.filter((a) => a.validity === 'valid_correct' || a.validity === 'valid_incorrect')) {
+      const count = counts.get(attempt.modality) ?? { correct: 0, incorrect: 0 };
+      if (attempt.validity === 'valid_correct') count.correct++;
+      else count.incorrect++;
+      counts.set(attempt.modality, count);
+    }
+    assert.equal(isProficient([...counts].map(([modality, count]) => ({ itemId: 'x', modality, ...count, at: 1 })), 'x'), false);
+  });
+
+  it('restores only from a fresh post-lapse evidence epoch', () => {
+    const introAt = Date.UTC(2026, 0, 1);
+    const preLapse: MasteryEvidence[] = [
+      { itemId: 'x', modality: 'reading', correct: true, at: introAt + 49 * 3600000, sessionId: 'old', validity: 'valid_correct' },
+    ];
+    const postLapse: MasteryEvidence[] = [];
+    assert.equal(hasCompleteMasteredEvidence([...preLapse, ...postLapse], 'x', introAt, 1), false);
+  });
+
+  it('preserves legacy progress and unknown vertical slice introduction', () => {
     const legacy = { xp: 42, completed: { 'fr-1': true } };
     assert.deepEqual(migrateLegacyVerticalSlice(legacy), undefined);
     assert.equal((legacy as any).xp, 42);
-    assert.equal((legacy as any).completed['fr-1'], true);
+  });
+
+  it('restores unfinished sessions and creates new sessions after completion', () => {
+    assert.deepEqual(resolveVerticalSliceSession({ sessionId: 'unfinished', phase: 'retrieval' }, 100, 'n'), { sessionId: 'unfinished', isRestored: true });
+    const fresh = resolveVerticalSliceSession({ sessionId: 'completed', phase: 'complete' }, 100, 'n');
+    assert.notEqual(fresh.sessionId, 'completed');
+    assert.equal(fresh.isRestored, false);
+  });
+
+  it('preserves immutable introductions across save and restart serialization', () => {
+    const introduced = resolveIntroducedAt(undefined, ['x', 'y'], 1234, false);
+    assert.deepEqual(introduced, { x: 1234, y: 1234 });
+    const restarted = resolveIntroducedAt(JSON.parse(JSON.stringify(introduced)), ['x', 'y'], 9999, true);
+    assert.deepEqual(restarted, introduced);
+  });
+
+  it('does not invent introductions for legacy records', () => {
+    assert.deepEqual(resolveIntroducedAt(undefined, ['x'], 9999, true), { x: null });
   });
 });

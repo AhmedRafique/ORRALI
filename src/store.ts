@@ -75,7 +75,7 @@ export async function loadProgress(): Promise<Progress> {
   };
 }
 
-export async function saveProgress(p: Progress): Promise<void> {
+export async function saveProgress(p: Progress): Promise<boolean> {
   const payload = {
     ...p,
     _savedAt: Date.now(),
@@ -90,11 +90,18 @@ export async function saveProgress(p: Progress): Promise<void> {
     console.warn('[ORRALI Store] saveProgress SQLite error:', err);
   }
 
+  let asyncSuccess = false;
   try {
     await AsyncStorage.setItem(KEY, json);
+    asyncSuccess = true;
   } catch (err) {
     console.warn('[ORRALI Store] saveProgress AsyncStorage error:', err);
   }
+
+  if (!sqliteSuccess && !asyncSuccess) {
+    return false;
+  }
+  return true;
 }
 
 export async function loadLanguage(): Promise<LangCode> {

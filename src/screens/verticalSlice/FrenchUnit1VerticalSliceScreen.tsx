@@ -6,12 +6,13 @@ import { UiLanguage } from '../../i18n';
 import { resolveRtlLayout } from '../../i18n/useRtl';
 import { Progress } from '../../types';
 import {
-  createSessionId,
   FRENCH_UNIT1_ITEMS,
   hasCompleteMasteredEvidence,
   isProficient,
   MasteryEvidence,
   VerticalItem,
+  resolveVerticalSliceSession,
+  resolveIntroducedAt,
 } from '../../verticalSlice/frenchUnit1';
 
 type Saved = NonNullable<Progress['verticalSliceFrenchUnit1']>;
@@ -19,7 +20,7 @@ type Saved = NonNullable<Progress['verticalSliceFrenchUnit1']>;
 interface Props {
   instructionLang: UiLanguage;
   savedProgress?: Saved;
-  onSave: (saved: Saved) => void;
+  onSave: (saved: Saved) => Promise<boolean>;
   onExit: () => void;
 }
 
@@ -37,8 +38,14 @@ export default function FrenchUnit1VerticalSliceScreen({
   onExit,
 }: Props) {
   const rtl = resolveRtlLayout(instructionLang);
-  const [phase, setPhase] = useState<Saved['phase']>(savedProgress?.phase === 'complete' ? 'complete' : 'intro');
-  const [sessionId] = useState(savedProgress?.sessionId ?? createSessionId('fr-beginner-unit1'));
+  const sessionLifecycle = useMemo(
+    () => resolveVerticalSliceSession(savedProgress ? { sessionId: savedProgress.sessionId, phase: savedProgress.phase } : undefined),
+    [savedProgress],
+  );
+  const [sessionId] = useState(sessionLifecycle.sessionId);
+  const [phase, setPhase] = useState<Saved['phase']>(
+    savedProgress?.phase === 'complete' ? 'intro' : savedProgress?.phase ?? 'intro',
+  );
   const [exerciseIndex, setExerciseIndex] = useState(0);
   const [answer, setAnswer] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
@@ -49,7 +56,15 @@ export default function FrenchUnit1VerticalSliceScreen({
   const [mastery, setMastery] = useState<Saved['mastery']>(savedProgress?.mastery ?? {});
   const [dueAt, setDueAt] = useState<Saved['dueAt']>(savedProgress?.dueAt ?? {});
   const [lapseFlags, setLapseFlags] = useState(savedProgress?.lapseFlags ?? 0);
-  const introAt = useMemo(() => savedProgress?.updatedAt ?? Date.now(), [savedProgress?.updatedAt]);
+  const [introducedAt] = useState<Saved['introducedAt']>(() => {
+    return resolveIntroducedAt(
+      savedProgress?.introducedAt,
+      FRENCH_UNIT1_ITEMS.map((item) => item.id),
+      Date.now(),
+      !!savedProgress,
+    );
+  });
+  const [saveFailed, setSaveFailed] = useState(false);
 
   const exercises = useMemo<Exercise[]>(() => [
     ...FRENCH_UNIT1_ITEMS.map((item) => ({ kind: 'listening' as const, item })),
@@ -57,14 +72,14 @@ export default function FrenchUnit1VerticalSliceScreen({
     ...FRENCH_UNIT1_ITEMS.map((item) => ({ kind: 'writing' as const, item })),
   ], []);
 
-  const persist = (
+  const persist = async (
     nextPhase: Saved['phase'],
     nextEvidence = evidence,
     nextMastery = mastery,
     nextDueAt = dueAt,
     nextLapseFlags = lapseFlags,
   ) => {
-    onSave({
+    const saved = await onSave({
       revision: 1,
       sessionId,
       phase: nextPhase,
@@ -72,10 +87,12 @@ export default function FrenchUnit1VerticalSliceScreen({
       mastery: nextMastery,
       dueAt: nextDueAt,
       evidenceEpoch: savedProgress?.evidenceEpoch ?? 1,
+      introducedAt,
       evidence: nextEvidence,
       lapseFlags: nextLapseFlags,
       updatedAt: Date.now(),
     });
+    setSaveFailed(!saved);
   };
 
   const instruction = (en: string, ar: string) => instructionLang === 'ar' ? ar : en;
@@ -117,24 +134,26 @@ export default function FrenchUnit1VerticalSliceScreen({
       createdAt: now,
     }));
 
-    const nextEvidence = [...evidence, { itemId: exercise.item.id, modality, correct: ok, at: now, sessionId, introAt }];
+    const validity: MasteryEvidence['validity'] = ok ? 'valid_correct' : 'valid_incorrect';
+    const nextEvidence = [...evidence, { itemId: exercise.item.id, modality, correct: ok, at: now, sessionId, validity }];
     const nextMastery = { ...mastery };
     const nextDueAt = { ...dueAt };
     if (ok) {
-      nextMastery[exercise.item.id] = isProficient(nextEvidence.map((attempt) => ({ correct: attempt.correct ? 1 : 0, incorrect: attempt.correct ? 0 : 1, modality: attempt.modality, at: attempt.at })))
+      const itemEvidence = nextEvidence.filter((attempt) => attempt.itemId === exercise.item.id);
+      nextMastery[exercise.item.id] = isProficient(itemEvidence.map((attempt) => ({ itemId: attempt.itemId, correct: attempt.validity === 'valid_correct' ? 1 : 0, incorrect: attempt.validity === 'valid_incorrect' ? 1 : 0, modality: attempt.modality, at: attempt.at })), exercise.item.id)
         ? 'proficient'
         : nextMastery[exercise.item.id] === 'practicing' ? 'developing' : 'practicing';
       nextDueAt[exercise.item.id] = now + 24 * 60 * 60 * 1000;
     } else {
       nextDueAt[exercise.item.id] = now + 60 * 60 * 1000;
     }
-    if (hasCompleteMasteredEvidence(nextEvidence.filter((attempt) => attempt.itemId === exercise.item.id), lapseFlags)) {
+    if (hasCompleteMasteredEvidence(nextEvidence, exercise.item.id, introducedAt[exercise.item.id] ?? null, lapseFlags)) {
       nextMastery[exercise.item.id] = 'mastered';
     }
     setEvidence(nextEvidence);
     setMastery(nextMastery);
     setDueAt(nextDueAt);
-    persist('feedback', nextEvidence, nextMastery, nextDueAt, lapseFlags);
+    await persist('feedback', nextEvidence, nextMastery, nextDueAt, lapseFlags);
   };
 
   const continueExercise = () => {
@@ -155,6 +174,7 @@ export default function FrenchUnit1VerticalSliceScreen({
       <View style={[styles.root, rtl.direction === 'rtl' && styles.rtl]}>
         <Text style={styles.title}>{instruction('French Beginner · Unit 1', 'الفرنسية للمبتدئين · الوحدة 1')}</Text>
         <Text style={[styles.body, rtl.textStyle]}>{instruction('Learn six everyday greetings and courtesy phrases.', 'تعلم ست عبارات يومية للتحية والمجاملة.')}</Text>
+        {saveFailed && <Text style={styles.incorrect}>{instruction('Progress could not be saved. Please retry.', 'تعذر حفظ التقدم. يرجى إعادة المحاولة.')}</Text>}
         <Pressable style={styles.primary} onPress={() => { setPhase('model'); persist('model'); }}>
           <Text style={styles.primaryText}>{instruction('Continue', 'متابعة')}</Text>
         </Pressable>
@@ -186,7 +206,9 @@ export default function FrenchUnit1VerticalSliceScreen({
     return (
       <View style={styles.root}>
         <Text style={styles.title}>{instruction('Unit journey complete', 'اكتملت رحلة الوحدة')}</Text>
-        <Text style={styles.body}>{instruction('Progress is saved locally. This slice is not a pronunciation or educational-effectiveness claim.', 'تم حفظ التقدم محليًا. هذه الشريحة ليست ادعاءً لدقة النطق أو الفعالية التعليمية.')}</Text>
+        <Text style={styles.body}>{saveFailed
+          ? instruction('Progress could not be saved locally. Retry before exiting.', 'تعذر حفظ التقدم محليًا. أعد المحاولة قبل الخروج.')
+          : instruction('Progress is saved locally. This slice is not a pronunciation or educational-effectiveness claim.', 'تم حفظ التقدم محليًا. هذه الشريحة ليست ادعاءً لدقة النطق أو الفعالية التعليمية.')}</Text>
         <Pressable style={styles.primary} onPress={onExit}><Text style={styles.primaryText}>{instruction('Exit', 'خروج')}</Text></Pressable>
       </View>
     );

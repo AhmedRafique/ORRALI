@@ -216,7 +216,8 @@ export interface Progress {
     mastery: Record<string, 'introduced' | 'practicing' | 'developing' | 'proficient' | 'mastered'>;
     dueAt: Record<string, number>;
     evidenceEpoch: number;
-    evidence: Array<{ itemId: string; modality: string; correct: boolean; at: number; sessionId: string; introAt: number }>;
+    introducedAt: Record<string, number | null>;
+    evidence: Array<{ itemId: string; modality: string; correct: boolean; at: number; sessionId: string; validity: 'valid_correct' | 'valid_incorrect' | 'invalid_exercise' | 'sensor_noise' | 'suspected_farming' | 'duplicate_event' }>;
     lapseFlags: number;
     updatedAt: number;
   };

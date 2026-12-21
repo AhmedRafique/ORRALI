@@ -235,6 +235,7 @@ export function createLearningEvent(params: CreateLearningEventParams): Learning
  * Records a learning event into in-memory ring buffer and persistent store.
  */
 export async function recordLearningEvent(event: LearningEvent): Promise<void> {
+  if (inMemoryEvents.some((existing) => existing.id === event.id)) return;
   inMemoryEvents.unshift(event);
   if (inMemoryEvents.length > MAX_IN_MEMORY_EVENTS) {
     inMemoryEvents.length = MAX_IN_MEMORY_EVENTS;
@@ -254,6 +255,7 @@ export async function recordLearningEvent(event: LearningEvent): Promise<void> {
 export async function recordLearningEventsBatch(events: LearningEvent[]): Promise<void> {
   if (events.length === 0) return;
   for (let i = events.length - 1; i >= 0; i--) {
+    if (inMemoryEvents.some((existing) => existing.id === events[i].id)) continue;
     inMemoryEvents.unshift(events[i]);
   }
   if (inMemoryEvents.length > MAX_IN_MEMORY_EVENTS) {

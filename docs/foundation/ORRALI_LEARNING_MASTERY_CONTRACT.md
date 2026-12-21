@@ -95,6 +95,12 @@ export interface LearningEvent {
 - Two sessions are distinct for forgetting confirmation and spacing if their `sessionId` values differ. Same-session repeats never confirm forgetting, even across clock/calendar boundaries if the session remains explicitly active.
 - Events created before `sessionId` was introduced are compatibility events: they persist with `sessionId: legacy-unidentified` and are excluded from cross-session confirmation/restoration until migrated with a trustworthy session identity.
 
+Unfinished sessions are restored with their saved `sessionId` after process/app restart. A completed/explicitly exited session is terminal; reopening Unit 1 creates a new `sessionId` and starts a new journey while preserving evidence history. Learning-event UUIDs are idempotent; replay of the same UUID is ignored and does not duplicate session/evidence history.
+
+### 2.2 Immutable per-item introduction timestamps
+
+The vertical slice persists `introducedAt[itemId]` at actual first item introduction. Ordinary saves, app restarts, and session recreation do not overwrite it. Existing records with no reliable timestamp migrate as `null`; `null` is not an invented introduction and cannot create delayed-recall credit. Only a reliable timestamp can satisfy the >=48 elapsed-hour/different-calendar-day Mastered requirement.
+
 ---
 
 ## 3. Separation: Pedagogical Mastery vs. Spaced-Retrieval Scheduling

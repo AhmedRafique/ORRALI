@@ -20,6 +20,22 @@ describe('Standardized Learning Events & Telemetry Engine (TDD)', () => {
   });
 
   describe('1. Standardized Event Creation & Validation', () => {
+    it('deduplicates repeated UUID deliveries without changing session identity', async () => {
+      clearInMemoryEvents();
+      const event = createLearningEvent({
+        id: 'duplicate-id',
+        sessionId: 'session-a',
+        eventValidity: 'valid_correct',
+        languageId: 'fr',
+        activityId: 'lesson',
+        result: 'correct',
+      });
+      await recordLearningEvent(event);
+      await recordLearningEvent({ ...event });
+      assert.equal(getInMemoryEvents().filter((item) => item.id === 'duplicate-id').length, 1);
+      assert.equal(getInMemoryEvents()[0].sessionId, 'session-a');
+    });
+
     it('preserves explicit session identity and validity', () => {
       const evt = createLearningEvent({
         sessionId: 'fr-beginner-unit1:1:abc',

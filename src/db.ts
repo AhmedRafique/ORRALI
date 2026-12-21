@@ -191,7 +191,7 @@ export async function recordLearningEventToDb(event: LearningEvent): Promise<boo
     const db = await getDb();
     if (!db) return false;
     await db.runAsync(
-      `INSERT OR REPLACE INTO learning_events (
+      `INSERT OR IGNORE INTO learning_events (
         id, session_id, event_validity, language_id, activity_id, objective_ids, result, score, difficulty,
         duration_ms, hints_used, attempts_count, confidence, error_category, payload, created_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
@@ -227,7 +227,7 @@ export async function recordLearningEventsBatchToDb(events: LearningEvent[]): Pr
     await db.withTransactionAsync(async () => {
       for (const event of events) {
         await db.runAsync(
-          `INSERT OR REPLACE INTO learning_events (
+          `INSERT OR IGNORE INTO learning_events (
             id, session_id, event_validity, language_id, activity_id, objective_ids, result, score, difficulty,
             duration_ms, hints_used, attempts_count, confidence, error_category, payload, created_at
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
