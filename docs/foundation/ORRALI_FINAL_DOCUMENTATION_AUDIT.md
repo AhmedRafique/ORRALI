@@ -22,6 +22,8 @@ This report does not grant approval and does not authorize Phase 1 implementatio
 - **Audit base HEAD:** `6e6c1bf5399e2c8a5c2e41efd2af28a64096ca1f`
 - **Implementation evidence HEAD:** `d83c0822ba0ccc9ac305170f2c5369349a0cc3e2`
 - **Implementation CI:** [Run #149](https://github.com/AhmedRafique/ORRALI/actions/runs/50752681075) completed successfully.
+- **Corrective implementation HEAD:** `c64a74f0b133e82425f2a4e6ba2204a8c1e3b4d4`
+- **Corrective CI:** [Run #151](https://github.com/AhmedRafique/ORRALI/actions/runs/50757203716) was last observed in progress; no conclusion is claimed.
 - **Final closure commit:** cannot contain its own immutable SHA; it is reported externally.
 - **This correction commit:** SHA cannot be self-referenced by a commit containing this audit; it is reported outside the repository in the final closure report.
 - **Branch:** `main`
