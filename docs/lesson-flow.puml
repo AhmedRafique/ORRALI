@@ -5,7 +5,7 @@ skinparam defaultFontName Arial
 skinparam sequenceParticipantBackgroundColor #FFFFFF
 skinparam sequenceParticipantBorderColor #1B1536
 
-title Lesson Flow, Scaffolding & Resumption Checkpoint (ORRALI 10.1.0 — SWE.1 Specification Baseline)
+title Lesson Flow, Scaffolding & Resumption Checkpoint (ORRALI 0.0.1 — Foundation Baseline & French Unit 1 UI Parity)
 
 actor Learner
 participant "HomeScreen
@@ -14,6 +14,7 @@ participant "App (Root)" as App
 participant "OnboardingModal
 (First Run)" as Onboarding
 participant "LessonScreen" as Lesson
+participant "FrenchUnit1VerticalSliceScreen" as FrenchUnit1
 participant "QuestionCompanion
 (Animated Mascot)" as Companion
 participant "exercises.ts
@@ -81,6 +82,34 @@ else 4. Active Production & Pronunciation ('speak' / 'type')
     Learner -> Lesson : Translate from memory into text input
   end
   Lesson -> Storage : Auto-save checkpoint(nextIndex, correctIds, wrongIds)
+end
+
+== French Beginner Unit 1 (Salutations & Courtoisie) First-Class Flow ==
+opt Learner launches French Unit 1 ('fr-1')
+  App -> FrenchUnit1 : Mount with recovered session & progress state
+  FrenchUnit1 -> Companion : Render Pierre (Parisian Host) with Beret in Intro Phase
+  Learner -> FrenchUnit1 : Tap "Start Lesson ›"
+  FrenchUnit1 -> Companion : Render Presenter Companion in Model (Listen & Repeat) Phase
+  Learner -> Audio : Play Normal (▶) & Slow (🐢) Parisian French Audio
+  Learner -> FrenchUnit1 : Tap "Start Retrieval Drills ›"
+  loop 18 Scaffolding Drills (6 Listening, 6 Reading, 6 Writing)
+    FrenchUnit1 -> Companion : Render Animated Companion with Live Combo Heat & Modality
+    alt Listening Drill
+      Learner -> Audio : Listen via Dedicated Audio Card (Normal/Slow)
+      Learner -> FrenchUnit1 : Select Meaning from Distractors
+    else Reading Drill
+      Learner -> FrenchUnit1 : Select French Target Option (A/B/C/D Letter Badges)
+    else Writing Drill
+      Learner -> FrenchUnit1 : Type French Target with Accent Toolbar (é, è, ê, à, ç, ù, œ)
+    end
+    FrenchUnit1 -> Storage : Persist LearningEvent & FSRS Memory State
+    FrenchUnit1 -> Companion : Display Feedback & Celebratory / Supportive Reaction
+    Learner -> FrenchUnit1 : Tap "Continue ›"
+  end
+  FrenchUnit1 -> Companion : Render Celebratory Mascot in Complete Phase
+  FrenchUnit1 -> Learner : Display 3-Metric Truthful Grid & Spaced Review Confirmation
+  Learner -> FrenchUnit1 : Tap "Finish & Return Home ›"
+  FrenchUnit1 -> App : onExit() with Saved Vertical Slice Progress
 end
 
 == Companion Reactions & Dynamic Combo Heat Engine ==

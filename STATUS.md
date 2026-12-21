@@ -1,9 +1,9 @@
 # ORRALI — Automated System Status (STATUS.md)
 
-*Generated deterministically by 'scripts/status.ts' on 2026-12-20T13:20:34.307Z*
+*Generated deterministically by 'scripts/status.ts' on 2026-12-21T16:34:53.711Z*
 
 ## Core Metrics
-- **Application Version**: 10.1.6
+- **Application Version**: 0.0.1
 - **Total Automated Tests**: 551 passing tests across 86 test suites (0 failures, tsc --noEmit 0 errors)
 - **Active Languages**: 4 (French, German, Spanish, English)
 - **Total Curriculum Units**: 97 units (30 FR, 30 DE, 30 ES, 7 EN)

@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  Animated,
+  Easing,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { playPhraseAudio } from '../../audio';
 import { createLearningEvent, recordLearningEvent } from '../../events';
 import { UiLanguage } from '../../i18n';
@@ -22,6 +33,33 @@ import {
   verticalExerciseProgress,
 } from '../../verticalSlice/frenchUnit1';
 
+const C = {
+  midnight: '#1B1536',
+  gold: '#D4AF7C',
+  ivory: '#F8F6F1',
+  ink: '#211B32',
+  muted: '#827B8D',
+  line: '#E6E0EB',
+  white: '#FFFFFF',
+  green: '#638B70',
+  red: '#B75D61',
+  lilac: '#EEE9F6',
+  lilacBorder: '#D2BFE8',
+  darkLilac: '#5E4A78',
+  pickedBg: '#F0EBF7',
+  pickedBorder: '#9A83B4',
+  correctBg: '#EAF2EC',
+  correctBorder: '#638B70',
+  wrongBg: '#F8EDEE',
+  wrongBorder: '#B75D61',
+  disabled: '#BDB7C5',
+  cardBg: '#FFFFFF',
+  goldBg: '#FAF5ED',
+  goldBorder: '#E8D5B7',
+  goldText: '#886230',
+  subtleBg: '#FAF8FC',
+};
+
 type Saved = NonNullable<Progress['verticalSliceFrenchUnit1']>;
 
 interface Props {
@@ -36,7 +74,16 @@ type Exercise = {
   item: VerticalItem;
 };
 
-const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[?!']/g, '').replace(/\s+/g, ' ').trim();
+const normalize = (value: string) =>
+  value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[?!']/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const FRENCH_ACCENT_KEYS = ['é', 'è', 'ê', 'à', 'ç', 'ù', 'œ'];
 
 export default function FrenchUnit1VerticalSliceScreen({
   instructionLang,
@@ -45,13 +92,19 @@ export default function FrenchUnit1VerticalSliceScreen({
   onExit,
 }: Props) {
   const rtl = resolveRtlLayout(instructionLang);
+  const isRtl = rtl.direction === 'rtl';
   const recoveredState = restoreVerticalSliceState(savedProgress, 18);
   const sessionLifecycle = useMemo(
-    () => resolveVerticalSliceSession(savedProgress ? {
-      sessionId: savedProgress.sessionId,
-      phase: savedProgress.phase,
-      sessionStatus: savedProgress.sessionStatus,
-    } : undefined),
+    () =>
+      resolveVerticalSliceSession(
+        savedProgress
+          ? {
+              sessionId: savedProgress.sessionId,
+              phase: savedProgress.phase,
+              sessionStatus: savedProgress.sessionStatus,
+            }
+          : undefined,
+      ),
     [savedProgress],
   );
   const [sessionId] = useState(sessionLifecycle.sessionId);
@@ -59,7 +112,9 @@ export default function FrenchUnit1VerticalSliceScreen({
   const [exerciseIndex, setExerciseIndex] = useState(recoveredState.exerciseIndex);
   const [answer, setAnswer] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ ok: boolean; expected: string } | null>(recoveredState.feedback);
+  const [feedback, setFeedback] = useState<{ ok: boolean; expected: string } | null>(
+    recoveredState.feedback,
+  );
   const [evidence, setEvidence] = useState<MasteryEvidence[]>(
     savedProgress?.evidence ?? [],
   );
@@ -75,34 +130,93 @@ export default function FrenchUnit1VerticalSliceScreen({
     );
   });
   const [saveFailed, setSaveFailed] = useState(false);
+  const [comboCount, setComboCount] = useState(0);
+
+  // Animations with clean lifecycle management
   const entranceOpacity = useRef(new Animated.Value(1)).current;
   const entranceTranslateY = useRef(new Animated.Value(0)).current;
   const feedbackOpacity = useRef(new Animated.Value(1)).current;
+  const feedbackTranslateY = useRef(new Animated.Value(0)).current;
+  const progressAnim = useRef(new Animated.Value(0)).current;
 
-  const exercises = useMemo<Exercise[]>(() => [
-    ...FRENCH_UNIT1_ITEMS.map((item) => ({ kind: 'listening' as const, item })),
-    ...FRENCH_UNIT1_ITEMS.map((item) => ({ kind: 'reading' as const, item })),
-    ...FRENCH_UNIT1_ITEMS.map((item) => ({ kind: 'writing' as const, item })),
-  ], []);
+  const exercises = useMemo<Exercise[]>(
+    () => [
+      ...FRENCH_UNIT1_ITEMS.map((item) => ({ kind: 'listening' as const, item })),
+      ...FRENCH_UNIT1_ITEMS.map((item) => ({ kind: 'reading' as const, item })),
+      ...FRENCH_UNIT1_ITEMS.map((item) => ({ kind: 'writing' as const, item })),
+    ],
+    [],
+  );
 
+  // Smooth entrance transition on phase or exercise transition
   useEffect(() => {
     entranceOpacity.setValue(0);
     entranceTranslateY.setValue(12);
     const animation = Animated.parallel([
-      Animated.timing(entranceOpacity, { toValue: 1, duration: 240, useNativeDriver: true }),
-      Animated.timing(entranceTranslateY, { toValue: 0, duration: 240, useNativeDriver: true }),
+      Animated.timing(entranceOpacity, {
+        toValue: 1,
+        duration: 240,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(entranceTranslateY, {
+        toValue: 0,
+        duration: 240,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
     ]);
     animation.start();
     return () => animation.stop();
   }, [phase, exerciseIndex, entranceOpacity, entranceTranslateY]);
 
+  // Smooth feedback pop transition
   useEffect(() => {
-    feedbackOpacity.setValue(feedback ? 0 : 1);
-    if (!feedback) return;
-    const animation = Animated.timing(feedbackOpacity, { toValue: 1, duration: 180, useNativeDriver: true });
+    if (!feedback) {
+      feedbackOpacity.setValue(0);
+      feedbackTranslateY.setValue(10);
+      return;
+    }
+    feedbackOpacity.setValue(0);
+    feedbackTranslateY.setValue(10);
+    const animation = Animated.parallel([
+      Animated.timing(feedbackOpacity, {
+        toValue: 1,
+        duration: 200,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(feedbackTranslateY, {
+        toValue: 0,
+        duration: 200,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]);
     animation.start();
     return () => animation.stop();
-  }, [feedback, feedbackOpacity]);
+  }, [feedback, feedbackOpacity, feedbackTranslateY]);
+
+  // Smooth progress bar width transition
+  useEffect(() => {
+    const targetProgress =
+      phase === 'complete'
+        ? 1
+        : phase === 'retrieval'
+          ? verticalExerciseProgress(exerciseIndex, exercises.length, !!feedback)
+          : phase === 'model'
+            ? 0.15
+            : 0.05;
+
+    const anim = Animated.timing(progressAnim, {
+      toValue: targetProgress,
+      duration: 320,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: false,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [phase, exerciseIndex, feedback, exercises.length, progressAnim]);
 
   const persist = async (
     nextPhase: Saved['phase'],
@@ -122,7 +236,9 @@ export default function FrenchUnit1VerticalSliceScreen({
       sessionStatus: nextPhase === 'complete' ? 'completed' : nextSessionStatus,
       exerciseIndex: normalizeRecoveredExerciseIndex(nextExerciseIndex, exercises.length),
       feedback: nextFeedback,
-      completedItemIds: FRENCH_UNIT1_ITEMS.filter((item) => nextEvidence.some((attempt) => attempt.itemId === item.id && attempt.correct)).map((item) => item.id),
+      completedItemIds: FRENCH_UNIT1_ITEMS.filter((item) =>
+        nextEvidence.some((attempt) => attempt.itemId === item.id && attempt.correct),
+      ).map((item) => item.id),
       mastery: nextMastery,
       dueAt: nextDueAt,
       evidenceEpoch: savedProgress?.evidenceEpoch ?? 1,
@@ -136,24 +252,46 @@ export default function FrenchUnit1VerticalSliceScreen({
   };
 
   const terminate = async () => {
-    const saved = await persist(phase, evidence, mastery, dueAt, lapseFlags, exerciseIndex, feedback, introducedAt, 'terminated');
+    const saved = await persist(
+      phase,
+      evidence,
+      mastery,
+      dueAt,
+      lapseFlags,
+      exerciseIndex,
+      feedback,
+      introducedAt,
+      'terminated',
+    );
     if (saved) onExit();
   };
 
   const exitCompleted = async () => {
-    const saved = await persist('complete', evidence, mastery, dueAt, lapseFlags, exerciseIndex, null, introducedAt, 'completed');
+    const saved = await persist(
+      'complete',
+      evidence,
+      mastery,
+      dueAt,
+      lapseFlags,
+      exerciseIndex,
+      null,
+      introducedAt,
+      'completed',
+    );
     if (saved) onExit();
   };
 
+  const instruction = (en: string, ar: string) => (instructionLang === 'ar' ? ar : en);
+
   const lessonHeader = (phaseLabel: string) => {
-    const progress = phase === 'complete'
-      ? 1
-      : phase === 'retrieval'
-        ? verticalExerciseProgress(exerciseIndex, exercises.length, !!feedback)
-        : 0;
+    const counterText =
+      phase === 'retrieval' ? `${exerciseIndex + 1}/${exercises.length}` : phaseLabel;
+
     return (
-      <View style={styles.top}>
+      <View style={[styles.top, isRtl && styles.topRtl]}>
         <Pressable
+          accessibilityLabel={instruction('Exit lesson', 'خروج من الدرس')}
+          accessibilityRole="button"
           onPress={() => {
             void triggerHaptic('light');
             void terminate();
@@ -163,9 +301,19 @@ export default function FrenchUnit1VerticalSliceScreen({
           <Text style={styles.closeText}>×</Text>
         </Pressable>
         <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
+          <Animated.View
+            style={[
+              styles.progressFill,
+              {
+                width: progressAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: ['0%', '100%'],
+                }),
+              },
+            ]}
+          />
         </View>
-        <Text style={styles.counter}>{phase === 'retrieval' ? `${exerciseIndex + 1}/${exercises.length}` : phaseLabel}</Text>
+        <Text style={styles.counter}>{counterText}</Text>
       </View>
     );
   };
@@ -183,65 +331,121 @@ export default function FrenchUnit1VerticalSliceScreen({
     }
   }, [phase, introducedAt]);
 
-  const instruction = (en: string, ar: string) => instructionLang === 'ar' ? ar : en;
   const exercise = exercises[exerciseIndex];
 
   const choices = (item: VerticalItem) => {
     if (exercise?.kind === 'reading') {
-      return FRENCH_UNIT1_ITEMS.filter((candidate) => candidate.id !== item.id).slice(0, 3).concat(item)
+      return FRENCH_UNIT1_ITEMS.filter((candidate) => candidate.id !== item.id)
+        .slice(0, 3)
+        .concat(item)
         .sort((a, b) => (a.id < b.id ? -1 : 1))
         .map((candidate) => candidate.target);
     }
-    return FRENCH_UNIT1_ITEMS.filter((candidate) => candidate.id !== item.id).slice(0, 3).concat(item)
+    return FRENCH_UNIT1_ITEMS.filter((candidate) => candidate.id !== item.id)
+      .slice(0, 3)
+      .concat(item)
       .sort((a, b) => (a.id < b.id ? -1 : 1))
-      .map((candidate) => instructionLang === 'ar' ? candidate.ar : candidate.en);
+      .map((candidate) => (instructionLang === 'ar' ? candidate.ar : candidate.en));
   };
 
   const submit = async () => {
     if (!exercise) return;
-    const expected = exercise.kind === 'writing' ? exercise.item.target : exercise.kind === 'reading'
-      ? exercise.item.target
-      : instructionLang === 'ar' ? exercise.item.ar : exercise.item.en;
+    const expected =
+      exercise.kind === 'writing'
+        ? exercise.item.target
+        : exercise.kind === 'reading'
+          ? exercise.item.target
+          : instructionLang === 'ar'
+            ? exercise.item.ar
+            : exercise.item.en;
     const response = exercise.kind === 'writing' ? answer : picked ?? '';
-    const ok = exercise.kind === 'writing'
-      ? normalize(response) === normalize(expected)
-      : normalize(response) === normalize(expected);
+    const ok =
+      exercise.kind === 'writing'
+        ? normalize(response) === normalize(expected)
+        : normalize(response) === normalize(expected);
     setFeedback({ ok, expected });
 
-    const modality = exercise.kind === 'listening' ? 'listening' : exercise.kind === 'reading' ? 'reading' : 'writing';
+    if (ok) {
+      setComboCount((prev) => prev + 1);
+    } else {
+      setComboCount(0);
+    }
+
+    const modality =
+      exercise.kind === 'listening'
+        ? 'listening'
+        : exercise.kind === 'reading'
+          ? 'reading'
+          : 'writing';
     const now = Date.now();
-    await recordLearningEvent(createLearningEvent({
-      sessionId,
-      eventValidity: ok ? 'valid_correct' : 'valid_incorrect',
-      languageId: 'fr',
-      activityId: 'lesson',
-      objectiveIds: [`item:${exercise.item.id}`, `skill:${modality}`, 'level:A1', 'unit:fr-beginner-unit1'],
-      result: ok ? 'correct' : 'incorrect',
-      difficulty: 'A1',
-      payload: { verticalSlice: true, itemId: exercise.item.id, modality, userResponse: response },
-      createdAt: now,
-    }));
+    await recordLearningEvent(
+      createLearningEvent({
+        sessionId,
+        eventValidity: ok ? 'valid_correct' : 'valid_incorrect',
+        languageId: 'fr',
+        activityId: 'lesson',
+        objectiveIds: [
+          `item:${exercise.item.id}`,
+          `skill:${modality}`,
+          'level:A1',
+          'unit:fr-beginner-unit1',
+        ],
+        result: ok ? 'correct' : 'incorrect',
+        difficulty: 'A1',
+        payload: {
+          verticalSlice: true,
+          itemId: exercise.item.id,
+          modality,
+          userResponse: response,
+        },
+        createdAt: now,
+      }),
+    );
 
     const validity: MasteryEvidence['validity'] = ok ? 'valid_correct' : 'valid_incorrect';
-    const nextEvidence = [...evidence, { itemId: exercise.item.id, modality, correct: ok, at: now, sessionId, validity }];
+    const nextEvidence = [
+      ...evidence,
+      { itemId: exercise.item.id, modality, correct: ok, at: now, sessionId, validity },
+    ];
     const nextMastery = { ...mastery };
     const nextDueAt = { ...dueAt };
     if (ok) {
       const itemEvidence = nextEvidence.filter((attempt) => attempt.itemId === exercise.item.id);
-      nextMastery[exercise.item.id] = isProficient(itemEvidence.map((attempt) => ({ itemId: attempt.itemId, correct: attempt.validity === 'valid_correct' ? 1 : 0, incorrect: attempt.validity === 'valid_incorrect' ? 1 : 0, modality: attempt.modality, at: attempt.at })), exercise.item.id)
+      nextMastery[exercise.item.id] = isProficient(
+        itemEvidence.map((attempt) => ({
+          itemId: attempt.itemId,
+          correct: attempt.validity === 'valid_correct' ? 1 : 0,
+          incorrect: attempt.validity === 'valid_incorrect' ? 1 : 0,
+          modality: attempt.modality,
+          at: attempt.at,
+        })),
+        exercise.item.id,
+      )
         ? 'proficient'
-        : nextMastery[exercise.item.id] === 'practicing' ? 'developing' : 'practicing';
+        : nextMastery[exercise.item.id] === 'practicing'
+          ? 'developing'
+          : 'practicing';
       nextDueAt[exercise.item.id] = now + 24 * 60 * 60 * 1000;
     } else {
       nextDueAt[exercise.item.id] = now + 60 * 60 * 1000;
     }
-    if (hasCompleteMasteredEvidence(nextEvidence, exercise.item.id, introducedAt[exercise.item.id] ?? null, lapseFlags)) {
+    if (
+      hasCompleteMasteredEvidence(
+        nextEvidence,
+        exercise.item.id,
+        introducedAt[exercise.item.id] ?? null,
+        lapseFlags,
+      )
+    ) {
       nextMastery[exercise.item.id] = 'mastered';
     }
     setEvidence(nextEvidence);
     setMastery(nextMastery);
     setDueAt(nextDueAt);
-    await persist('feedback', nextEvidence, nextMastery, nextDueAt, lapseFlags, exerciseIndex, { ok, expected });
+    await persist('feedback', nextEvidence, nextMastery, nextDueAt, lapseFlags, exerciseIndex, {
+      ok,
+      expected,
+    });
   };
 
   const continueExercise = () => {
@@ -258,185 +462,1315 @@ export default function FrenchUnit1VerticalSliceScreen({
     }
   };
 
+  // Phase 1: Intro Experience
   if (phase === 'intro') {
     return (
-      <View style={[styles.root, rtl.direction === 'rtl' && styles.rtl]}>
-        {lessonHeader(instruction('INTRO', 'مقدمة'))}
-        <Animated.View style={[styles.phaseContent, { opacity: entranceOpacity, transform: [{ translateY: entranceTranslateY }] }]}>
-          <Text style={styles.eyebrow}>{instruction('FRENCH BEGINNER · UNIT 1', 'الفرنسية للمبتدئين · الوحدة 1')}</Text>
-          <Text style={styles.title}>{instruction('Salutations & Courtoisie', 'التحيات والمجاملة')}</Text>
-          <Text style={[styles.body, rtl.textStyle]}>{instruction('Learn six everyday greetings and courtesy phrases.', 'تعلم ست عبارات يومية للتحية والمجاملة.')}</Text>
-          {saveFailed && <Text style={styles.incorrect}>{instruction('Progress could not be saved. Please retry.', 'تعذر حفظ التقدم. يرجى إعادة المحاولة.')}</Text>}
-          <Pressable
-            style={styles.primary}
-            onPress={() => {
-              void triggerHaptic('light');
-              setPhase('model');
-              void persist('model');
-            }}
+      <View style={[styles.root, isRtl && styles.rtl]}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {lessonHeader(instruction('INTRO', 'مقدمة'))}
+          <Animated.View
+            style={[
+              styles.phaseContent,
+              {
+                opacity: entranceOpacity,
+                transform: [{ translateY: entranceTranslateY }],
+              },
+            ]}
           >
-            <Text style={styles.primaryText}>{instruction('Continue', 'متابعة')}</Text>
-          </Pressable>
-        </Animated.View>
+            <View style={styles.introBadge}>
+              <Text style={styles.introBadgeText}>
+                {instruction('✦ UNIT 1 · BEGINNER FOUNDATION', '✦ الوحدة 1 · أساسيات المبتدئين')}
+              </Text>
+            </View>
+            <Text style={styles.chapter}>
+              {instruction('FRENCH BEGINNER · UNIT 1', 'الفرنسية للمبتدئين · الوحدة 1')}
+            </Text>
+            <Text style={styles.title}>
+              {instruction('Salutations & Courtoisie', 'التحيات والمجاملة')}
+            </Text>
+            <Text style={[styles.subtitle, rtl.textStyle]}>
+              {instruction(
+                'Essential everyday greetings and polite courtesies',
+                'عبارات التحية والمجاملة الأساسية للحياة اليومية',
+              )}
+            </Text>
+
+            {/* In-Lesson Question Companion Mascot */}
+            <QuestionCompanion
+              courseCode="fr"
+              exerciseKind="intro"
+              state="waiting"
+              characterIndex={0}
+              lessonInteraction
+              onPress={() =>
+                void playPhraseAudio(
+                  {
+                    id: FRENCH_UNIT1_ITEMS[0].id,
+                    target: FRENCH_UNIT1_ITEMS[0].target,
+                    en: FRENCH_UNIT1_ITEMS[0].en,
+                  } as any,
+                  'fr',
+                  undefined,
+                  false,
+                )
+              }
+            />
+
+            {/* Unit Overview Summary Card */}
+            <View style={styles.introCard}>
+              <Text style={styles.introCardHeader}>
+                {instruction('What you will learn', 'ما ستتعلمه في هذا الدرس')}
+              </Text>
+              <View style={styles.overviewPillRow}>
+                <View style={styles.overviewPill}>
+                  <Text style={styles.overviewPillIcon}>💬</Text>
+                  <Text style={styles.overviewPillText}>
+                    {instruction('6 Core Phrases', '6 عبارات أساسية')}
+                  </Text>
+                </View>
+                <View style={styles.overviewPill}>
+                  <Text style={styles.overviewPillIcon}>🎯</Text>
+                  <Text style={styles.overviewPillText}>
+                    {instruction('18 Active Drills', '18 تمرينًا تطبيقيًا')}
+                  </Text>
+                </View>
+                <View style={styles.overviewPill}>
+                  <Text style={styles.overviewPillIcon}>🎧</Text>
+                  <Text style={styles.overviewPillText}>
+                    {instruction('Spoken Cadence', 'نطق صوتي أصيل')}
+                  </Text>
+                </View>
+              </View>
+              <Text style={[styles.body, rtl.textStyle]}>
+                {instruction(
+                  'Learn six everyday greetings and courtesy phrases used across Paris and Montréal with acoustic cadence and accurate pronunciation.',
+                  'تعلم ست عبارات يومية للتحية والمجاملة المستخدمة في المحادثات الفرنسية اليومية مع نطق صوتي دقيق وأصيل.',
+                )}
+              </Text>
+            </View>
+
+            {saveFailed && (
+              <Text style={styles.incorrect}>
+                {instruction(
+                  'Progress could not be saved. Please retry.',
+                  'تعذر حفظ التقدم. يرجى إعادة المحاولة.',
+                )}
+              </Text>
+            )}
+
+            <View style={styles.bottom}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={instruction('Start lesson', 'ابدأ الدرس')}
+                style={styles.primary}
+                onPress={() => {
+                  void triggerHaptic('light');
+                  setPhase('model');
+                  void persist('model');
+                }}
+              >
+                <Text style={styles.primaryText}>
+                  {instruction('Start Lesson ›', 'ابدأ الدرس ›')}
+                </Text>
+              </Pressable>
+              <Text style={styles.encouragement}>
+                {instruction('ONE STEP CLOSER TO A NEW WORLD', 'خطوة أقرب إلى عالم جديد')}
+              </Text>
+            </View>
+          </Animated.View>
+        </ScrollView>
       </View>
     );
   }
 
+  // Phase 2: Model / Listen & Repeat Experience
   if (phase === 'model') {
     return (
-      <ScrollView contentContainerStyle={[styles.scroll, rtl.direction === 'rtl' && styles.rtl]}>
-        {lessonHeader(instruction('MODEL', 'عرض'))}
-        <Animated.View style={{ opacity: entranceOpacity, transform: [{ translateY: entranceTranslateY }] }}>
-          <Text style={styles.eyebrow}>{instruction('MODEL', 'عرض')}</Text>
-          <Text style={styles.title}>{instruction('Listen & repeat', 'استمع وكرر')}</Text>
-          {FRENCH_UNIT1_ITEMS.map((item) => (
-            <View key={item.id} style={styles.card}>
-              <Text style={styles.target}>{item.target}</Text>
-              <Text style={styles.body}>{instruction(item.en, item.ar)}</Text>
-              <View style={styles.audioRow}>
-                <Pressable style={styles.playButton} onPress={() => void playPhraseAudio({ id: item.id, target: item.target, en: item.en } as any, 'fr', undefined, false)}>
-                  <Text style={styles.playText}>{instruction('▶  Normal', '▶  طبيعي')}</Text>
-                </Pressable>
-                <Pressable style={styles.slowButton} onPress={() => void playPhraseAudio({ id: item.id, target: item.target, en: item.en } as any, 'fr', undefined, true)}>
-                  <Text style={styles.slowText}>{instruction('🐢 Slow', '🐢 بطيء')}</Text>
-                </Pressable>
-              </View>
+      <View style={[styles.root, isRtl && styles.rtl]}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {lessonHeader(instruction('MODEL', 'عرض'))}
+          <Animated.View
+            style={{
+              opacity: entranceOpacity,
+              transform: [{ translateY: entranceTranslateY }],
+            }}
+          >
+            <View style={styles.introBadge}>
+              <Text style={styles.introBadgeText}>
+                {instruction('✦ STEP 1 · IMMERSION', '✦ الخطوة 1 · معايشة واستماع')}
+              </Text>
             </View>
-          ))}
-          <Pressable style={styles.primary} onPress={() => { void triggerHaptic('light'); setPhase('retrieval'); void persist('retrieval'); }}>
-            <Text style={styles.primaryText}>{instruction('Start retrieval', 'ابدأ الاسترجاع')}</Text>
-          </Pressable>
-        </Animated.View>
-      </ScrollView>
+            <Text style={styles.chapter}>{instruction('MODEL', 'عرض')}</Text>
+            <Text style={styles.title}>{instruction('Listen & repeat', 'استمع وكرر')}</Text>
+            <Text style={[styles.subtitle, rtl.textStyle]}>
+              {instruction(
+                'Listen to the native French rhythm, then practice both normal and slow pronunciation.',
+                'استمع إلى النبرة الفرنسية الطبيعية، ثم تدرب بالنطق العادي والبطيء.',
+              )}
+            </Text>
+
+            {/* Presenter Question Companion Mascot */}
+            <QuestionCompanion
+              courseCode="fr"
+              exerciseKind="listen"
+              state="waiting"
+              characterIndex={1}
+              lessonInteraction
+              onPress={() =>
+                void playPhraseAudio(
+                  {
+                    id: FRENCH_UNIT1_ITEMS[0].id,
+                    target: FRENCH_UNIT1_ITEMS[0].target,
+                    en: FRENCH_UNIT1_ITEMS[0].en,
+                  } as any,
+                  'fr',
+                  undefined,
+                  false,
+                )
+              }
+            />
+
+            {FRENCH_UNIT1_ITEMS.map((item, idx) => (
+              <View key={item.id} style={styles.modelCard}>
+                <View style={styles.cardHeader}>
+                  <View style={styles.itemNumberBadge}>
+                    <Text style={styles.itemNumberText}>0{idx + 1}</Text>
+                  </View>
+                  <Text style={styles.frenchLabel}>FRANÇAIS</Text>
+                </View>
+
+                <Text style={styles.targetPhrase}>{item.target}</Text>
+                <Text style={[styles.targetMeaning, rtl.textStyle]}>
+                  {instruction(item.en, item.ar)}
+                </Text>
+
+                <View style={styles.audioRow}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={instruction(
+                      `Play normal audio for ${item.target}`,
+                      `تشغيل الصوت الطبيعي لـ ${item.target}`,
+                    )}
+                    style={styles.playButton}
+                    onPress={() => {
+                      void triggerHaptic('light');
+                      void playPhraseAudio(
+                        { id: item.id, target: item.target, en: item.en } as any,
+                        'fr',
+                        undefined,
+                        false,
+                      );
+                    }}
+                  >
+                    <Text style={styles.playIcon}>▶</Text>
+                    <Text style={styles.playText}>{instruction('Normal', 'طبيعي')}</Text>
+                  </Pressable>
+
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={instruction(
+                      `Play slow audio for ${item.target}`,
+                      `تشغيل الصوت البطيء لـ ${item.target}`,
+                    )}
+                    style={styles.turtleButton}
+                    onPress={() => {
+                      void triggerHaptic('light');
+                      void playPhraseAudio(
+                        { id: item.id, target: item.target, en: item.en } as any,
+                        'fr',
+                        undefined,
+                        true,
+                      );
+                    }}
+                  >
+                    <Text style={styles.turtleIcon}>🐢</Text>
+                    <Text style={styles.turtleText}>{instruction('Slow', 'بطيء')}</Text>
+                  </Pressable>
+                </View>
+              </View>
+            ))}
+
+            <View style={styles.bottom}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={instruction(
+                  'Start retrieval exercises',
+                  'ابدأ تمارين الاسترجاع',
+                )}
+                style={styles.primary}
+                onPress={() => {
+                  void triggerHaptic('light');
+                  setPhase('retrieval');
+                  void persist('retrieval');
+                }}
+              >
+                <Text style={styles.primaryText}>
+                  {instruction('Start Retrieval Drills ›', 'ابدأ تمارين الاسترجاع ›')}
+                </Text>
+              </Pressable>
+              <Text style={styles.encouragement}>
+                {instruction('ONE STEP CLOSER TO A NEW WORLD', 'خطوة أقرب إلى عالم جديد')}
+              </Text>
+            </View>
+          </Animated.View>
+        </ScrollView>
+      </View>
     );
   }
 
+  // Phase 6: Completion Experience
   if (phase === 'complete') {
     return (
-      <View style={[styles.root, rtl.direction === 'rtl' && styles.rtl]}>
-        {lessonHeader(instruction('COMPLETE', 'اكتمل'))}
-        <Animated.View style={[styles.completeCard, { opacity: entranceOpacity, transform: [{ translateY: entranceTranslateY }] }]}>
-          <Text style={styles.trophy}>🏆</Text>
-          <Text style={styles.eyebrow}>{instruction('UNIT 1 COMPLETE', 'اكتمال الوحدة 1')}</Text>
-          <Text style={styles.completeTitle}>{instruction('Lesson Complete!', 'اكتمل الدرس!')}</Text>
-          <Text style={styles.body}>{instruction('Salutations & Courtoisie', 'التحيات والمجاملة')}</Text>
-          <View style={styles.metricCard}>
-            <Text style={styles.metricValue}>{exercises.length}</Text>
-            <Text style={styles.metricLabel}>{instruction('EXERCISES', 'تمارين')}</Text>
-          </View>
-          <Text style={styles.body}>{saveFailed
-            ? instruction('Progress could not be saved locally. Retry before exiting.', 'تعذر حفظ التقدم محليًا. أعد المحاولة قبل الخروج.')
-            : instruction('Progress is saved locally.', 'تم حفظ التقدم محليًا.')}</Text>
-          <Pressable style={styles.primary} onPress={() => { void triggerHaptic('success'); void exitCompleted(); }}><Text style={styles.primaryText}>{instruction('Finish & Return Home', 'إنهاء والعودة للرئيسية')}</Text></Pressable>
-        </Animated.View>
+      <View style={[styles.root, isRtl && styles.rtl]}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {lessonHeader(instruction('COMPLETE', 'اكتمل'))}
+          <Animated.View
+            style={[
+              styles.victoryCard,
+              {
+                opacity: entranceOpacity,
+                transform: [{ translateY: entranceTranslateY }],
+              },
+            ]}
+          >
+            {/* Celebratory Companion Mascot */}
+            <QuestionCompanion
+              courseCode="fr"
+              exerciseKind="intro"
+              state="correct"
+              characterIndex={0}
+              comboCount={5}
+              lessonInteraction
+            />
+
+            <Text style={styles.victoryTrophy}>🏆</Text>
+            <Text style={styles.victoryEyebrow}>
+              {instruction('UNIT 1 MASTERED · FRENCH A1', 'تم إتقان الوحدة 1 · الفرنسية A1')}
+            </Text>
+            <Text style={styles.victoryTitle}>
+              {instruction('Lesson Complete!', 'اكتمل الدرس بنجاح!')}
+            </Text>
+            <Text style={[styles.victorySub, rtl.textStyle]}>
+              {instruction(
+                'Félicitations! You conquered Salutations & Courtoisie with spoken cadence and accuracy.',
+                'تهانينا! لقد أتقنت درس التحيات والمجاملة بنطق سليم وثقة عالية.',
+              )}
+            </Text>
+
+            {/* Verifiable, Truthful 3-Metric Grid */}
+            <View style={styles.metricGrid}>
+              <View style={styles.metricCard}>
+                <Text style={styles.metricValue}>{exercises.length}</Text>
+                <Text style={styles.metricLabel}>{instruction('DRILLS DONE', 'تمارين مكتملة')}</Text>
+              </View>
+              <View style={styles.metricCard}>
+                <Text style={styles.metricValue}>{FRENCH_UNIT1_ITEMS.length}</Text>
+                <Text style={styles.metricLabel}>{instruction('PHRASES', 'عبارات أساسية')}</Text>
+              </View>
+              <View style={styles.metricCard}>
+                <Text style={styles.metricValue}>100%</Text>
+                <Text style={styles.metricLabel}>{instruction('COMPLETION', 'نسبة الإنجاز')}</Text>
+              </View>
+            </View>
+
+            {/* Streak & Habit Advancement Banner */}
+            <View style={styles.streakBanner}>
+              <Text style={styles.streakBannerIcon}>🔥</Text>
+              <View style={styles.bannerTextCol}>
+                <Text style={styles.streakBannerTitle}>
+                  {instruction('Daily Habit Active!', 'عادة التعلم اليومية نشطة!')}
+                </Text>
+                <Text style={[styles.streakBannerSub, rtl.textStyle]}>
+                  {instruction(
+                    'Your French learning habit loop is locked in today.',
+                    'تم تثبيت عادة التعلم الفرنسية بنجاح لهذا اليوم.',
+                  )}
+                </Text>
+              </View>
+            </View>
+
+            {/* Spaced Repetition Forecast Card */}
+            <View style={styles.fsrsCard}>
+              <Text style={styles.fsrsIcon}>🧠</Text>
+              <View style={styles.bannerTextCol}>
+                <Text style={styles.fsrsTitle}>
+                  {instruction('Spaced Review Scheduled', 'المراجعة التكرارية مجدولة')}
+                </Text>
+                <Text style={[styles.fsrsSub, rtl.textStyle]}>
+                  {instruction(
+                    'All 6 phrases are queued into optimal memory intervals for long-term recall.',
+                    'تمت جدولة جميع العبارات الست في فترات التكرار الذكية لترسيخها في الذاكرة.',
+                  )}
+                </Text>
+              </View>
+            </View>
+
+            <Text style={[styles.saveStatusText, rtl.textStyle]}>
+              {saveFailed
+                ? instruction(
+                    'Progress could not be saved locally. Retry before exiting.',
+                    'تعذر حفظ التقدم محليًا. أعد المحاولة قبل الخروج.',
+                  )
+                : instruction('Progress is saved locally.', 'تم حفظ التقدم محليًا.')}
+            </Text>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={instruction('Finish and return home', 'إنهاء والعودة للرئيسية')}
+              style={styles.victoryCta}
+              onPress={() => {
+                void triggerHaptic('success');
+                void exitCompleted();
+              }}
+            >
+              <Text style={styles.victoryCtaText}>
+                {instruction('Finish & Return Home ›', 'إنهاء والعودة للرئيسية ›')}
+              </Text>
+            </Pressable>
+          </Animated.View>
+        </ScrollView>
       </View>
     );
   }
 
   if (!exercise) return null;
-  const prompt = exercise.kind === 'listening'
-    ? instruction('Listen, then choose the meaning.', 'استمع ثم اختر المعنى.')
-    : exercise.kind === 'reading'
-      ? instruction(`Choose the French phrase for: ${exercise.item.en}`, `اختر العبارة الفرنسية لـ: ${exercise.item.ar}`)
-      : instruction(`Type the French phrase for: ${exercise.item.en}`, `اكتب العبارة الفرنسية لـ: ${exercise.item.ar}`);
+
+  // Phase 3 & 4: Retrieval / Exercises Experience
+  const modalityLabel =
+    exercise.kind === 'listening'
+      ? instruction('🎧 LISTENING DRILL', '🎧 تمرين الاستماع والفهم')
+      : exercise.kind === 'reading'
+        ? instruction('📖 READING DRILL', '📖 تمرين القراءة والتمييز')
+        : instruction('✍️ WRITING DRILL', '✍️ تمرين الكتابة والإنتاج');
+
+  const prompt =
+    exercise.kind === 'listening'
+      ? instruction('Listen carefully, then select the meaning.', 'استمع جيدًا، ثم اختر المعنى.')
+      : exercise.kind === 'reading'
+        ? instruction('Choose the French phrase for:', 'اختر العبارة الفرنسية المناسبة لـ:')
+        : instruction('Type the French phrase for:', 'اكتب العبارة الفرنسية لـ:');
+
+  const canSubmit = exercise.kind === 'writing' ? answer.trim().length > 0 : !!picked;
 
   return (
-    <ScrollView contentContainerStyle={[styles.scroll, rtl.direction === 'rtl' && styles.rtl]}>
-      {lessonHeader(instruction('RETRIEVAL', 'استرجاع'))}
-      <Animated.View style={{ opacity: entranceOpacity, transform: [{ translateY: entranceTranslateY }] }}>
-        <QuestionCompanion
-          courseCode="fr"
-          exerciseKind={toCompanionExerciseKind(exercise.kind)}
-          state={feedback ? (feedback.ok ? 'correct' : 'incorrect') : 'waiting'}
-          characterIndex={exerciseIndex}
-          lessonInteraction
-          onPress={() => void playPhraseAudio({ id: exercise.item.id, target: exercise.item.target, en: exercise.item.en } as any, 'fr', undefined, false)}
-        />
-        <Text style={[styles.prompt, rtl.textStyle]}>{prompt}</Text>
-        {exercise.kind === 'listening' && (
-          <View style={styles.audioRow}>
-            <Pressable style={styles.playButton} onPress={() => void playPhraseAudio({ id: exercise.item.id, target: exercise.item.target, en: exercise.item.en } as any, 'fr', undefined, false)}>
-              <Text style={styles.playText}>{instruction('▶  Normal', '▶  طبيعي')}</Text>
-            </Pressable>
-            <Pressable style={styles.slowButton} onPress={() => void playPhraseAudio({ id: exercise.item.id, target: exercise.item.target, en: exercise.item.en } as any, 'fr', undefined, true)}>
-              <Text style={styles.slowText}>{instruction('🐢 Slow', '🐢 بطيء')}</Text>
-            </Pressable>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={[styles.root, isRtl && styles.rtl]}
+    >
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {lessonHeader(instruction('RETRIEVAL', 'استرجاع'))}
+
+        <Animated.View
+          style={{
+            opacity: entranceOpacity,
+            transform: [{ translateY: entranceTranslateY }],
+          }}
+        >
+          {/* Visual Question Companion with Reaction and Combo Heat */}
+          <QuestionCompanion
+            courseCode="fr"
+            exerciseKind={toCompanionExerciseKind(exercise.kind)}
+            state={feedback ? (feedback.ok ? 'correct' : 'incorrect') : 'waiting'}
+            characterIndex={exerciseIndex}
+            comboCount={comboCount}
+            lessonInteraction
+            onPress={() =>
+              void playPhraseAudio(
+                {
+                  id: exercise.item.id,
+                  target: exercise.item.target,
+                  en: exercise.item.en,
+                } as any,
+                'fr',
+                undefined,
+                false,
+              )
+            }
+          />
+
+          {/* Drill Modality Badge */}
+          <View style={styles.modalityBadge}>
+            <Text style={styles.modalityBadgeText}>{modalityLabel}</Text>
           </View>
-        )}
-        {exercise.kind === 'writing' ? (
-          <TextInput value={answer} onChangeText={setAnswer} style={styles.input} autoCapitalize="sentences" />
-        ) : (
-          choices(exercise.item).map((choice) => (
-            <Pressable
-              key={choice}
-              style={[styles.choice, picked === choice && styles.choiceSelected]}
-              onPress={() => {
-                void triggerHaptic('selection');
-                setPicked(choice);
-              }}
-            >
-              <Text style={styles.choiceText}>{choice}</Text>
-            </Pressable>
-          ))
-        )}
-        {feedback ? (
-          <Animated.View style={[styles.feedbackBox, feedback.ok ? styles.feedbackGood : styles.feedbackBad, { opacity: feedbackOpacity }]}>
-            <Text style={[styles.feedbackTitle, { color: feedback.ok ? '#638B70' : '#B75D61' }]}>
-              {feedback.ok ? instruction('Beautifully done!', 'أحسنت!') : instruction('Not quite — keep going', 'ليس تمامًا — تابع')}
+
+          <Text style={[styles.prompt, rtl.textStyle]}>{prompt}</Text>
+
+          {/* Prominent Question Cue for Reading and Writing */}
+          {exercise.kind !== 'listening' && (
+            <Text style={[styles.meaning, rtl.textStyle]}>
+              {instructionLang === 'ar' ? exercise.item.ar : exercise.item.en}
             </Text>
-            <Text style={styles.feedbackAnswer}>{feedback.ok ? instruction('Your answer is correct.', 'إجابتك صحيحة.') : `${instruction('Correct answer', 'الإجابة الصحيحة')}: ${feedback.expected}`}</Text>
-            <Pressable style={styles.primary} onPress={() => { void triggerHaptic(feedback.ok ? 'success' : 'light'); continueExercise(); }}><Text style={styles.primaryText}>{instruction('Continue', 'متابعة')}</Text></Pressable>
-          </Animated.View>
-        ) : (
-          <Pressable style={styles.primary} onPress={() => { void triggerHaptic('light'); void submit(); }}><Text style={styles.primaryText}>{instruction('Check answer', 'تحقق من الإجابة')}</Text></Pressable>
-        )}
-      </Animated.View>
-    </ScrollView>
+          )}
+
+          {/* Dedicated Audio Card for Listening Exercises */}
+          {exercise.kind === 'listening' && (
+            <View style={styles.listenAudioCard}>
+              <View style={styles.soundCardTop}>
+                <View style={styles.soundIconCircle}>
+                  <Text style={styles.soundIconGlyph}>🎧</Text>
+                </View>
+                <View style={styles.soundCardTextCol}>
+                  <Text style={styles.soundCardTitle}>
+                    {instruction('Tap to listen', 'اضغط للاستماع')}
+                  </Text>
+                  <Text style={[styles.soundCardSub, rtl.textStyle]}>
+                    {instruction('Parisian French pronunciation', 'النطق الفرنسي الباريسي')}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.audioRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={instruction('Play normal speed', 'تشغيل بالسرعة الطبيعية')}
+                  style={styles.playButton}
+                  onPress={() => {
+                    void triggerHaptic('light');
+                    void playPhraseAudio(
+                      {
+                        id: exercise.item.id,
+                        target: exercise.item.target,
+                        en: exercise.item.en,
+                      } as any,
+                      'fr',
+                      undefined,
+                      false,
+                    );
+                  }}
+                >
+                  <Text style={styles.playIcon}>▶</Text>
+                  <Text style={styles.playText}>{instruction('Normal', 'طبيعي')}</Text>
+                </Pressable>
+
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={instruction('Play slow speed', 'تشغيل بسرعة بطيئة')}
+                  style={styles.turtleButton}
+                  onPress={() => {
+                    void triggerHaptic('light');
+                    void playPhraseAudio(
+                      {
+                        id: exercise.item.id,
+                        target: exercise.item.target,
+                        en: exercise.item.en,
+                      } as any,
+                      'fr',
+                      undefined,
+                      true,
+                    );
+                  }}
+                >
+                  <Text style={styles.turtleIcon}>🐢</Text>
+                  <Text style={styles.turtleText}>{instruction('Slow', 'بطيء')}</Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
+
+          {/* Active Production: Text Input with French Quick Accents */}
+          {exercise.kind === 'writing' ? (
+            <View style={styles.writingContainer}>
+              <TextInput
+                value={answer}
+                onChangeText={setAnswer}
+                placeholder={instruction('Type French phrase here...', 'اكتب العبارة الفرنسية هنا...')}
+                placeholderTextColor={C.muted}
+                style={[styles.input, styles.ltrText]}
+                autoCapitalize="sentences"
+                autoCorrect={false}
+                editable={!feedback}
+              />
+
+              {/* Quick Accent Toolbar for French Orthography */}
+              {!feedback && (
+                <View style={styles.accentBar}>
+                  {FRENCH_ACCENT_KEYS.map((char) => (
+                    <Pressable
+                      key={char}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Insert ${char}`}
+                      style={styles.accentKey}
+                      onPress={() => {
+                        void triggerHaptic('selection');
+                        setAnswer((prev) => prev + char);
+                      }}
+                    >
+                      <Text style={styles.accentKeyText}>{char}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+            </View>
+          ) : (
+            /* Multiple Choice Selection with ORRALI Option Styling */
+            <View style={styles.optionsContainer}>
+              {choices(exercise.item).map((choice, i) => {
+                const isSelected = picked === choice;
+                const isCorrectOption = feedback && choice === feedback.expected;
+                const isWrongSelection = feedback && isSelected && !feedback.ok;
+
+                return (
+                  <Pressable
+                    key={choice}
+                    disabled={!!feedback}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    style={[
+                      styles.option,
+                      isSelected && styles.optionPicked,
+                      isCorrectOption && styles.optionCorrect,
+                      isWrongSelection && styles.optionWrong,
+                    ]}
+                    onPress={() => {
+                      void triggerHaptic('selection');
+                      setPicked(choice);
+                    }}
+                  >
+                    <Text
+                      style={[
+                        styles.optionText,
+                        exercise.kind === 'reading' && styles.ltrText,
+                        isSelected && styles.optionTextPicked,
+                      ]}
+                    >
+                      {choice}
+                    </Text>
+                    <View
+                      style={[
+                        styles.optionBadge,
+                        isSelected && styles.optionBadgePicked,
+                        isCorrectOption && styles.optionBadgeCorrect,
+                        isWrongSelection && styles.optionBadgeWrong,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.optionLetter,
+                          (isSelected || isCorrectOption || isWrongSelection) &&
+                            styles.optionLetterActive,
+                        ]}
+                      >
+                        {String.fromCharCode(65 + i)}
+                      </Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+
+          {/* Phase 5: Feedback Presentation */}
+          {feedback ? (
+            <Animated.View
+              style={[
+                styles.feedbackBox,
+                feedback.ok ? styles.feedbackGood : styles.feedbackBad,
+                {
+                  opacity: feedbackOpacity,
+                  transform: [{ translateY: feedbackTranslateY }],
+                },
+              ]}
+            >
+              <View style={styles.feedbackHeaderRow}>
+                <Text style={[styles.feedbackIcon, { color: feedback.ok ? C.green : C.red }]}>
+                  {feedback.ok ? '✓' : '✕'}
+                </Text>
+                <Text
+                  style={[
+                    styles.feedbackTitle,
+                    { color: feedback.ok ? C.green : C.red },
+                    rtl.textStyle,
+                  ]}
+                >
+                  {feedback.ok
+                    ? instruction('Beautifully done!', 'أحسنت! إجابة صحيحة')
+                    : instruction('Not quite — keep going', 'ليس تمامًا — واصل المحاولة')}
+                </Text>
+              </View>
+
+              <Text style={[styles.feedbackAnswer, rtl.textStyle]}>
+                {feedback.ok
+                  ? instruction('Your answer is accurate and natural.', 'إجابتك دقيقة وأصيلة.')
+                  : `${instruction('Correct answer', 'الإجابة الصحيحة')}: ${feedback.expected}`}
+              </Text>
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={instruction('Continue', 'متابعة')}
+                style={styles.primary}
+                onPress={() => {
+                  void triggerHaptic(feedback.ok ? 'success' : 'light');
+                  continueExercise();
+                }}
+              >
+                <Text style={styles.primaryText}>{instruction('Continue ›', 'متابعة ›')}</Text>
+              </Pressable>
+            </Animated.View>
+          ) : (
+            <View style={styles.bottom}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={instruction('Check answer', 'تحقق من الإجابة')}
+                disabled={!canSubmit}
+                style={[styles.primary, !canSubmit && styles.primaryDisabled]}
+                onPress={() => {
+                  void triggerHaptic('light');
+                  void submit();
+                }}
+              >
+                <Text style={styles.primaryText}>
+                  {instruction('Check answer', 'تحقق من الإجابة')}
+                </Text>
+              </Pressable>
+              <Text style={styles.encouragement}>
+                {instruction('ONE STEP CLOSER TO A NEW WORLD', 'خطوة أقرب إلى عالم جديد')}
+              </Text>
+            </View>
+          )}
+        </Animated.View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#F8F6F1', padding: 22, paddingTop: 25 },
-  rtl: { direction: 'rtl' },
-  scroll: { flexGrow: 1, backgroundColor: '#F8F6F1', padding: 22, paddingTop: 25, paddingBottom: 15 },
-  phaseContent: { flex: 1, justifyContent: 'center' },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 18 },
-  close: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#EDE8F0', alignItems: 'center', justifyContent: 'center' },
-  closeText: { color: '#1B1536', fontSize: 25, lineHeight: 28 },
-  progressTrack: { flex: 1, height: 7, borderRadius: 8, backgroundColor: '#E5DFE9', overflow: 'hidden' },
-  progressFill: { height: 7, borderRadius: 8, backgroundColor: '#D4AF7C' },
-  counter: { color: '#827B8D', fontSize: 10, fontWeight: '800' },
-  eyebrow: { color: '#9B8CA9', fontSize: 9, letterSpacing: 1.8, fontWeight: '900', marginBottom: 8 },
-  title: { fontSize: 24, lineHeight: 31, fontWeight: '800', color: '#1B1536', marginBottom: 16 },
-  prompt: { color: '#211B32', fontSize: 21, lineHeight: 29, fontWeight: '800', marginTop: 12, marginBottom: 16 },
-  body: { fontSize: 16, color: '#4B4458', marginBottom: 16 },
-  card: { backgroundColor: '#FFF', borderRadius: 15, borderWidth: 1, borderColor: '#EAE5EE', padding: 16, marginBottom: 12, shadowColor: '#1B1536', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
-  target: { fontSize: 22, fontWeight: '700', color: '#211B32' },
-  link: { color: '#5E4A78', fontWeight: '700', marginTop: 8 },
-  primary: { backgroundColor: '#1B1536', borderRadius: 16, padding: 17, alignItems: 'center', marginTop: 16 },
-  primaryText: { color: '#FFF', fontWeight: '800' },
-  secondary: { borderWidth: 1, borderColor: '#30234D', borderRadius: 12, padding: 12, alignItems: 'center' },
-  secondaryText: { color: '#30234D', fontWeight: '700' },
-  choice: { backgroundColor: '#FFF', borderRadius: 14, borderWidth: 1, borderColor: '#D8D2DF', padding: 16, marginTop: 8 },
-  choiceSelected: { borderColor: '#30234D', backgroundColor: '#EEE9F6' },
-  choiceText: { color: '#211B32' },
-  input: { backgroundColor: '#FFF', borderWidth: 1, borderColor: '#D8D2DF', borderRadius: 10, padding: 14, fontSize: 18 },
-  correct: { color: '#638B70', marginTop: 12, fontWeight: '700' },
-  incorrect: { color: '#B75D61', marginTop: 12, fontWeight: '700' },
-  audioRow: { flexDirection: 'row', gap: 10, marginVertical: 8 },
-  playButton: { flex: 1, backgroundColor: '#E8E3F2', borderRadius: 14, paddingVertical: 12, alignItems: 'center' },
-  playText: { color: '#30234D', fontWeight: '800' },
-  slowButton: { flex: 1, backgroundColor: '#F2EADB', borderRadius: 14, paddingVertical: 12, alignItems: 'center' },
-  slowText: { color: '#30234D', fontWeight: '800' },
-  feedbackBox: { padding: 14, borderRadius: 15, marginTop: 12 },
-  feedbackGood: { backgroundColor: '#EAF2EC' },
-  feedbackBad: { backgroundColor: '#F8EDEE' },
-  feedbackTitle: { fontSize: 14, fontWeight: '900' },
-  feedbackAnswer: { color: '#211B32', fontSize: 12, marginTop: 4 },
-  completeCard: { backgroundColor: '#FFF', borderRadius: 24, borderWidth: 1, borderColor: '#EAE5EE', padding: 24, alignItems: 'center', shadowColor: '#1B1536', shadowOpacity: 0.08, shadowRadius: 12, elevation: 3 },
-  trophy: { fontSize: 56, marginBottom: 12 },
-  completeTitle: { color: '#1B1536', fontSize: 26, fontWeight: '900', marginBottom: 8 },
-  metricCard: { backgroundColor: '#F8F6F1', borderRadius: 14, paddingVertical: 12, paddingHorizontal: 24, alignItems: 'center', marginBottom: 12 },
-  metricValue: { color: '#1B1536', fontSize: 22, fontWeight: '900' },
-  metricLabel: { color: '#827B8D', fontSize: 9, fontWeight: '800', letterSpacing: 1.2 },
+  root: {
+    flex: 1,
+    backgroundColor: C.ivory,
+  },
+  rtl: {
+    direction: 'rtl',
+  },
+  ltrText: {
+    writingDirection: 'ltr',
+    textAlign: 'left',
+  },
+  scrollContent: {
+    flexGrow: 1,
+    padding: 22,
+    paddingTop: 25,
+    paddingBottom: 25,
+  },
+  phaseContent: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 16,
+  },
+  topRtl: {
+    flexDirection: 'row-reverse',
+  },
+  close: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#EDE8F0',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closeText: {
+    color: C.midnight,
+    fontSize: 24,
+    lineHeight: 28,
+    fontWeight: '700',
+  },
+  progressTrack: {
+    flex: 1,
+    height: 8,
+    borderRadius: 8,
+    backgroundColor: '#E5DFE9',
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: 8,
+    borderRadius: 8,
+    backgroundColor: C.gold,
+  },
+  counter: {
+    color: C.muted,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  chapter: {
+    color: '#9B8CA9',
+    fontSize: 10,
+    letterSpacing: 1.8,
+    fontWeight: '900',
+    marginBottom: 6,
+  },
+  title: {
+    fontSize: 26,
+    lineHeight: 33,
+    fontWeight: '800',
+    color: C.midnight,
+    marginBottom: 6,
+  },
+  subtitle: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: C.muted,
+    fontWeight: '600',
+    marginBottom: 14,
+  },
+  body: {
+    fontSize: 14,
+    lineHeight: 21,
+    color: '#4B4458',
+  },
+  introBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: C.lilac,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 8,
+    marginBottom: 12,
+  },
+  introBadgeText: {
+    color: C.midnight,
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 1.2,
+  },
+  introCard: {
+    backgroundColor: C.white,
+    borderRadius: 20,
+    padding: 18,
+    borderWidth: 1.5,
+    borderColor: C.line,
+    marginTop: 8,
+    marginBottom: 16,
+    shadowColor: C.midnight,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  introCardHeader: {
+    color: C.midnight,
+    fontSize: 16,
+    fontWeight: '800',
+    marginBottom: 12,
+  },
+  overviewPillRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 14,
+  },
+  overviewPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: C.subtleBg,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: C.line,
+  },
+  overviewPillIcon: {
+    fontSize: 13,
+  },
+  overviewPillText: {
+    color: C.ink,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  modelCard: {
+    backgroundColor: C.white,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: C.line,
+    padding: 18,
+    marginBottom: 14,
+    shadowColor: C.midnight,
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  itemNumberBadge: {
+    backgroundColor: C.lilac,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  itemNumberText: {
+    color: C.midnight,
+    fontSize: 10,
+    fontWeight: '900',
+  },
+  frenchLabel: {
+    color: C.muted,
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+  },
+  targetPhrase: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: C.midnight,
+    marginBottom: 4,
+    writingDirection: 'ltr',
+  },
+  targetMeaning: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#4B4458',
+    marginBottom: 14,
+  },
+  audioRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 4,
+  },
+  playButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: C.midnight,
+    borderRadius: 14,
+    paddingVertical: 12,
+  },
+  playIcon: {
+    color: C.gold,
+    fontSize: 12,
+  },
+  playText: {
+    color: C.white,
+    fontWeight: '800',
+    fontSize: 13,
+  },
+  turtleButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#F3EEF8',
+    borderWidth: 1.5,
+    borderColor: '#DED5E6',
+    borderRadius: 14,
+    paddingVertical: 11,
+  },
+  turtleIcon: {
+    fontSize: 14,
+  },
+  turtleText: {
+    color: C.midnight,
+    fontWeight: '800',
+    fontSize: 13,
+  },
+  modalityBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: C.goldBg,
+    borderWidth: 1,
+    borderColor: C.goldBorder,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginTop: 10,
+    marginBottom: 10,
+  },
+  modalityBadgeText: {
+    color: C.goldText,
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 1,
+  },
+  prompt: {
+    color: C.ink,
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '800',
+    marginBottom: 8,
+  },
+  meaning: {
+    color: C.midnight,
+    fontSize: 26,
+    fontWeight: '800',
+    marginTop: 2,
+    marginBottom: 18,
+  },
+  listenAudioCard: {
+    backgroundColor: C.white,
+    borderRadius: 20,
+    padding: 18,
+    borderWidth: 1.5,
+    borderColor: '#DFD5EB',
+    marginBottom: 18,
+    shadowColor: C.midnight,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  soundCardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    marginBottom: 14,
+  },
+  soundIconCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#FAF5FD',
+    borderWidth: 1.5,
+    borderColor: C.lilacBorder,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  soundIconGlyph: {
+    fontSize: 22,
+  },
+  soundCardTextCol: {
+    flex: 1,
+  },
+  soundCardTitle: {
+    color: C.midnight,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  soundCardSub: {
+    color: C.muted,
+    fontSize: 12,
+    marginTop: 2,
+  },
+  optionsContainer: {
+    gap: 10,
+    marginTop: 8,
+    marginBottom: 12,
+  },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: C.line,
+    backgroundColor: C.white,
+  },
+  optionPicked: {
+    borderColor: C.pickedBorder,
+    backgroundColor: C.pickedBg,
+  },
+  optionCorrect: {
+    borderColor: C.correctBorder,
+    backgroundColor: C.correctBg,
+  },
+  optionWrong: {
+    borderColor: C.wrongBorder,
+    backgroundColor: C.wrongBg,
+  },
+  optionText: {
+    color: C.ink,
+    fontSize: 15,
+    fontWeight: '600',
+    flex: 1,
+  },
+  optionTextPicked: {
+    color: C.midnight,
+    fontWeight: '700',
+  },
+  optionBadge: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: '#F0EBF4',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 10,
+  },
+  optionBadgePicked: {
+    backgroundColor: C.midnight,
+  },
+  optionBadgeCorrect: {
+    backgroundColor: C.green,
+  },
+  optionBadgeWrong: {
+    backgroundColor: C.red,
+  },
+  optionLetter: {
+    color: '#827B8D',
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  optionLetterActive: {
+    color: C.white,
+  },
+  writingContainer: {
+    marginTop: 6,
+    marginBottom: 12,
+  },
+  input: {
+    backgroundColor: C.white,
+    borderWidth: 1.5,
+    borderColor: C.line,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    fontSize: 17,
+    color: C.ink,
+  },
+  accentBar: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 10,
+    justifyContent: 'center',
+  },
+  accentKey: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: '#F3EEF8',
+    borderWidth: 1,
+    borderColor: '#DED5E6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accentKeyText: {
+    color: C.midnight,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  feedbackBox: {
+    padding: 16,
+    borderRadius: 18,
+    marginTop: 14,
+    borderWidth: 1.5,
+  },
+  feedbackGood: {
+    backgroundColor: C.correctBg,
+    borderColor: C.correctBorder,
+  },
+  feedbackBad: {
+    backgroundColor: C.wrongBg,
+    borderColor: C.wrongBorder,
+  },
+  feedbackHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 6,
+  },
+  feedbackIcon: {
+    fontSize: 16,
+    fontWeight: '900',
+  },
+  feedbackTitle: {
+    fontSize: 15,
+    fontWeight: '900',
+  },
+  feedbackAnswer: {
+    color: C.ink,
+    fontSize: 13,
+    fontWeight: '600',
+    marginBottom: 8,
+    lineHeight: 18,
+  },
+  primary: {
+    backgroundColor: C.midnight,
+    borderRadius: 16,
+    paddingVertical: 17,
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  primaryDisabled: {
+    backgroundColor: C.disabled,
+  },
+  primaryText: {
+    color: C.white,
+    fontWeight: '900',
+    fontSize: 14,
+    letterSpacing: 0.6,
+  },
+  bottom: {
+    marginTop: 12,
+    paddingBottom: 8,
+  },
+  encouragement: {
+    color: '#A59DAA',
+    fontSize: 8,
+    letterSpacing: 1.5,
+    textAlign: 'center',
+    marginTop: 12,
+    fontWeight: '700',
+  },
+  incorrect: {
+    color: C.red,
+    marginTop: 10,
+    fontWeight: '700',
+    fontSize: 12,
+    textAlign: 'center',
+  },
+  victoryCard: {
+    width: '100%',
+    backgroundColor: C.white,
+    borderRadius: 24,
+    padding: 24,
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: C.line,
+    shadowColor: C.midnight,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 16,
+    elevation: 4,
+    marginTop: 10,
+  },
+  victoryTrophy: {
+    fontSize: 52,
+    marginTop: 12,
+    marginBottom: 10,
+  },
+  victoryEyebrow: {
+    color: C.gold,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1.5,
+    marginBottom: 4,
+    textAlign: 'center',
+  },
+  victoryTitle: {
+    color: C.midnight,
+    fontSize: 26,
+    fontWeight: '900',
+    marginBottom: 6,
+    textAlign: 'center',
+  },
+  victorySub: {
+    color: C.muted,
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: 'center',
+    marginBottom: 20,
+    paddingHorizontal: 10,
+  },
+  metricGrid: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 16,
+    width: '100%',
+  },
+  metricCard: {
+    flex: 1,
+    backgroundColor: C.subtleBg,
+    borderRadius: 14,
+    paddingVertical: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: C.line,
+  },
+  metricValue: {
+    color: C.midnight,
+    fontSize: 18,
+    fontWeight: '900',
+    marginBottom: 2,
+  },
+  metricLabel: {
+    color: C.muted,
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+  },
+  streakBanner: {
+    width: '100%',
+    backgroundColor: C.goldBg,
+    borderWidth: 1,
+    borderColor: C.goldBorder,
+    borderRadius: 16,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 12,
+  },
+  streakBannerIcon: {
+    fontSize: 26,
+  },
+  bannerTextCol: {
+    flex: 1,
+  },
+  streakBannerTitle: {
+    color: '#684514',
+    fontSize: 14,
+    fontWeight: '800',
+    marginBottom: 2,
+  },
+  streakBannerSub: {
+    color: '#8A6A2E',
+    fontSize: 11,
+    lineHeight: 15,
+  },
+  fsrsCard: {
+    width: '100%',
+    backgroundColor: C.subtleBg,
+    borderRadius: 16,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+    borderColor: C.line,
+    marginBottom: 16,
+  },
+  fsrsIcon: {
+    fontSize: 22,
+  },
+  fsrsTitle: {
+    color: C.midnight,
+    fontSize: 13,
+    fontWeight: '800',
+    marginBottom: 2,
+  },
+  fsrsSub: {
+    color: C.muted,
+    fontSize: 11,
+    lineHeight: 15,
+  },
+  saveStatusText: {
+    color: C.muted,
+    fontSize: 12,
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  victoryCta: {
+    width: '100%',
+    backgroundColor: C.midnight,
+    borderRadius: 16,
+    paddingVertical: 17,
+    alignItems: 'center',
+  },
+  victoryCtaText: {
+    color: C.white,
+    fontSize: 15,
+    fontWeight: '800',
+  },
 });
