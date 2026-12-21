@@ -100,6 +100,8 @@ For the 100-item Phase 1 beginner slice, the pilot must administer:
 3. **Delayed Recall:** A 20-item spaced diagnostic administered 72 hours post-lesson.
 4. **Transfer Assessment:** A 10-item diagnostic applying the vocabulary in novel syntactic frames.
 
+These are the canonical exploratory-pilot counts. There is no separate baseline or assessment count in the protocol/checklist; the pilot report must name all four instruments with these counts.
+
 ### 4.4 Statistical Reporting Criteria
 The pilot study must generate an `educational_pilot_report.json` containing:
 - **Normalized Learning Gain ($g$):** Calculated via Hake's formula: $g = \frac{S_{\text{post}} - S_{\text{pre}}}{100 - S_{\text{pre}}}$. The report must publish the mean, median, and standard deviation of $g$ across the cohort.

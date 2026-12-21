@@ -7,6 +7,7 @@ import {
   LearningEventFilter,
   LearningEventsSummary,
   ExerciseKind,
+  EventValidity,
 } from './types';
 
 export interface EventPersistenceHandler {
@@ -29,6 +30,8 @@ export function getEventPersistenceHandler(): EventPersistenceHandler | null {
 
 export interface CreateLearningEventParams {
   id?: string;
+  sessionId?: string;
+  eventValidity?: EventValidity;
   languageId: LangCode;
   activityId: LearningActivityKind;
   objectiveIds?: string[];
@@ -204,6 +207,14 @@ export function createLearningEvent(params: CreateLearningEventParams): Learning
 
   return {
     id,
+    sessionId: params.sessionId ?? 'legacy-unidentified',
+    eventValidity:
+      params.eventValidity ??
+      (params.result === 'correct'
+        ? 'valid_correct'
+        : params.result === 'incorrect'
+          ? 'valid_incorrect'
+          : 'invalid_exercise'),
     languageId: params.languageId,
     activityId: params.activityId,
     objectiveIds: params.objectiveIds ?? [],

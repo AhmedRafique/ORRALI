@@ -28,6 +28,8 @@ export async function getDb(): Promise<SQLite.SQLiteDatabase | null> {
           CREATE INDEX IF NOT EXISTS idx_attempts_course_item ON exercise_attempts (course_code, item_id);
           CREATE TABLE IF NOT EXISTS learning_events (
             id TEXT PRIMARY KEY,
+            session_id TEXT NOT NULL DEFAULT 'legacy-unidentified',
+            event_validity TEXT NOT NULL DEFAULT 'invalid_exercise',
             language_id TEXT NOT NULL,
             activity_id TEXT NOT NULL,
             objective_ids TEXT NOT NULL,
@@ -46,6 +48,12 @@ export async function getDb(): Promise<SQLite.SQLiteDatabase | null> {
           CREATE INDEX IF NOT EXISTS idx_learning_events_activity ON learning_events (activity_id);
           CREATE INDEX IF NOT EXISTS idx_learning_events_error_cat ON learning_events (error_category);
         `);
+        try {
+          await db.execAsync("ALTER TABLE learning_events ADD COLUMN session_id TEXT NOT NULL DEFAULT 'legacy-unidentified';");
+        } catch {}
+        try {
+          await db.execAsync("ALTER TABLE learning_events ADD COLUMN event_validity TEXT NOT NULL DEFAULT 'invalid_exercise';");
+        } catch {}
         dbInstance = db;
         return db;
       } catch (err) {
@@ -184,10 +192,12 @@ export async function recordLearningEventToDb(event: LearningEvent): Promise<boo
     if (!db) return false;
     await db.runAsync(
       `INSERT OR REPLACE INTO learning_events (
-        id, language_id, activity_id, objective_ids, result, score, difficulty,
+        id, session_id, event_validity, language_id, activity_id, objective_ids, result, score, difficulty,
         duration_ms, hints_used, attempts_count, confidence, error_category, payload, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
       event.id,
+      event.sessionId,
+      event.eventValidity,
       event.languageId,
       event.activityId,
       JSON.stringify(event.objectiveIds),
@@ -218,10 +228,12 @@ export async function recordLearningEventsBatchToDb(events: LearningEvent[]): Pr
       for (const event of events) {
         await db.runAsync(
           `INSERT OR REPLACE INTO learning_events (
-            id, language_id, activity_id, objective_ids, result, score, difficulty,
+            id, session_id, event_validity, language_id, activity_id, objective_ids, result, score, difficulty,
             duration_ms, hints_used, attempts_count, confidence, error_category, payload, created_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
           event.id,
+          event.sessionId,
+          event.eventValidity,
           event.languageId,
           event.activityId,
           JSON.stringify(event.objectiveIds),
@@ -309,6 +321,8 @@ export async function queryLearningEventsFromDb(filter: LearningEventFilter = {}
 
       events.push({
         id: r.id,
+        sessionId: r.session_id ?? 'legacy-unidentified',
+        eventValidity: r.event_validity ?? 'invalid_exercise',
         languageId: r.language_id,
         activityId: r.activity_id,
         objectiveIds,

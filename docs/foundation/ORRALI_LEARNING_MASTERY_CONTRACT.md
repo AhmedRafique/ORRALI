@@ -58,6 +58,10 @@ export type ErrorCategory =
 export interface LearningEvent {
   /** Unique UUID v4 for the event */
   id: string;
+  /** Stable identity for one deterministic learning session */
+  sessionId: string;
+  /** Pedagogical/behavioral validity classification */
+  eventValidity: EventValidity;
   /** Epoch timestamp in milliseconds */
   timestamp: number;
   /** Calendar day key in YYYY-MM-DD format */
@@ -82,6 +86,14 @@ export interface LearningEvent {
   speechConfidence?: number;
 }
 ```
+
+### 2.1 Session identity and lifecycle
+
+- A session is an explicit learner journey/workout opened by a session-start action and identified by `sessionId`; elapsed time and calendar-day changes alone do not split or merge sessions.
+- The canonical session ID is `scope:startTimestamp:nonce` (for example `fr-beginner-unit1:1735689600000:a1b2`). The scope identifies the journey/workout, timestamp identifies the start, and nonce prevents concurrent/restarted journeys in the same millisecond from collapsing.
+- A running session remains the same across app suspend/resume and app restart if and only if the saved in-progress journey is resumed explicitly. Reopening or starting the journey after explicit exit/complete creates a new session ID.
+- Two sessions are distinct for forgetting confirmation and spacing if their `sessionId` values differ. Same-session repeats never confirm forgetting, even across clock/calendar boundaries if the session remains explicitly active.
+- Events created before `sessionId` was introduced are compatibility events: they persist with `sessionId: legacy-unidentified` and are excluded from cross-session confirmation/restoration until migrated with a trustworthy session identity.
 
 ---
 
@@ -204,6 +216,8 @@ To ensure consistency across the pedagogical state machine, the lifecycle of the
    - **Original delayed-recall rule:** Mastered restoration still requires a successful recall on a different calendar day and at least 48 elapsed hours after the item’s first introduction. An item introduced less than 48 hours before restoration cannot be restored to Mastered until that rule is satisfied.
    - **Previous peak:** restore a previously Mastered item to Mastered only after both restoration recalls and the Proficient criteria are satisfied. A previously Proficient item is restored to Proficient, not Mastered. Other states follow their normal state-machine transitions.
    - **New failure:** a `valid_incorrect` during restoration resets restoration-success count to zero and is transient unless confirmed by a failure in a separate session. Once confirmed, apply the normal one-state demotion for the current state (for example, Developing -> Practicing), and restart restoration only after the learner returns to an eligible state.
+
+   **Complete Mastered restoration invariant:** returning a previously Mastered item to Mastered requires a complete post-lapse Mastered evidence epoch, not merely the two restoration recalls. In that epoch it must have at least three successful retrievals spanning at least two calendar days, at least one success at least 48 elapsed hours after introduction and on a different calendar day, the canonical Proficient two-modality/80% evidence, and zero unverified lapse flags. The two restoration successes may contribute to but cannot replace these requirements. The evidence epoch resets at confirmed forgetting.
 
 ---
 

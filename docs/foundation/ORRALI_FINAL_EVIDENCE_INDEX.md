@@ -23,10 +23,13 @@ The following commands were executed sequentially on the repository to verify co
 | **C7** | `git grep -i "useRtl" src/screens/` | `0 (none)` | 0 imports of `useRtl` across UI screens. RTL layout is disconnected. |
 
 ### 1.2 Current Repository and CI Verification
-- **Repository base HEAD for this evidence pass:** `7eb7c3041cc8061e2b4be4a47c6857cfc1352dd0`.
+- **Repository audit base HEAD:** `6e6c1bf5399e2c8a5c2e41efd2af28a64096ca1f`.
+- **Implementation pass:** final implementation commit and CI cannot be predicted or self-referenced in this file; the final report records the immutable commit and the workflow for that commit.
 - **Working-tree receipt:** The documentation pass must not claim a clean tree unless `git status --porcelain` is executed and recorded after all edits and the correction commit.
 - **CI for base HEAD `7eb7c30`:** [Run #146, “Build Android APK”](https://github.com/AhmedRafique/ORRALI/actions/runs/50659102020) — API-reported `completed` / `success` for workflow `.github/workflows/build-android.yml`.
 - **CI for determinism pass HEAD `c5165bf1ea77673b7d687fb784cf3f108fbba2a5`:** [Run #147, “Build Android APK”](https://github.com/AhmedRafique/ORRALI/actions/runs/50660540150) — API-reported `completed` / `success` for workflow `.github/workflows/build-android.yml`.
+- **Android local build status:** local Gradle wrapper release build could not start because configured `JAVA_HOME` was invalid; retry with available Java 8 reached Gradle distribution download but failed TLS/PKIX certificate validation. This is not a build success.
+- **EAS APK/AAB status:** preview and production submissions both failed before remote build because no Expo account/`EXPO_TOKEN` was available. No APK/AAB artifact or physical-device verification is claimed.
 - **Historical CI:** [Run #145](https://github.com/AhmedRafique/ORRALI/actions/runs/50655926399) is retained as historical evidence for `b9cb325`, and [Run #143](https://github.com/AhmedRafique/ORRALI/actions/runs/50652924657) is historical only; neither is evidence for the new correction pass.
 - **Self-reference limitation:** a commit cannot contain the SHA of a later commit that adds/changes that commit’s evidence text. The pass commit SHA above is reported outside this file and its CI is recorded after completion; documentation cannot predict or contain an immutable fixed-point of a commit that self-references its own final hash.
 

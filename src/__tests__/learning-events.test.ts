@@ -20,6 +20,18 @@ describe('Standardized Learning Events & Telemetry Engine (TDD)', () => {
   });
 
   describe('1. Standardized Event Creation & Validation', () => {
+    it('preserves explicit session identity and validity', () => {
+      const evt = createLearningEvent({
+        sessionId: 'fr-beginner-unit1:1:abc',
+        eventValidity: 'valid_correct',
+        languageId: 'fr',
+        activityId: 'lesson',
+        result: 'correct',
+      });
+      assert.equal(evt.sessionId, 'fr-beginner-unit1:1:abc');
+      assert.equal(evt.eventValidity, 'valid_correct');
+    });
+
     it('creates an event with auto-generated ID, timestamp, and default values', () => {
       const evt = createLearningEvent({
         languageId: 'fr',

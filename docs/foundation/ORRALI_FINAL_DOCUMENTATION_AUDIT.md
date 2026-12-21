@@ -19,14 +19,15 @@ This report does not grant approval and does not authorize Phase 1 implementatio
 
 ## B. Repository Snapshot
 
-- **Audit base HEAD:** `c5165bf1ea77673b7d687fb784cf3f108fbba2a5`
+- **Audit base HEAD:** `6e6c1bf5399e2c8a5c2e41efd2af28a64096ca1f`
+- **Final implementation pass:** the implementation commit and its workflow are recorded externally in the final closure report; a commit cannot contain its own immutable SHA.
 - **This correction commit:** SHA cannot be self-referenced by a commit containing this audit; it is reported outside the repository in the final closure report.
 - **Branch:** `main`
 - **Active Package Version:** `10.1.6`
 - **Active Android versionCode:** `33`
 - **Proposed Clean Baseline:** `0.0.1` (Android versionCode `34`)
 - **Working Tree:** Clean receipt is recorded only after post-edit `git status --porcelain` verification.
-- **Changed-file count:** The pass changes 4 foundation documents: mastery contract, transition table, this audit, and the evidence index.
+- **Current pass changed-file count:** to be computed exactly from `git diff --name-only` plus untracked implementation files before commit.
 
 ---
 
@@ -43,7 +44,7 @@ This report does not grant approval and does not authorize Phase 1 implementatio
 | **F-07** | High | `ORRALI_LEARNING_VALIDATION_PROTOCOL.md` | Conflicting 48h/7d vs 72h retention testing intervals. | Unified protocol to a single 72-hour delayed recall checkpoint for the pilot. Separated exploratory pilot from confirmatory study power analysis. | **DOCUMENTATION RESOLVED** |
 | **F-08** | Medium | `ORRALI_FINAL_EVIDENCE_INDEX.md` | Ambiguous command execution snapshot. | Segregated historical Phase 0 snapshot executions (`3409e00`) from current CI integration checks (`fcc8240`). | **DOCUMENTATION RESOLVED** |
 | **F-09** | Critical | `ORRALI_LEARNING_MASTERY_CONTRACT.md` | `isCorrect: boolean` could not distinguish introductions or invalid exercises from learning failures. | Replaced `isCorrect` with `EventValidity` schema (`valid_intro`, `valid_correct`, `valid_incorrect`, `sensor_noise`, `invalid_exercise`, `suspected_farming`, `duplicate_event`). | **DOCUMENTATION RESOLVED** |
-| **F-10** | High | `ORRALI_MASTERY_TRANSITION_TABLE.md` | Contradiction between transition table and mastery contract. | Unified the matrix across both documents; the complete transition matrix contains 24 rows after the deterministic restoration rows. | **DOCUMENTATION RESOLVED** |
+| **F-10** | High | `ORRALI_MASTERY_TRANSITION_TABLE.md` | Contradiction between transition table and mastery contract. | Unified the matrix across both documents; the complete transition matrix contains 26 rows. | **DOCUMENTATION RESOLVED** |
 | **F-11** | Critical | `ORRALI_MASTERY_TRANSITION_TABLE.md` | Single failure in `practicing` or `developing` states immediately demoted mastery without confirmation. | Applied transient slip rules to all learning states. 1st fail flags item; demotion requires distinct session confirmation. Defined explicit restoration lifecycle. | **DOCUMENTATION RESOLVED** |
 
 ---

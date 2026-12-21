@@ -208,6 +208,18 @@ export interface Progress {
   learnerMode?: 'kid' | 'adult_pro' | 'standard';
   instructionLanguage?: 'en' | 'ar';
   completedMissions?: Record<string, number>;
+  verticalSliceFrenchUnit1?: {
+    revision: 1;
+    sessionId: string;
+    phase: 'intro' | 'model' | 'retrieval' | 'feedback' | 'complete';
+    completedItemIds: string[];
+    mastery: Record<string, 'introduced' | 'practicing' | 'developing' | 'proficient' | 'mastered'>;
+    dueAt: Record<string, number>;
+    evidenceEpoch: number;
+    evidence: Array<{ itemId: string; modality: string; correct: boolean; at: number; sessionId: string; introAt: number }>;
+    lapseFlags: number;
+    updatedAt: number;
+  };
 }
 
 export type LearningActivityKind =
@@ -233,6 +245,15 @@ export type LearningEventResult =
   | 'abandoned'
   | 'hint_used';
 
+export type EventValidity =
+  | 'valid_intro'
+  | 'valid_correct'
+  | 'valid_incorrect'
+  | 'invalid_exercise'
+  | 'sensor_noise'
+  | 'suspected_farming'
+  | 'duplicate_event';
+
 export type LearningErrorCategory =
   | 'vocabulary'
   | 'grammar'
@@ -247,6 +268,8 @@ export type LearningErrorCategory =
 
 export interface LearningEvent {
   id: string;
+  sessionId: string;
+  eventValidity: EventValidity;
   languageId: LangCode;
   activityId: LearningActivityKind;
   objectiveIds: string[];

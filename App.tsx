@@ -13,6 +13,7 @@ import { courses, allCourses } from './src/content';
 import HomeScreen from './src/screens/HomeScreen';
 import PracticeScreen from './src/screens/PracticeScreen';
 import LessonScreen from './src/screens/LessonScreen';
+import FrenchUnit1VerticalSliceScreen from './src/screens/verticalSlice/FrenchUnit1VerticalSliceScreen';
 import ProgressScreen from './src/screens/ProgressScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import OnboardingModal from './src/screens/OnboardingModal';
@@ -89,6 +90,7 @@ export default function App() {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [code, setCode] = useState<LangCode>('fr');
   const [session, setSession] = useState<Session>(null);
+  const [isFrenchUnit1VerticalSliceOpen, setIsFrenchUnit1VerticalSliceOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('home');
   const [themeMode, setThemeMode] = useState<ThemeMode>('light');
   const [isPlacementOpen, setIsPlacementOpen] = useState(false);
@@ -796,6 +798,10 @@ export default function App() {
   const startLesson = (id: string) => {
     const lesson = course.lessons.find((item) => item.id === id);
     if (!lesson) return;
+    if (course.code === 'fr' && id === 'fr-1') {
+      setIsFrenchUnit1VerticalSliceOpen(true);
+      return;
+    }
 
     // Check if there is an in-progress checkpoint for this lesson
     const cp = progress?.checkpoints?.[id];
@@ -811,7 +817,17 @@ export default function App() {
     <ErrorBoundary>
       <SafeAreaView style={[s.root, { backgroundColor: theme.ivory }]}>
         <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
-      {session ? (
+      {isFrenchUnit1VerticalSliceOpen ? (
+        <FrenchUnit1VerticalSliceScreen
+          instructionLang={uiLang}
+          savedProgress={progress?.verticalSliceFrenchUnit1}
+          onSave={(savedProgress) => {
+            const current = progress ?? emptyProgress();
+            updateProgress({ ...current, verticalSliceFrenchUnit1: savedProgress });
+          }}
+          onExit={() => setIsFrenchUnit1VerticalSliceOpen(false)}
+        />
+      ) : session ? (
         <LessonScreen
           course={course}
           title={session.title}
