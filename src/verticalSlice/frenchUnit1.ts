@@ -14,6 +14,17 @@ export const FRENCH_UNIT1_ITEMS: VerticalItem[] = [
   { id: 'fr-vs-6', target: 'Comment ça va ?', en: 'How are you?', ar: 'كيف حالك؟' },
 ];
 
+export function toCompanionExerciseKind(kind: 'listening' | 'reading' | 'writing'): 'listen' | 'choice' | 'type' {
+  if (kind === 'listening') return 'listen';
+  if (kind === 'reading') return 'choice';
+  return 'type';
+}
+
+export function verticalExerciseProgress(index: number, total: number, includesFeedback = false): number {
+  if (total <= 0) return 0;
+  return Math.max(0, Math.min(1, (index + (includesFeedback ? 1 : 0)) / total));
+}
+
 export type ProficientEvidence = {
   itemId: string;
   correct: number;

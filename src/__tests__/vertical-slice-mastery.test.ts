@@ -13,6 +13,8 @@ import {
   localCalendarDayKey,
   introduceItemsAtModel,
   restoreVerticalSliceState,
+  toCompanionExerciseKind,
+  verticalExerciseProgress,
 } from '../verticalSlice/frenchUnit1';
 
 describe('French Unit 1 vertical slice mastery', () => {
@@ -191,5 +193,17 @@ describe('French Unit 1 vertical slice mastery', () => {
     const instant = Date.UTC(2026, 0, 1, 1, 0);
     assert.equal(localCalendarDayKey(instant, 0), '2026-01-01');
     assert.equal(localCalendarDayKey(instant, -300), '2025-12-31');
+  });
+
+  it('maps vertical exercise kinds to the shared companion exercise kinds', () => {
+    assert.equal(toCompanionExerciseKind('listening'), 'listen');
+    assert.equal(toCompanionExerciseKind('reading'), 'choice');
+    assert.equal(toCompanionExerciseKind('writing'), 'type');
+  });
+
+  it('calculates bounded standard-style vertical exercise progress', () => {
+    assert.equal(verticalExerciseProgress(0, 18, false), 0);
+    assert.equal(verticalExerciseProgress(7, 18, true), 8 / 18);
+    assert.equal(verticalExerciseProgress(99, 18, false), 1);
   });
 });
