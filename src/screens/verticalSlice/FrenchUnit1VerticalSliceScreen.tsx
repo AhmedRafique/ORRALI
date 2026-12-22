@@ -21,6 +21,7 @@ import QuestionCompanion from '../../personas/QuestionCompanion';
 import { useTheme } from '../../theme/ThemeContext';
 import { useMotion } from '../../animation/AnimationContext';
 import { useMascot } from '../../personas/MascotContext';
+import { LIGHT_THEME } from '../../theme';
 import {
   FRENCH_UNIT1_ITEMS,
   hasCompleteMasteredEvidence,
@@ -36,32 +37,7 @@ import {
   verticalExerciseProgress,
 } from '../../verticalSlice/frenchUnit1';
 
-const C = {
-  midnight: '#1B1536',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  line: '#E6E0EB',
-  white: '#FFFFFF',
-  green: '#638B70',
-  red: '#B75D61',
-  lilac: '#EEE9F6',
-  lilacBorder: '#D2BFE8',
-  darkLilac: '#5E4A78',
-  pickedBg: '#F0EBF7',
-  pickedBorder: '#9A83B4',
-  correctBg: '#EAF2EC',
-  correctBorder: '#638B70',
-  wrongBg: '#F8EDEE',
-  wrongBorder: '#B75D61',
-  disabled: '#BDB7C5',
-  cardBg: '#FFFFFF',
-  goldBg: '#FAF5ED',
-  goldBorder: '#E8D5B7',
-  goldText: '#886230',
-  subtleBg: '#FAF8FC',
-};
+const C = LIGHT_THEME;
 
 type Saved = NonNullable<Progress['verticalSliceFrenchUnit1']>;
 
@@ -97,6 +73,7 @@ export default function FrenchUnit1VerticalSliceScreen({
   const { palette } = useTheme();
   const { reducedMotion } = useMotion();
   const { activeMascotId } = useMascot();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const rtl = resolveRtlLayout(instructionLang);
   const isRtl = rtl.direction === 'rtl';
   const recoveredState = restoreVerticalSliceState(savedProgress, 18);
@@ -512,6 +489,7 @@ export default function FrenchUnit1VerticalSliceScreen({
               characterIndex={0}
               lessonInteraction
               preferredMascotId={activeMascotId}
+              reducedMotion={reducedMotion}
               onPress={() =>
                 void playPhraseAudio(
                   {
@@ -630,6 +608,7 @@ export default function FrenchUnit1VerticalSliceScreen({
               characterIndex={1}
               lessonInteraction
               preferredMascotId={activeMascotId}
+              reducedMotion={reducedMotion}
               onPress={() =>
                 void playPhraseAudio(
                   {
@@ -759,6 +738,7 @@ export default function FrenchUnit1VerticalSliceScreen({
               comboCount={5}
               lessonInteraction
               preferredMascotId={activeMascotId}
+              reducedMotion={reducedMotion}
             />
 
             <Text style={styles.victoryTrophy}>🏆</Text>
@@ -896,6 +876,7 @@ export default function FrenchUnit1VerticalSliceScreen({
             comboCount={comboCount}
             lessonInteraction
             preferredMascotId={activeMascotId}
+            reducedMotion={reducedMotion}
             onPress={() =>
               void playPhraseAudio(
                 {
@@ -1155,11 +1136,35 @@ export default function FrenchUnit1VerticalSliceScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: C.ivory,
-  },
+const createStyles = (palette: any) => {
+  const isDark = Boolean(palette?.isDark);
+  const C = {
+    ...palette,
+    midnight: palette?.primary ?? '#1B1536',
+    white: palette?.card ?? '#FFFFFF',
+    line: palette?.border ?? '#E6E0EB',
+    ivory: palette?.background ?? '#F8F6F1',
+    ink: palette?.textPrimary ?? '#211B32',
+    muted: palette?.textSecondary ?? '#827B8D',
+    gold: palette?.progressFill ?? '#D4AF7C',
+    subtleBg: palette?.elevatedSurface ?? (isDark ? '#1C1833' : '#FAF8FC'),
+    lilac: palette?.elevatedSurface ?? (isDark ? '#262142' : '#EEE9F6'),
+    pickedBg: isDark ? '#261F3D' : '#F0EBF7',
+    pickedBorder: isDark ? '#BBA8D4' : '#9A83B4',
+    correctBg: isDark ? '#152C21' : '#EAF2EC',
+    correctBorder: palette?.success ?? '#638B70',
+    wrongBg: isDark ? '#33171B' : '#F8EDEE',
+    wrongBorder: palette?.error ?? '#B75D61',
+    goldBg: isDark ? '#2B1E0C' : '#FAF5ED',
+    goldBorder: isDark ? '#543C1B' : '#E8D5B7',
+    goldText: isDark ? '#ECC78B' : '#886230',
+  };
+
+  return StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: C.ivory,
+    },
   rtl: {
     direction: 'rtl',
   },
@@ -1784,3 +1789,4 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
 });
+};

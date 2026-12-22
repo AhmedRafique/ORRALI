@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { triggerHaptic } from '../sensory';
 import { Course, Exercise, GrammarCapsule, LangCode, Progress, RoleplayScenario } from '../types';
@@ -33,22 +33,12 @@ import { MasterDiplomaCertificate } from '../milestones/certification';
 import { MissionScoreBreakdown } from '../missions/types';
 import { WritingCorrectionResult } from '../writing/types';
 import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette, LIGHT_THEME } from '../theme';
 
 const C = {
-  midnight: '#1B1536',
-  purple: '#30234D',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  sage: '#A7C4B0',
-  ink: '#211B32',
-  muted: '#827B8D',
-  line: '#EAE5EE',
-  white: '#FFFFFF',
-  lilac: '#EEE9F6',
-  green: '#638B70',
-  red: '#B75D61',
-  cardBg: '#FFFFFF',
-  cardBorder: '#E6E0EB',
+  ...LIGHT_THEME,
+  cardBg: LIGHT_THEME.card,
+  cardBorder: LIGHT_THEME.border,
 };
 
 interface Props {
@@ -99,6 +89,7 @@ export default function PracticeScreen({
   onAwardCertificate,
 }: Props) {
   const { palette } = useTheme();
+  const s = useMemo(() => createStyles(palette), [palette]);
   // Modal states
   const [isTutorOpen, setIsTutorOpen] = useState(false);
   const [isClinicOpen, setIsClinicOpen] = useState(false);
@@ -267,11 +258,11 @@ export default function PracticeScreen({
           >
             <View style={s.cardTop}>
               <Text style={s.cardIcon}>🎯</Text>
-              <View style={[s.badgePill, { backgroundColor: C.gold }]}>
-                <Text style={[s.badgeText, { color: C.midnight }]}>SIGNATURE</Text>
+              <View style={[s.badgePill, { backgroundColor: palette.gold }]}>
+                <Text style={[s.badgeText, { color: palette.primary }]}>SIGNATURE</Text>
               </View>
             </View>
-            <Text style={[s.cardTitle, { color: C.gold }]}>Real-Life Missions</Text>
+            <Text style={[s.cardTitle, { color: palette.gold }]}>Real-Life Missions</Text>
             <Text style={s.cardDesc}>
               30 branching real-world missions across Travel, Daily Life & Work with curveballs.
             </Text>
@@ -506,11 +497,11 @@ export default function PracticeScreen({
           >
             <View style={s.cardTop}>
               <Text style={s.cardIcon}>🏆</Text>
-              <View style={[s.badgePill, { backgroundColor: C.gold }]}>
-                <Text style={[s.badgeText, { color: C.midnight }]}>ACCREDITED</Text>
+              <View style={[s.badgePill, { backgroundColor: palette.gold }]}>
+                <Text style={[s.badgeText, { color: palette.primary }]}>ACCREDITED</Text>
               </View>
             </View>
-            <Text style={[s.cardTitle, { color: C.gold }]}>Master Certification</Text>
+            <Text style={[s.cardTitle, { color: palette.gold }]}>Master Certification</Text>
             <Text style={s.cardDesc}>
               4-Pillar CEFR simulation exams with cryptographic verification seals & master diplomas.
             </Text>
@@ -808,8 +799,9 @@ export default function PracticeScreen({
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.ivory },
+const createStyles = (C: any) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: C.background },
   content: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 48 },
   header: { marginBottom: 24 },
   eyebrow: { color: C.muted, fontSize: 12, letterSpacing: 1.5, fontWeight: '800' },

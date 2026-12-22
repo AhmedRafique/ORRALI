@@ -43,7 +43,7 @@ import { createWritingCompletionEvents } from './src/writing/engine';
 import { getWritingChallengeById } from './src/writing/catalog';
 import { WritingCorrectionResult } from './src/writing/types';
 import { evaluateBadges } from './src/badges';
-import { getThemeColors, toggleTheme, ThemeMode } from './src/theme';
+import { getThemeColors, toggleTheme, ThemeMode, ThemeId, AppearancePreference } from './src/theme';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
 import { MotionProvider } from './src/animation/AnimationContext';
 import { MascotProvider } from './src/personas/MascotContext';
@@ -54,6 +54,10 @@ import {
   loadLanguage,
   loadProgress,
   loadThemeMode,
+  loadThemeId,
+  loadAppearancePreference,
+  loadMascotPreference,
+  loadReducedMotionPreference,
   saveLanguage,
   saveProgress,
   saveThemeMode,
@@ -89,22 +93,81 @@ const C = {
   white: '#FFFFFF',
 };
 
+interface BootState {
+  progress: Progress;
+  lang: LangCode;
+  themeId: ThemeId;
+  appearance: AppearancePreference;
+  mascotId: string;
+  reducedMotion: boolean;
+}
+
 export default function App() {
+  const [bootState, setBootState] = useState<BootState | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      loadProgress(),
+      loadLanguage(),
+      loadThemeId(),
+      loadAppearancePreference(),
+      loadMascotPreference(),
+      loadReducedMotionPreference(),
+    ])
+      .then(([savedProgress, savedLanguage, savedThemeId, savedAppearance, savedMascot, savedMotion]) => {
+        if (!active) return;
+        setBootState({
+          progress: savedProgress,
+          lang: savedLanguage,
+          themeId: (savedThemeId as ThemeId) || 'signature',
+          appearance: (savedAppearance as AppearancePreference) || 'system',
+          mascotId: savedMascot || 'pierre',
+          reducedMotion: Boolean(savedMotion),
+        });
+      })
+      .catch(() => {
+        if (!active) return;
+        setBootState({
+          progress: emptyProgress(),
+          lang: 'fr',
+          themeId: 'signature',
+          appearance: 'system',
+          mascotId: 'pierre',
+          reducedMotion: false,
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (!bootState) {
+    return null; // Instant native handoff without flash of default theme/mascot
+  }
+
   return (
-    <ThemeProvider>
-      <MotionProvider>
-        <MascotProvider>
-          <AppContent />
+    <ThemeProvider initialThemeId={bootState.themeId} initialAppearance={bootState.appearance}>
+      <MotionProvider initialReducedMotion={bootState.reducedMotion}>
+        <MascotProvider initialMascotId={bootState.mascotId}>
+          <AppContent initialProgress={bootState.progress} initialLang={bootState.lang} />
         </MascotProvider>
       </MotionProvider>
     </ThemeProvider>
   );
 }
 
-function AppContent() {
+function AppContent({
+  initialProgress,
+  initialLang,
+}: {
+  initialProgress: Progress;
+  initialLang: LangCode;
+}) {
   const { themeMode, palette, isDark, toggleMode } = useTheme();
-  const [progress, setProgress] = useState<Progress | null>(null);
-  const [code, setCode] = useState<LangCode>('fr');
+  const [progress, setProgress] = useState<Progress>(initialProgress);
+  const [code, setCode] = useState<LangCode>(initialLang);
   const [session, setSession] = useState<Session>(null);
   const [isFrenchUnit1VerticalSliceOpen, setIsFrenchUnit1VerticalSliceOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('home');
@@ -119,24 +182,7 @@ function AppContent() {
     lesson: { id: string; title: string; items: Item[] };
     checkpoint: LessonCheckpoint;
   } | null>(null);
-  const [isSurveyOpen, setIsSurveyOpen] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([loadProgress(), loadLanguage()]).then(
-      ([savedProgress, savedLanguage]) => {
-        if (!active) return;
-        setProgress(savedProgress);
-        setCode(savedLanguage);
-        if (!savedProgress.hasCompletedInitialSurvey) {
-          setIsSurveyOpen(true);
-        }
-      }
-    );
-    return () => {
-      active = false;
-    };
-  }, []);
+  const [isSurveyOpen, setIsSurveyOpen] = useState(!initialProgress.hasCompletedInitialSurvey);
 
   const uiLang: UiLanguage = progress?.instructionLanguage === 'ar' ? 'ar' : 'en';
   const course = allCourses.find((c) => c.code === code) ?? allCourses[0];

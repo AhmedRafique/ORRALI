@@ -61,14 +61,14 @@ export function ThemeAppearanceModal({ visible, onClose, instructionLang = 'en' 
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <View style={[styles.root, { backgroundColor: palette.background }]}>
+      <View style={[styles.root, { backgroundColor: palette.background }, isAr && styles.rtl]}>
         {/* Header Bar */}
-        <View style={[styles.header, { borderBottomColor: palette.border }]}>
+        <View style={[styles.header, { borderBottomColor: palette.border }, isAr && styles.headerRtl]}>
           <View>
-            <Text style={[styles.eyebrow, { color: palette.gold }]}>
+            <Text style={[styles.eyebrow, { color: palette.gold }, isAr && styles.textRtl]}>
               {isAr ? 'تخصيص أورالي' : 'ORRALI PERSONALIZATION'}
             </Text>
-            <Text style={[styles.title, { color: palette.textPrimary }]}>
+            <Text style={[styles.title, { color: palette.textPrimary }, isAr && styles.textRtl]}>
               {isAr ? 'السمات والمرافقون' : 'Theme & Companions'}
             </Text>
           </View>
@@ -332,6 +332,9 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
+  rtl: {
+    direction: 'rtl',
+  },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -340,6 +343,12 @@ const styles = StyleSheet.create({
     paddingTop: 24,
     paddingBottom: 16,
     borderBottomWidth: 1,
+  },
+  headerRtl: {
+    flexDirection: 'row-reverse',
+  },
+  textRtl: {
+    textAlign: 'right',
   },
   eyebrow: {
     fontSize: 10,

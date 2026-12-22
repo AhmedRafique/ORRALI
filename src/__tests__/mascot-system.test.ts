@@ -57,14 +57,15 @@ describe('Global Mascot & Companion Personalization (TDD)', () => {
     assert.equal(hansTheme.name, 'Hans');
   });
 
-  it('safely falls back to course default if preferred mascot is from another language pool', () => {
-    const fallbackTheme = resolveQuestionCompanionTheme({
+  it('honors user selected mascot across courses without silent fallback', () => {
+    const companionTheme = resolveQuestionCompanionTheme({
       courseCode: 'fr',
       exerciseKind: 'choice',
       state: 'waiting',
       characterIndex: 0,
-      preferredMascotId: 'julia', // German character in French lesson
+      preferredMascotId: 'julia', // User selected Julia as their companion
     });
-    assert.equal(fallbackTheme.characterId, 'pierre'); // Preserves course native identity
+    assert.equal(companionTheme.characterId, 'julia'); // Genuinely accompanies learner
+    assert.equal(companionTheme.name, 'Julia');
   });
 });

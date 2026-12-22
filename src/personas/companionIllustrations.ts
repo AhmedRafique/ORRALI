@@ -48,10 +48,7 @@ export function resolveQuestionCompanionTheme(params: {
 }): CompanionVisualTheme {
   const { courseCode, exerciseKind, state, characterIndex = 0, preferredMascotId } = params;
   const companionList = LANGUAGE_PRIMARY_COMPANIONS[courseCode] ?? ['pierre'];
-  const characterId =
-    preferredMascotId && companionList.includes(preferredMascotId)
-      ? preferredMascotId
-      : companionList[characterIndex % companionList.length];
+  const characterId = preferredMascotId || companionList[characterIndex % companionList.length];
 
   // Resolve pose
   let pose: CompanionPose = 'presenting';
@@ -69,59 +66,47 @@ export function resolveQuestionCompanionTheme(params: {
     pose = 'thinking';
   }
 
-  // Base profile by character
-  if (courseCode === 'fr') {
-    if (characterId === 'claire') {
-      return buildTheme({
-        characterId: 'claire',
-        name: 'Claire',
-        role: 'Station Conductor',
-        avatarGlyph: '👩‍✈️',
-        accessoryEmoji: '⏱️',
-        pose,
-        courseCode,
-        paletteBase: {
-          bg: '#F0F7FF',
-          border: '#3A5A98',
-          badge: '#2B4270',
-        },
-      });
-    }
-    // Pierre (Default French)
+  // Exact character visual profiles
+  if (characterId === 'claire') {
     return buildTheme({
-      characterId: 'pierre',
-      name: 'Pierre',
-      role: 'Parisian Host',
-      avatarGlyph: '👨‍🍳',
-      accessoryEmoji: '🥐',
+      characterId: 'claire',
+      name: 'Claire',
+      role: 'Station Conductor',
+      avatarGlyph: '👩‍✈️',
+      accessoryEmoji: '⏱️',
       pose,
       courseCode,
-      paletteBase: {
-        bg: '#FFF8F0',
-        border: '#D4AF7C',
-        badge: '#8A692E',
-      },
+      paletteBase: { bg: '#F0F7FF', border: '#3A5A98', badge: '#2B4270' },
     });
   }
 
-  if (courseCode === 'de') {
-    if (characterId === 'hans') {
-      return buildTheme({
-        characterId: 'hans',
-        name: 'Hans',
-        role: 'ICE Conductor',
-        avatarGlyph: '👨‍✈️',
-        accessoryEmoji: '🎫',
-        pose,
-        courseCode,
-        paletteBase: {
-          bg: '#FFF5F5',
-          border: '#B75D61',
-          badge: '#8E282D',
-        },
-      });
-    }
-    // Julia (Default German)
+  if (characterId === 'antoine') {
+    return buildTheme({
+      characterId: 'antoine',
+      name: 'Antoine',
+      role: 'Tech Lead & Director',
+      avatarGlyph: '👨‍💼',
+      accessoryEmoji: '📊',
+      pose,
+      courseCode,
+      paletteBase: { bg: '#F2F6FC', border: '#2C4D75', badge: '#1E3552' },
+    });
+  }
+
+  if (characterId === 'hans') {
+    return buildTheme({
+      characterId: 'hans',
+      name: 'Hans',
+      role: 'ICE Conductor',
+      avatarGlyph: '👨‍✈️',
+      accessoryEmoji: '🎫',
+      pose,
+      courseCode,
+      paletteBase: { bg: '#FFF5F5', border: '#B75D61', badge: '#8E282D' },
+    });
+  }
+
+  if (characterId === 'julia') {
     return buildTheme({
       characterId: 'julia',
       name: 'Julia',
@@ -130,28 +115,72 @@ export function resolveQuestionCompanionTheme(params: {
       accessoryEmoji: '🥨',
       pose,
       courseCode,
-      paletteBase: {
-        bg: '#F3FAF5',
-        border: '#638B70',
-        badge: '#3B6449',
-      },
+      paletteBase: { bg: '#F3FAF5', border: '#638B70', badge: '#3B6449' },
     });
   }
 
-  // Spanish (Mateo default)
+  if (characterId === 'sofia') {
+    return buildTheme({
+      characterId: 'sofia',
+      name: 'Sofia',
+      role: 'Museum Curator',
+      avatarGlyph: '👩‍🎨',
+      accessoryEmoji: '🎨',
+      pose,
+      courseCode,
+      paletteBase: { bg: '#FDF5FA', border: '#9B4E82', badge: '#6E325B' },
+    });
+  }
+
+  if (characterId === 'adam') {
+    return buildTheme({
+      characterId: 'adam',
+      name: 'Adam',
+      role: 'Barista & Musician',
+      avatarGlyph: '👨‍🎤',
+      accessoryEmoji: '🎸',
+      pose,
+      courseCode,
+      paletteBase: { bg: '#F0F8FA', border: '#2E8194', badge: '#1B525E' },
+    });
+  }
+
+  if (characterId === 'nora') {
+    return buildTheme({
+      characterId: 'nora',
+      name: 'Nora',
+      role: 'Botanical Researcher',
+      avatarGlyph: '👩‍🔬',
+      accessoryEmoji: '🔍',
+      pose,
+      courseCode,
+      paletteBase: { bg: '#F4FAF5', border: '#4E855C', badge: '#2F5438' },
+    });
+  }
+
+  if (characterId === 'mateo') {
+    return buildTheme({
+      characterId: 'mateo',
+      name: 'Mateo',
+      role: 'Market Merchant',
+      avatarGlyph: '👨‍🌾',
+      accessoryEmoji: '☕',
+      pose,
+      courseCode,
+      paletteBase: { bg: '#FFF8E7', border: '#E5A548', badge: '#9C6314' },
+    });
+  }
+
+  // Pierre (Default French Parisian Host)
   return buildTheme({
-    characterId: 'mateo',
-    name: 'Mateo',
-    role: 'Market Merchant',
-    avatarGlyph: '👨‍🌾',
-    accessoryEmoji: '☕',
+    characterId: 'pierre',
+    name: 'Pierre',
+    role: 'Parisian Host',
+    avatarGlyph: '👨‍🍳',
+    accessoryEmoji: '🥐',
     pose,
     courseCode,
-    paletteBase: {
-      bg: '#FFF8E7',
-      border: '#E5A548',
-      badge: '#9C6314',
-    },
+    paletteBase: { bg: '#FFF8F0', border: '#D4AF7C', badge: '#8A692E' },
   });
 }
 

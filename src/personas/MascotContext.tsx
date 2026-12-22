@@ -28,8 +28,13 @@ export const MascotContext = createContext<MascotContextValue>({
   setActiveMascotId: async () => {},
 });
 
-export function MascotProvider({ children }: { children: React.ReactNode }) {
-  const [activeMascotId, setActiveMascotIdState] = useState<string>('pierre');
+export interface MascotProviderProps {
+  children: React.ReactNode;
+  initialMascotId?: string;
+}
+
+export function MascotProvider({ children, initialMascotId }: MascotProviderProps) {
+  const [activeMascotId, setActiveMascotIdState] = useState<string>(initialMascotId ?? 'pierre');
 
   useEffect(() => {
     let active = true;

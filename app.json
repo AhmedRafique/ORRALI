@@ -9,7 +9,7 @@
       "resizeMode": "contain",
       "backgroundColor": "#FAF8FC"
     },
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.orrali.app"

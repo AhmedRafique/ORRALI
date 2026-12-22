@@ -40,19 +40,9 @@ import { useMotion } from '../animation/AnimationContext';
 import { useMascot } from '../personas/MascotContext';
 import { getCulturalTrivia, CulturalTriviaItem } from '../content/trivia';
 import { Course, Exercise, Item, LessonCheckpoint, PronunciationResult } from '../types';
+import { ThemePalette, LIGHT_THEME } from '../theme';
 
-const C = {
-  midnight: '#1B1536',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  line: '#E6E0EB',
-  white: '#FFFFFF',
-  green: '#638B70',
-  red: '#B75D61',
-  lilac: '#EEE9F6',
-};
+const C = LIGHT_THEME;
 
 interface Props {
   course: Course;
@@ -88,6 +78,7 @@ export default function LessonScreen({
   const { palette } = useTheme();
   const { reducedMotion } = useMotion();
   const { activeMascotId } = useMascot();
+  const s = useMemo(() => createStyles(palette), [palette]);
 
   const exercises = useMemo(() => {
     if (customExercises && customExercises.length > 0) {
@@ -584,6 +575,7 @@ export default function LessonScreen({
           comboCount={comboCount}
           lessonInteraction
           preferredMascotId={activeMascotId}
+          reducedMotion={reducedMotion}
           onPress={() => speak(ex.item, false)}
           onOpenTrivia={() => setActiveTrivia(getCulturalTrivia(course.code, index))}
         />
@@ -792,7 +784,7 @@ export default function LessonScreen({
                         s.waveformBar,
                         {
                           height: h,
-                          backgroundColor: i % 2 === 0 ? C.gold : '#C79858',
+                          backgroundColor: i % 2 === 0 ? palette.gold : '#C79858',
                         },
                       ]}
                     />
@@ -1042,7 +1034,7 @@ export default function LessonScreen({
         <View style={s.bottom}>
           {feedback && (
             <View style={[s.feedbackBox, feedback.ok ? s.feedbackGood : s.feedbackBad]}>
-              <Text style={[s.feedbackTitle, { color: feedback.ok ? C.green : C.red }]}>
+              <Text style={[s.feedbackTitle, { color: feedback.ok ? palette.green : palette.red }]}>
                 {feedback.ok ? (feedback.hint ? 'Spot on!' : 'Beautifully done!') : 'Not quite — keep going'}
               </Text>
               <Text style={s.feedbackAnswer}>
@@ -1141,8 +1133,9 @@ export default function LessonScreen({
   );
 }
 
-const s = StyleSheet.create({
-  keyboardView: { flex: 1, backgroundColor: C.ivory },
+const createStyles = (C: ThemePalette) =>
+  StyleSheet.create({
+    keyboardView: { flex: 1, backgroundColor: C.background },
   scrollContent: { flexGrow: 1, padding: 22, paddingTop: 25, paddingBottom: 15 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   close: {

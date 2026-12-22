@@ -10,18 +10,10 @@ import { useTheme } from '../theme/ThemeContext';
 import { useMascot } from '../personas/MascotContext';
 import { useMotion } from '../animation/AnimationContext';
 import { Course, LangCode, Progress } from '../types';
+import { ThemePalette, LIGHT_THEME } from '../theme';
+import { useMemo } from 'react';
 
-const C = {
-  midnight: '#1B1536',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  white: '#FFFFFF',
-  line: '#EAE5EE',
-  lilac: '#EEE9F6',
-  sage: '#A7C4B0',
-};
+const C = LIGHT_THEME;
 
 type Props = {
   courses: Course[];
@@ -51,6 +43,7 @@ export default function ProfileScreen({
   const [isPlacementOpen, setIsPlacementOpen] = useState(false);
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
   const { themeId, themeMode: activeThemeMode, appearance, palette } = useTheme();
+  const s = useMemo(() => createStyles(palette), [palette]);
   const { activeMascot } = useMascot();
   const { reducedMotion } = useMotion();
 
@@ -316,13 +309,15 @@ export default function ProfileScreen({
       <ThemeAppearanceModal
         visible={isThemeModalOpen}
         onClose={() => setIsThemeModalOpen(false)}
+        instructionLang={progress.instructionLanguage === 'ar' ? 'ar' : 'en'}
       />
     </ScrollView>
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.ivory },
+const createStyles = (C: ThemePalette) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: C.background },
   content: { padding: 22, paddingTop: 28, paddingBottom: 36 },
   kicker: { color: C.muted, fontSize: 9, letterSpacing: 2, fontWeight: '800' },
   title: { color: C.midnight, fontSize: 27, fontWeight: '800', marginTop: 8 },

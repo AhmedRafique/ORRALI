@@ -17,6 +17,7 @@ import {
 import IllustratedCharacter from './IllustratedCharacter';
 import { resolveDynamicFeedback } from './dynamicFeedback';
 import { invokeLessonCharacterPhrase } from './lessonCharacterInteraction';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   courseCode: LangCode;
@@ -28,6 +29,7 @@ interface Props {
   onOpenTrivia?: () => void;
   lessonInteraction?: boolean;
   preferredMascotId?: string;
+  reducedMotion?: boolean;
 }
 
 export default function QuestionCompanion({
@@ -40,7 +42,11 @@ export default function QuestionCompanion({
   onOpenTrivia,
   lessonInteraction = false,
   preferredMascotId,
+  reducedMotion,
 }: Props) {
+  const motion = useMotion();
+  const isReduced = reducedMotion ?? motion?.reducedMotion ?? false;
+
   const theme = resolveQuestionCompanionTheme({
     courseCode,
     exerciseKind,
@@ -69,8 +75,12 @@ export default function QuestionCompanion({
   const sparklesAnim = useRef(new Animated.Value(0)).current;
   const comboPulse = useRef(new Animated.Value(1)).current;
 
-  // 1. Gentle Ambient Floating Idle Loop
+  // 1. Gentle Ambient Floating Idle Loop (Suppressed in Reduced Motion)
   useEffect(() => {
+    if (isReduced) {
+      floatAnim.setValue(0);
+      return;
+    }
     const floatLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(floatAnim, {
@@ -89,12 +99,16 @@ export default function QuestionCompanion({
     );
     floatLoop.start();
     return () => floatLoop.stop();
-  }, [floatAnim]);
+  }, [floatAnim, isReduced]);
 
-  // 2. Heat Pulse on Combos
+  // 2. Heat Pulse on Combos (Suppressed in Reduced Motion)
   useEffect(() => {
+    if (isReduced) {
+      comboPulse.setValue(1);
+      return;
+    }
     if (comboCount > 1) {
-      Animated.sequence([
+      const pulseAnim = Animated.sequence([
         Animated.timing(comboPulse, {
           toValue: 1.15,
           duration: 140,
@@ -105,16 +119,27 @@ export default function QuestionCompanion({
           friction: 4,
           useNativeDriver: true,
         }),
-      ]).start();
+      ]);
+      pulseAnim.start();
+      return () => pulseAnim.stop();
     }
-  }, [comboCount, comboPulse]);
+  }, [comboCount, comboPulse, isReduced]);
 
-  // 3. Dynamic Reaction Animations on State Change (No simultaneous audio)
+  // 3. Dynamic Reaction Animations on State Change (Cleaned on unmount & Suppressed in Reduced Motion)
   useEffect(() => {
     setActiveQuip(null); // Reset custom quip to display state-specific dynamic feedback
+    if (isReduced) {
+      scaleAnim.setValue(1);
+      rotateAnim.setValue(0);
+      shakeAnim.setValue(0);
+      sparklesAnim.setValue(0);
+      return;
+    }
+
+    let activeAnim: Animated.CompositeAnimation | null = null;
     if (state === 'correct') {
       // High-energy celebratory bounce + waggle + particle burst
-      Animated.parallel([
+      activeAnim = Animated.parallel([
         Animated.sequence([
           Animated.spring(scaleAnim, {
             toValue: 1.25,
@@ -158,21 +183,25 @@ export default function QuestionCompanion({
             useNativeDriver: true,
           }),
         ]),
-      ]).start();
+      ]);
+      activeAnim.start();
     } else if (state === 'incorrect') {
       // Gentle empathetic reassurance shake
-      Animated.sequence([
-        Animated.timing(shakeAnim, { toValue: 6, duration: 60, useNativeDriver: true }),
-        Animated.timing(shakeAnim, { toValue: -6, duration: 60, useNativeDriver: true }),
-        Animated.timing(shakeAnim, { toValue: 4, duration: 60, useNativeDriver: true }),
-        Animated.timing(shakeAnim, { toValue: -4, duration: 60, useNativeDriver: true }),
-        Animated.timing(shakeAnim, { toValue: 0, duration: 60, useNativeDriver: true }),
-      ]).start();
-      Animated.spring(rotateAnim, {
-        toValue: 0.5,
-        friction: 4,
-        useNativeDriver: true,
-      }).start();
+      activeAnim = Animated.parallel([
+        Animated.sequence([
+          Animated.timing(shakeAnim, { toValue: 6, duration: 60, useNativeDriver: true }),
+          Animated.timing(shakeAnim, { toValue: -6, duration: 60, useNativeDriver: true }),
+          Animated.timing(shakeAnim, { toValue: 4, duration: 60, useNativeDriver: true }),
+          Animated.timing(shakeAnim, { toValue: -4, duration: 60, useNativeDriver: true }),
+          Animated.timing(shakeAnim, { toValue: 0, duration: 60, useNativeDriver: true }),
+        ]),
+        Animated.spring(rotateAnim, {
+          toValue: 0.5,
+          friction: 4,
+          useNativeDriver: true,
+        }),
+      ]);
+      activeAnim.start();
     } else {
       // Reset
       scaleAnim.setValue(1);
@@ -180,16 +209,22 @@ export default function QuestionCompanion({
       shakeAnim.setValue(0);
       sparklesAnim.setValue(0);
     }
-  }, [state, scaleAnim, rotateAnim, shakeAnim, sparklesAnim]);
+
+    return () => {
+      activeAnim?.stop();
+    };
+  }, [state, isReduced, scaleAnim, rotateAnim, shakeAnim, sparklesAnim]);
 
   const handlePress = () => {
     void triggerHaptic('light');
 
-    // Tap bounce animation
-    Animated.sequence([
-      Animated.spring(scaleAnim, { toValue: 1.15, friction: 3, useNativeDriver: true }),
-      Animated.spring(scaleAnim, { toValue: 1, friction: 4, useNativeDriver: true }),
-    ]).start();
+    // Tap bounce animation (Suppressed in Reduced Motion)
+    if (!isReduced) {
+      Animated.sequence([
+        Animated.spring(scaleAnim, { toValue: 1.15, friction: 3, useNativeDriver: true }),
+        Animated.spring(scaleAnim, { toValue: 1, friction: 4, useNativeDriver: true }),
+      ]).start();
+    }
 
     // Draw fresh dynamic wisdom quip and optionally speak on user tap
     const tappedFeedback = resolveDynamicFeedback({

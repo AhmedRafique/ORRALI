@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-21T18:31:54.545Z",
+  "timestamp": "2026-12-22T07:44:12.133Z",
   "baselineCount": 381,
-  "currentCount": 378,
+  "currentCount": 380,
   "perScreen": {
     "AlphabetModal.tsx": 6,
     "CafeLibraryModal.tsx": 5,
@@ -10,7 +10,7 @@
     "EarTrainerModal.tsx": 6,
     "ExpressReviewModal.tsx": 7,
     "GoalCelebrationModal.tsx": 4,
-    "HomeScreen.tsx": 26,
+    "HomeScreen.tsx": 27,
     "InitialSurveyModal.tsx": 0,
     "LeaguesModal.tsx": 7,
     "LessonScreen.tsx": 29,
@@ -23,7 +23,7 @@
     "OnboardingModal.tsx": 15,
     "PhonemeClinicModal.tsx": 8,
     "PlacementTestModal.tsx": 2,
-    "PracticeScreen.tsx": 79,
+    "PracticeScreen.tsx": 80,
     "ProfileScreen.tsx": 25,
     "ProgressScreen.tsx": 13,
     "RadioLabModal.tsx": 8,

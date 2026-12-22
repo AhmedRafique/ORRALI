@@ -17,24 +17,11 @@ import { LEVEL0_LESSON_KEYS } from './level0/constants';
 import { resolveLeagueTier } from '../leagues';
 import { t, UiLanguage } from '../i18n';
 import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette, LIGHT_THEME } from '../theme';
 import WorldMapView from '../world/WorldMapView';
 import { InteractiveMapBuilding } from '../world/types';
 
-const C = {
-  midnight: '#1B1536',
-  purple: '#30234D',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  sage: '#A7C4B0',
-  ink: '#211B32',
-  muted: '#827B8D',
-  line: '#EAE5EE',
-  white: '#FFFFFF',
-  lilac: '#EEE9F6',
-  green: '#638B70',
-  red: '#B75D61',
-  cardBg: '#FFFFFF',
-};
+const C = LIGHT_THEME;
 
 interface Props {
   courses: Course[];
@@ -72,6 +59,7 @@ export default function HomeScreen({
   onCompleteL0Lesson,
 }: Props) {
   const { palette } = useTheme();
+  const s = useMemo(() => createStyles(palette), [palette]);
   const [activeCapsule, setActiveCapsule] = useState<GrammarCapsule | null>(null);
   const [activeStory, setActiveStory] = useState<StoryScenario | null>(null);
   const [storyAnswer, setStoryAnswer] = useState<number | null>(null);
@@ -831,7 +819,7 @@ export default function HomeScreen({
                     <Text
                       style={[
                         s.storyQuestionFeedback,
-                        { color: storyAnswer === activeStory.question.correctIndex ? C.green : C.red },
+                        { color: storyAnswer === activeStory.question.correctIndex ? palette.green : palette.red },
                       ]}
                     >
                       {storyAnswer === activeStory.question.correctIndex
@@ -908,8 +896,9 @@ export default function HomeScreen({
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.ivory },
+const createStyles = (C: ThemePalette) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: C.background },
   content: { padding: 20, paddingTop: 24, paddingBottom: 40 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   headerBadges: { flexDirection: 'row', alignItems: 'center', gap: 8 },

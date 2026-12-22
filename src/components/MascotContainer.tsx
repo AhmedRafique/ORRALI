@@ -7,6 +7,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { MascotInfo } from '../personas/curatedMascots';
+import IllustratedCharacter from '../personas/IllustratedCharacter';
 import { useTheme } from '../theme/ThemeContext';
 import { triggerHaptic } from '../sensory';
 
@@ -60,7 +61,11 @@ export function MascotContainer({
             },
           ]}
         >
-          <Text style={styles.avatarGlyph}>{mascot.avatar}</Text>
+          <IllustratedCharacter
+            characterId={mascot.id}
+            pose={selected ? 'celebrating' : 'presenting'}
+            size="small"
+          />
         </View>
 
         <View style={styles.infoCol}>
@@ -146,12 +151,13 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   avatarCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   avatarGlyph: {
     fontSize: 26,
