@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import {
   Animated,
   Modal,
@@ -11,20 +11,8 @@ import { triggerHaptic } from '../sensory';
 import { playEarcon } from '../earcons';
 import { Progress, Course } from '../types';
 import { useMotion } from '../animation/AnimationContext';
-
-const C = {
-  midnight: '#1B1536',
-  purple: '#30234D',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  card: '#FFFFFF',
-  ink: '#211B32',
-  muted: '#827B8D',
-  line: '#EAE5EE',
-  white: '#FFFFFF',
-  lilac: '#EEE9F6',
-  green: '#638B70',
-};
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
 
 interface Props {
   visible: boolean;
@@ -41,6 +29,8 @@ export default function GoalCelebrationModal({
   onClose,
   onSetLearnerMode,
 }: Props) {
+  const { palette } = useTheme();
+  const s = useMemo(() => createStyles(palette), [palette]);
   const { reducedMotion } = useMotion();
   const scaleAnim = useRef(new Animated.Value(0.7)).current;
   const bounceAnim = useRef(new Animated.Value(0)).current;
@@ -85,19 +75,29 @@ export default function GoalCelebrationModal({
   const currentMode = progress.learnerMode ?? 'standard';
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={reducedMotion ? 'none' : 'slide'}
+      onRequestClose={onClose}
+    >
       <View style={s.overlay}>
-        <Animated.View style={[s.card, { transform: [{ scale: scaleAnim }] }]}>
-          {/* Animated Trophy Icon */}
-          <Animated.View style={{ transform: [{ translateY: bounceAnim }] }}>
-            <Text style={s.trophyIcon}>🏆</Text>
-          </Animated.View>
+        <Animated.View
+          style={[
+            s.card,
+            {
+              transform: [{ scale: scaleAnim }, { translateY: bounceAnim }],
+            },
+          ]}
+        >
+          {/* Celebratory Icon */}
+          <Text style={s.trophyIcon}>🏆</Text>
 
-          {/* Eyebrow & Title */}
-          <Text style={s.eyebrow}>DAILY HABIT MILESTONE REACHED</Text>
-          <Text style={s.title}>Daily Goal Crushed!</Text>
+          {/* Header */}
+          <Text style={s.eyebrow}>DAILY MILESTONE REACHED</Text>
+          <Text style={s.title}>Daily Goal Smashed!</Text>
           <Text style={s.subtitle}>
-            You reached your target of {progress.dailyGoal} XP today in {course.name}. Consistency turns practice into native reflex!
+            Félicitations! You hit your daily practice target in {course.name}. Your streak is locked in.
           </Text>
 
           {/* Streak & Shield Status Box */}
@@ -155,65 +155,75 @@ export default function GoalCelebrationModal({
   );
 }
 
-const s = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(27, 21, 54, 0.75)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 380,
-    backgroundColor: C.card,
-    borderRadius: 24,
-    padding: 24,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.25,
-    shadowRadius: 20,
-    elevation: 8,
-  },
-  trophyIcon: { fontSize: 52, marginBottom: 12 },
-  eyebrow: { color: C.gold, fontSize: 11, fontWeight: '800', letterSpacing: 1.5, marginBottom: 4 },
-  title: { color: C.midnight, fontSize: 24, fontWeight: '900', marginBottom: 8 },
-  subtitle: { color: C.muted, fontSize: 13, lineHeight: 19, textAlign: 'center', marginBottom: 20 },
-  statBox: {
-    width: '100%',
-    backgroundColor: '#FAF8FC',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: C.line,
-    marginBottom: 18,
-  },
-  statRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  streakText: { color: C.midnight, fontSize: 16, fontWeight: '800' },
-  shieldBadge: { backgroundColor: '#E8F3EB', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
-  shieldText: { color: C.green, fontSize: 11, fontWeight: '800' },
-  statSub: { color: C.muted, fontSize: 11, lineHeight: 16 },
-  modeSelector: { width: '100%', marginBottom: 20 },
-  modeLabel: { color: C.muted, fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 8 },
-  modeButtons: { flexDirection: 'row', gap: 6 },
-  modeBtn: {
-    flex: 1,
-    paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: '#F3EEF8',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modeBtnActive: { backgroundColor: C.midnight },
-  modeBtnText: { color: C.muted, fontSize: 11, fontWeight: '700' },
-  modeBtnTextActive: { color: C.white, fontWeight: '800' },
-  ctaBtn: {
-    width: '100%',
-    backgroundColor: C.midnight,
-    borderRadius: 14,
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  ctaText: { color: C.white, fontSize: 15, fontWeight: '800' },
-});
+const createStyles = (C: ThemePalette) =>
+  StyleSheet.create({
+    overlay: {
+      flex: 1,
+      backgroundColor: C.overlay,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 24,
+    },
+    card: {
+      width: '100%',
+      maxWidth: 380,
+      backgroundColor: C.card,
+      borderRadius: 24,
+      padding: 24,
+      alignItems: 'center',
+      borderWidth: 1.5,
+      borderColor: C.border,
+      shadowColor: C.primary,
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.25,
+      shadowRadius: 20,
+      elevation: 8,
+    },
+    trophyIcon: { fontSize: 52, marginBottom: 12 },
+    eyebrow: { color: C.progressFill, fontSize: 11, fontWeight: '800', letterSpacing: 1.5, marginBottom: 4 },
+    title: { color: C.textPrimary, fontSize: 24, fontWeight: '900', marginBottom: 8 },
+    subtitle: { color: C.textSecondary, fontSize: 13, lineHeight: 19, textAlign: 'center', marginBottom: 20 },
+    statBox: {
+      width: '100%',
+      backgroundColor: C.elevatedSurface,
+      borderRadius: 16,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: C.border,
+      marginBottom: 18,
+    },
+    statRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
+    streakText: { color: C.textPrimary, fontSize: 16, fontWeight: '800' },
+    shieldBadge: {
+      backgroundColor: C.isDark ? '#152C21' : '#E8F3EB',
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 6,
+    },
+    shieldText: { color: C.success, fontSize: 11, fontWeight: '800' },
+    statSub: { color: C.textSecondary, fontSize: 11, lineHeight: 16 },
+    modeSelector: { width: '100%', marginBottom: 20 },
+    modeLabel: { color: C.textSecondary, fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 8 },
+    modeButtons: { flexDirection: 'row', gap: 6 },
+    modeBtn: {
+      flex: 1,
+      paddingVertical: 8,
+      borderRadius: 10,
+      backgroundColor: C.elevatedSurface,
+      borderWidth: 1,
+      borderColor: C.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    modeBtnActive: { backgroundColor: C.primary, borderColor: C.primary },
+    modeBtnText: { color: C.textSecondary, fontSize: 11, fontWeight: '700' },
+    modeBtnTextActive: { color: C.primaryForeground, fontWeight: '800' },
+    ctaBtn: {
+      width: '100%',
+      backgroundColor: C.primary,
+      borderRadius: 14,
+      paddingVertical: 16,
+      alignItems: 'center',
+    },
+    ctaText: { color: C.primaryForeground, fontSize: 15, fontWeight: '800' },
+  });

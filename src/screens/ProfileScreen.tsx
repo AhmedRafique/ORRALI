@@ -376,7 +376,7 @@ const createStyles = (C: ThemePalette) =>
   },
   badgeUnlocked: {
     borderColor: C.progressFill,
-    backgroundColor: C.isDark ? '#2B1E0C' : '#FAF8F4',
+    backgroundColor: C.isDark ? '#2B1E0C' : C.card,
   },
   badgeLocked: { opacity: 0.85 },
   badgeTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
@@ -411,7 +411,7 @@ const createStyles = (C: ThemePalette) =>
   diplomaCardStatus: { color: C.textSecondary, fontSize: 8, marginTop: 2, textAlign: 'center' },
   panel: { backgroundColor: C.card, borderRadius: 18, padding: 16, borderWidth: 1, borderColor: C.border, marginBottom: 13 },
   cloudHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  cloudActivePill: { backgroundColor: C.isDark ? '#152C21' : '#E4F2E8', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
+  cloudActivePill: { backgroundColor: C.isDark ? '#152C21' : '#EAF2EC', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
   cloudActiveText: { color: C.success, fontSize: 8, fontWeight: '900', letterSpacing: 0.8 },
   cloudDesc: { color: C.textSecondary, fontSize: 11, lineHeight: 16, marginBottom: 14 },
   backupBtn: {

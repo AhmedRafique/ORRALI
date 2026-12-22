@@ -4,20 +4,9 @@ import { Course, Progress } from '../types';
 import { triggerHaptic } from '../sensory';
 import { playEarcon } from '../earcons';
 import { evaluateAnswer } from '../exercises';
-
-const C = {
-  midnight: '#1B1536',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  line: '#EAE5EE',
-  white: '#FFFFFF',
-  green: '#638B70',
-  red: '#B75D61',
-  lilac: '#EEE9F6',
-  shieldGold: '#D4AF7C',
-};
+import { useTheme } from '../theme/ThemeContext';
+import { useMotion } from '../animation/AnimationContext';
+import { ThemePalette } from '../theme';
 
 interface Props {
   visible: boolean;
@@ -34,6 +23,9 @@ export default function StreakVaultModal({
   onRechargeShield,
   onClose,
 }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const s = useMemo(() => createStyles(palette), [palette]);
   const currentShields = progress.streakShields ?? 1;
   const maxShields = 2;
   const canRecharge = currentShields < maxShields;
@@ -96,7 +88,7 @@ export default function StreakVaultModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType={reducedMotion ? 'none' : 'fade'} onRequestClose={onClose}>
       <View style={s.overlay}>
         <View style={s.modalCard}>
           {/* Header */}
@@ -235,99 +227,107 @@ export default function StreakVaultModal({
   );
 }
 
-const s = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(27, 21, 54, 0.65)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  modalCard: {
-    width: '100%',
-    backgroundColor: C.white,
-    borderRadius: 20,
-    padding: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  vaultBadge: {
-    backgroundColor: C.lilac,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  vaultBadgeText: { color: C.midnight, fontSize: 9, fontWeight: '800', letterSpacing: 1 },
-  closeBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#F0EBF4',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  closeText: { color: C.midnight, fontSize: 16, lineHeight: 18 },
-  shieldVisualBox: {
-    backgroundColor: '#FAF5ED',
-    borderWidth: 1.5,
-    borderColor: '#E8D5B7',
-    borderRadius: 16,
-    padding: 20,
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  shieldsRow: { flexDirection: 'row', gap: 16, marginBottom: 8 },
-  shieldIcon: { fontSize: 40 },
-  shieldActive: { opacity: 1 },
-  shieldEmpty: { opacity: 0.25 },
-  shieldStatusTitle: { color: '#684514', fontSize: 16, fontWeight: '800', marginBottom: 2 },
-  shieldStatusSub: { color: '#886230', fontSize: 12, fontWeight: '600' },
-  infoBox: {
-    backgroundColor: '#F8F6FA',
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 16,
-    gap: 6,
-  },
-  infoTitle: { color: C.muted, fontSize: 9, letterSpacing: 1, fontWeight: '800', marginBottom: 2 },
-  infoText: { color: C.ink, fontSize: 11, lineHeight: 16 },
-  rechargeBtn: {
-    backgroundColor: C.midnight,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  rechargeBtnText: { color: C.white, fontSize: 13, fontWeight: '800' },
-  maxFortifiedBox: {
-    backgroundColor: '#EAF2EC',
-    borderRadius: 12,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  maxFortifiedText: { color: C.green, fontSize: 12, fontWeight: '800' },
-  sprintHeader: { marginBottom: 14 },
-  sprintStep: { color: C.gold, fontSize: 9, letterSpacing: 1, fontWeight: '800', marginBottom: 4 },
-  sprintMeaning: { color: C.midnight, fontSize: 18, fontWeight: '800' },
-  sprintPrompt: { color: C.muted, fontSize: 11, marginBottom: 12 },
-  optionsList: { gap: 8, marginBottom: 10 },
-  optionCard: {
-    backgroundColor: C.white,
-    borderWidth: 1.5,
-    borderColor: C.line,
-    borderRadius: 12,
-    padding: 14,
-  },
-  optionCorrect: { borderColor: C.green, backgroundColor: '#EAF2EC' },
-  optionWrong: { borderColor: C.red, backgroundColor: '#F8EDEE' },
-  optionText: { color: C.midnight, fontSize: 13, fontWeight: '600' },
-  optionTextCorrect: { color: C.green, fontWeight: '800' },
-  optionTextWrong: { color: C.red, fontWeight: '800' },
-  resultBox: { alignItems: 'center', paddingVertical: 10 },
-  resultEmoji: { fontSize: 44, marginBottom: 8 },
-  resultTitle: { color: C.midnight, fontSize: 18, fontWeight: '800', marginBottom: 6 },
-  resultSub: { color: C.muted, fontSize: 12, lineHeight: 17, textAlign: 'center', marginBottom: 16 },
-});
+const createStyles = (C: ThemePalette) =>
+  StyleSheet.create({
+    overlay: {
+      flex: 1,
+      backgroundColor: C.overlay,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
+    },
+    modalCard: {
+      width: '100%',
+      backgroundColor: C.card,
+      borderRadius: 20,
+      padding: 20,
+      borderWidth: 1.5,
+      borderColor: C.border,
+      shadowColor: C.primary,
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.15,
+      shadowRadius: 16,
+      elevation: 6,
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 16,
+    },
+    vaultBadge: {
+      backgroundColor: C.elevatedSurface,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 6,
+    },
+    vaultBadgeText: { color: C.primary, fontSize: 9, fontWeight: '800', letterSpacing: 1 },
+    closeBtn: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: C.elevatedSurface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    closeText: { color: C.textPrimary, fontSize: 16, lineHeight: 18 },
+    shieldVisualBox: {
+      backgroundColor: C.isDark ? '#2B1E0C' : '#FAF5ED',
+      borderWidth: 1.5,
+      borderColor: C.isDark ? '#543C1B' : '#E8D5B7',
+      borderRadius: 16,
+      padding: 20,
+      alignItems: 'center',
+      marginBottom: 16,
+    },
+    shieldsRow: { flexDirection: 'row', gap: 16, marginBottom: 8 },
+    shieldIcon: { fontSize: 40 },
+    shieldActive: { opacity: 1 },
+    shieldEmpty: { opacity: 0.25 },
+    shieldStatusTitle: { color: C.isDark ? '#ECC78B' : '#684514', fontSize: 16, fontWeight: '800', marginBottom: 2 },
+    shieldStatusSub: { color: C.isDark ? C.textSecondary : '#886230', fontSize: 12, fontWeight: '600' },
+    infoBox: {
+      backgroundColor: C.elevatedSurface,
+      borderRadius: 12,
+      padding: 14,
+      marginBottom: 16,
+      gap: 6,
+    },
+    infoTitle: { color: C.textSecondary, fontSize: 9, letterSpacing: 1, fontWeight: '800', marginBottom: 2 },
+    infoText: { color: C.textPrimary, fontSize: 11, lineHeight: 16 },
+    rechargeBtn: {
+      backgroundColor: C.primary,
+      borderRadius: 12,
+      paddingVertical: 14,
+      alignItems: 'center',
+    },
+    rechargeBtnText: { color: C.primaryForeground, fontSize: 13, fontWeight: '800' },
+    maxFortifiedBox: {
+      backgroundColor: C.isDark ? '#152C21' : '#EAF2EC',
+      borderRadius: 12,
+      paddingVertical: 12,
+      alignItems: 'center',
+    },
+    maxFortifiedText: { color: C.success, fontSize: 12, fontWeight: '800' },
+    sprintHeader: { marginBottom: 14 },
+    sprintStep: { color: C.progressFill, fontSize: 9, letterSpacing: 1, fontWeight: '800', marginBottom: 4 },
+    sprintMeaning: { color: C.textPrimary, fontSize: 18, fontWeight: '800' },
+    sprintPrompt: { color: C.textSecondary, fontSize: 11, marginBottom: 12 },
+    optionsList: { gap: 8, marginBottom: 10 },
+    optionCard: {
+      backgroundColor: C.card,
+      borderWidth: 1.5,
+      borderColor: C.border,
+      borderRadius: 12,
+      padding: 14,
+    },
+    optionCorrect: { borderColor: C.success, backgroundColor: C.isDark ? '#152C21' : '#EAF2EC' },
+    optionWrong: { borderColor: C.error, backgroundColor: C.isDark ? '#33171B' : '#F8EDEE' },
+    optionText: { color: C.textPrimary, fontSize: 13, fontWeight: '600' },
+    optionTextCorrect: { color: C.success, fontWeight: '800' },
+    optionTextWrong: { color: C.error, fontWeight: '800' },
+    resultBox: { alignItems: 'center', paddingVertical: 10 },
+    resultEmoji: { fontSize: 44, marginBottom: 8 },
+    resultTitle: { color: C.textPrimary, fontSize: 18, fontWeight: '800', marginBottom: 6 },
+    resultSub: { color: C.textSecondary, fontSize: 12, lineHeight: 17, textAlign: 'center', marginBottom: 16 },
+  });

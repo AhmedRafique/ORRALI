@@ -83,6 +83,33 @@ describe('Global Theme Engine & Semantic Tokens (TDD)', () => {
     }
   });
 
+  it('verifies contrast matrix across all 7 themes in both light and dark modes', () => {
+    const modes: ThemeMode[] = ['light', 'dark'];
+    for (const id of THEME_IDS) {
+      for (const mode of modes) {
+        const palette = resolveThemePalette(id, mode);
+        // Primary text must not match background
+        assert.notEqual(
+          palette.textPrimary.toLowerCase(),
+          palette.background.toLowerCase(),
+          `Theme ${id} ${mode}: textPrimary must differ from background`,
+        );
+        // Primary foreground must not match primary
+        assert.notEqual(
+          palette.primaryForeground.toLowerCase(),
+          palette.primary.toLowerCase(),
+          `Theme ${id} ${mode}: primaryForeground must differ from primary`,
+        );
+        // Card must differ from border
+        assert.notEqual(
+          palette.card.toLowerCase(),
+          palette.border.toLowerCase(),
+          `Theme ${id} ${mode}: card must differ from border`,
+        );
+      }
+    }
+  });
+
   it('resolves fallback safely when given unknown theme or mode', () => {
     const fallback = resolveThemePalette('unknown' as any, 'light');
     assert.ok(fallback);

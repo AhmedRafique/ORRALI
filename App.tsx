@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -43,7 +43,7 @@ import { createWritingCompletionEvents } from './src/writing/engine';
 import { getWritingChallengeById } from './src/writing/catalog';
 import { WritingCorrectionResult } from './src/writing/types';
 import { evaluateBadges } from './src/badges';
-import { getThemeColors, toggleTheme, ThemeMode, ThemeId, AppearancePreference } from './src/theme';
+import { getThemeColors, toggleTheme, ThemeMode, ThemeId, AppearancePreference, ThemePalette } from './src/theme';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
 import { MotionProvider } from './src/animation/AnimationContext';
 import { MascotProvider } from './src/personas/MascotContext';
@@ -83,15 +83,6 @@ type Session = {
 } | null;
 
 type Tab = 'home' | 'practice' | 'journey' | 'profile';
-
-const C = {
-  midnight: '#1B1536',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  muted: '#827B8D',
-  line: '#EAE5EE',
-  white: '#FFFFFF',
-};
 
 interface BootState {
   progress: Progress;
@@ -166,6 +157,7 @@ function AppContent({
   initialLang: LangCode;
 }) {
   const { themeMode, palette, isDark, toggleMode } = useTheme();
+  const s = useMemo(() => createStyles(palette), [palette]);
   const [progress, setProgress] = useState<Progress>(initialProgress);
   const [code, setCode] = useState<LangCode>(initialLang);
   const [session, setSession] = useState<Session>(null);
@@ -845,8 +837,8 @@ function AppContent({
 
   if (!progress) {
     return (
-      <SafeAreaView style={[s.loading, { backgroundColor: C.ivory }]}>
-        <StatusBar style="dark" />
+      <SafeAreaView style={[s.loading, { backgroundColor: palette.background }]}>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
       </SafeAreaView>
     );
   }
@@ -1121,6 +1113,7 @@ function TabButton({
   onPress: () => void;
 }) {
   const { palette } = useTheme();
+  const s = useMemo(() => createStyles(palette), [palette]);
   return (
     <Pressable
       accessibilityRole="tab"
@@ -1139,87 +1132,92 @@ function TabButton({
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.ivory },
-  content: { flex: 1 },
-  loading: { flex: 1, backgroundColor: C.ivory, alignItems: 'center', justifyContent: 'center' },
-  loadingText: { color: C.muted, fontSize: 12, marginTop: 14 },
-  tabBar: {
-    height: 66,
-    backgroundColor: C.white,
-    borderTopWidth: 1,
-    borderTopColor: C.line,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    paddingHorizontal: 16,
-  },
-  tabButton: { flex: 1, height: 60, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  tabSymbol: { color: '#A49CAA', fontSize: 21, lineHeight: 25 },
-  tabLabel: { color: '#A49CAA', fontSize: 9, fontWeight: '700', letterSpacing: 0.3 },
-  tabActive: { color: C.midnight },
-  tabIndicator: { position: 'absolute', bottom: 0, width: 18, height: 3, borderRadius: 3, backgroundColor: C.gold },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(27, 21, 54, 0.65)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  modalCard: {
-    width: '100%',
-    backgroundColor: C.white,
-    borderRadius: 24,
-    padding: 24,
-    alignItems: 'center',
-    shadowColor: C.midnight,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.18,
-    shadowRadius: 20,
-    elevation: 10,
-  },
-  modalBadge: {
-    backgroundColor: '#EEE9F6',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 8,
-    marginBottom: 14,
-  },
-  modalBadgeText: {
-    color: C.midnight,
-    fontSize: 9,
-    fontWeight: '900',
-    letterSpacing: 1.2,
-  },
-  modalTitle: {
-    color: C.midnight,
-    fontSize: 22,
-    fontWeight: '800',
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  modalDesc: {
-    color: C.muted,
-    fontSize: 13,
-    lineHeight: 19,
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-  modalActions: { width: '100%', gap: 10 },
-  modalResumeBtn: {
-    backgroundColor: C.midnight,
-    paddingVertical: 16,
-    borderRadius: 16,
-    alignItems: 'center',
-  },
-  modalResumeText: { color: C.white, fontWeight: '800', fontSize: 14 },
-  modalRestartBtn: {
-    backgroundColor: '#F3EFF7',
-    paddingVertical: 14,
-    borderRadius: 16,
-    alignItems: 'center',
-  },
-  modalRestartText: { color: C.midnight, fontWeight: '700', fontSize: 13 },
-  modalCancelBtn: { paddingVertical: 10, alignItems: 'center' },
-  modalCancelText: { color: C.muted, fontSize: 12, fontWeight: '600' },
-});
+const createStyles = (C: ThemePalette) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: C.background },
+    content: { flex: 1 },
+    loading: { flex: 1, backgroundColor: C.background, alignItems: 'center', justifyContent: 'center' },
+    loadingText: { color: C.textSecondary, fontSize: 12, marginTop: 14 },
+    tabBar: {
+      height: 66,
+      backgroundColor: C.card,
+      borderTopWidth: 1,
+      borderTopColor: C.border,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-around',
+      paddingHorizontal: 16,
+    },
+    tabButton: { flex: 1, height: 60, alignItems: 'center', justifyContent: 'center', gap: 2 },
+    tabSymbol: { color: C.textSecondary, fontSize: 21, lineHeight: 25 },
+    tabLabel: { color: C.textSecondary, fontSize: 9, fontWeight: '700', letterSpacing: 0.3 },
+    tabActive: { color: C.primary },
+    tabIndicator: { position: 'absolute', bottom: 0, width: 18, height: 3, borderRadius: 3, backgroundColor: C.primary },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: C.overlay,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 24,
+    },
+    modalCard: {
+      width: '100%',
+      backgroundColor: C.card,
+      borderRadius: 24,
+      padding: 24,
+      alignItems: 'center',
+      borderWidth: 1.5,
+      borderColor: C.border,
+      shadowColor: C.primary,
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.18,
+      shadowRadius: 20,
+      elevation: 10,
+    },
+    modalBadge: {
+      backgroundColor: C.elevatedSurface,
+      paddingHorizontal: 12,
+      paddingVertical: 5,
+      borderRadius: 8,
+      marginBottom: 14,
+    },
+    modalBadgeText: {
+      color: C.primary,
+      fontSize: 9,
+      fontWeight: '900',
+      letterSpacing: 1.2,
+    },
+    modalTitle: {
+      color: C.textPrimary,
+      fontSize: 22,
+      fontWeight: '800',
+      textAlign: 'center',
+      marginBottom: 8,
+    },
+    modalDesc: {
+      color: C.textSecondary,
+      fontSize: 13,
+      lineHeight: 19,
+      textAlign: 'center',
+      marginBottom: 24,
+    },
+    modalActions: { width: '100%', gap: 10 },
+    modalResumeBtn: {
+      backgroundColor: C.primary,
+      paddingVertical: 16,
+      borderRadius: 16,
+      alignItems: 'center',
+    },
+    modalResumeText: { color: C.primaryForeground, fontWeight: '800', fontSize: 14 },
+    modalRestartBtn: {
+      backgroundColor: C.elevatedSurface,
+      borderWidth: 1,
+      borderColor: C.border,
+      paddingVertical: 14,
+      borderRadius: 16,
+      alignItems: 'center',
+    },
+    modalRestartText: { color: C.textPrimary, fontWeight: '700', fontSize: 13 },
+    modalCancelBtn: { paddingVertical: 10, alignItems: 'center' },
+    modalCancelText: { color: C.textSecondary, fontSize: 12, fontWeight: '600' },
+  });

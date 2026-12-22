@@ -57,7 +57,7 @@ export function ThemeAppearanceModal({ visible, onClose, instructionLang = 'en' 
   return (
     <Modal
       visible={visible}
-      animationType="slide"
+      animationType={reducedMotion ? 'none' : 'slide'}
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
