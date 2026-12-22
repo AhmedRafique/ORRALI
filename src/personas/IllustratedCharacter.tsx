@@ -1,11 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { CompanionPose } from './companionIllustrations';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   characterId: string;
   pose?: CompanionPose;
   size?: 'small' | 'medium' | 'large';
+  reducedMotion?: boolean;
 }
 
 interface CharacterStyleProfile {
@@ -136,13 +138,21 @@ export default function IllustratedCharacter({
   characterId = 'pierre',
   pose = 'presenting',
   size = 'medium',
+  reducedMotion,
 }: Props) {
+  const motion = useMotion();
+  const isReduced = reducedMotion ?? motion?.reducedMotion ?? false;
+
   const blinkAnim = useRef(new Animated.Value(0)).current;
   const mouthTalkAnim = useRef(new Animated.Value(0)).current;
   const bobAnim = useRef(new Animated.Value(0)).current;
 
-  // 1. Natural Eye Blink Loop
+  // 1. Natural Eye Blink Loop (Suppressed in Reduced Motion)
   useEffect(() => {
+    if (isReduced) {
+      blinkAnim.setValue(0);
+      return;
+    }
     let timer: NodeJS.Timeout;
     const scheduleBlink = () => {
       timer = setTimeout(() => {
@@ -154,10 +164,14 @@ export default function IllustratedCharacter({
     };
     scheduleBlink();
     return () => clearTimeout(timer);
-  }, [blinkAnim]);
+  }, [blinkAnim, isReduced]);
 
-  // 2. Idle Breathing / Bob Loop
+  // 2. Idle Breathing / Bob Loop (Suppressed in Reduced Motion)
   useEffect(() => {
+    if (isReduced) {
+      bobAnim.setValue(0);
+      return;
+    }
     const bobLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(bobAnim, {
@@ -176,10 +190,14 @@ export default function IllustratedCharacter({
     );
     bobLoop.start();
     return () => bobLoop.stop();
-  }, [bobAnim]);
+  }, [bobAnim, isReduced]);
 
-  // 3. Mouth Movement on Speaking
+  // 3. Mouth Movement on Speaking (Suppressed in Reduced Motion)
   useEffect(() => {
+    if (isReduced) {
+      mouthTalkAnim.setValue(0);
+      return;
+    }
     if (pose === 'speaking') {
       const talkLoop = Animated.loop(
         Animated.sequence([
@@ -192,7 +210,7 @@ export default function IllustratedCharacter({
     } else {
       mouthTalkAnim.setValue(0);
     }
-  }, [pose, mouthTalkAnim]);
+  }, [pose, mouthTalkAnim, isReduced]);
 
   const profile = CHARACTER_STYLES[characterId.toLowerCase()] ?? CHARACTER_STYLES.pierre;
 

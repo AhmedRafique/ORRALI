@@ -40,9 +40,7 @@ import { useMotion } from '../animation/AnimationContext';
 import { useMascot } from '../personas/MascotContext';
 import { getCulturalTrivia, CulturalTriviaItem } from '../content/trivia';
 import { Course, Exercise, Item, LessonCheckpoint, PronunciationResult } from '../types';
-import { ThemePalette, LIGHT_THEME } from '../theme';
-
-const C = LIGHT_THEME;
+import { ThemePalette } from '../theme';
 
 interface Props {
   course: Course;

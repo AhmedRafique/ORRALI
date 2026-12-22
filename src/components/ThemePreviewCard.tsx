@@ -17,6 +17,7 @@ export interface ThemePreviewCardProps {
   mode: ThemeMode;
   onSelect: (id: ThemeId) => void;
   style?: ViewStyle;
+  isAr?: boolean;
 }
 
 export function ThemePreviewCard({
@@ -25,6 +26,7 @@ export function ThemePreviewCard({
   mode,
   onSelect,
   style,
+  isAr = false,
 }: ThemePreviewCardProps) {
   const { palette: currentPalette, tokens } = useTheme();
   const themePalette = THEMES[meta.id][mode] ?? THEMES[meta.id].light;
@@ -88,7 +90,7 @@ export function ThemePreviewCard({
       </View>
 
       {/* Swatch Color Strip */}
-      <View style={styles.swatchRow}>
+      <View style={[styles.swatchRow, isAr && { flexDirection: 'row-reverse' }]}>
         {meta.swatch.map((color, i) => (
           <View
             key={i}
@@ -101,7 +103,7 @@ export function ThemePreviewCard({
       </View>
 
       {/* Theme Header & Status */}
-      <View style={styles.footerRow}>
+      <View style={[styles.footerRow, isAr && { flexDirection: 'row-reverse' }]}>
         <View style={{ flex: 1 }}>
           <Text
             style={[
@@ -109,10 +111,11 @@ export function ThemePreviewCard({
               {
                 color: currentPalette.textPrimary,
                 fontSize: tokens.typography.body.fontSize,
+                textAlign: isAr ? 'right' : 'left',
               },
             ]}
           >
-            {meta.name}
+            {isAr ? meta.nameAr : meta.name}
           </Text>
           <Text
             numberOfLines={1}
@@ -121,10 +124,11 @@ export function ThemePreviewCard({
               {
                 color: currentPalette.textSecondary,
                 fontSize: tokens.typography.caption.fontSize,
+                textAlign: isAr ? 'right' : 'left',
               },
             ]}
           >
-            {meta.tagline}
+            {isAr ? meta.taglineAr : meta.tagline}
           </Text>
         </View>
 

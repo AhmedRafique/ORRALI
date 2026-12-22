@@ -10,6 +10,7 @@ import {
 import { triggerHaptic } from '../sensory';
 import { playEarcon } from '../earcons';
 import { Progress, Course } from '../types';
+import { useMotion } from '../animation/AnimationContext';
 
 const C = {
   midnight: '#1B1536',
@@ -40,30 +41,44 @@ export default function GoalCelebrationModal({
   onClose,
   onSetLearnerMode,
 }: Props) {
+  const { reducedMotion } = useMotion();
   const scaleAnim = useRef(new Animated.Value(0.7)).current;
   const bounceAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (visible) {
-      void triggerHaptic('success');
-      void playEarcon('fanfare');
+    if (!visible) return;
+    void triggerHaptic('success');
+    void playEarcon('fanfare');
 
-      Animated.parallel([
-        Animated.spring(scaleAnim, {
-          toValue: 1,
-          friction: 4,
-          tension: 50,
-          useNativeDriver: true,
-        }),
-        Animated.loop(
-          Animated.sequence([
-            Animated.timing(bounceAnim, { toValue: -8, duration: 800, useNativeDriver: true }),
-            Animated.timing(bounceAnim, { toValue: 0, duration: 800, useNativeDriver: true }),
-          ])
-        ),
-      ]).start();
+    if (reducedMotion) {
+      scaleAnim.setValue(1);
+      bounceAnim.setValue(0);
+      return;
     }
-  }, [visible, scaleAnim, bounceAnim]);
+
+    const loopAnim = Animated.loop(
+      Animated.sequence([
+        Animated.timing(bounceAnim, { toValue: -8, duration: 800, useNativeDriver: true }),
+        Animated.timing(bounceAnim, { toValue: 0, duration: 800, useNativeDriver: true }),
+      ]),
+    );
+
+    const entranceAnim = Animated.parallel([
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        friction: 4,
+        tension: 50,
+        useNativeDriver: true,
+      }),
+      loopAnim,
+    ]);
+
+    entranceAnim.start();
+    return () => {
+      loopAnim.stop();
+      entranceAnim.stop();
+    };
+  }, [visible, scaleAnim, bounceAnim, reducedMotion]);
 
   if (!visible) return null;
 

@@ -281,6 +281,7 @@ export default function QuestionCompanion({
             characterId={theme.characterId}
             pose={theme.pose}
             size="large"
+            reducedMotion={isReduced}
           />
 
           {/* Floating Cultural Accessory Badge */}

@@ -164,10 +164,10 @@ export function ThemeAppearanceModal({ visible, onClose, instructionLang = 'en' 
             <View>
               {/* Appearance Mode Selector */}
               <View style={[styles.sectionCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
-                <Text style={[styles.sectionHeader, { color: palette.textPrimary }]}>
+                <Text style={[styles.sectionHeader, { color: palette.textPrimary }, isAr && styles.textRtl]}>
                   {isAr ? 'نمط المظهر' : 'Appearance Mode'}
                 </Text>
-                <Text style={[styles.sectionDesc, { color: palette.textSecondary }]}>
+                <Text style={[styles.sectionDesc, { color: palette.textSecondary }, isAr && styles.textRtl]}>
                   {isAr
                     ? 'اختر بين المظهر النهاري الساطع أو الوضع الليلي الهادئ.'
                     : 'Choose whether ORRALI follows daylight brightness or deep evening OLED dark.'}
@@ -213,10 +213,10 @@ export function ThemeAppearanceModal({ visible, onClose, instructionLang = 'en' 
               </View>
 
               {/* 7 Curated Theme Palettes */}
-              <Text style={[styles.catalogTitle, { color: palette.textPrimary }]}>
+              <Text style={[styles.catalogTitle, { color: palette.textPrimary }, isAr && styles.textRtl]}>
                 {isAr ? 'تشكيلة السمات المنتقاة' : 'Curated Color Palettes'}
               </Text>
-              <Text style={[styles.catalogSubtitle, { color: palette.textSecondary }]}>
+              <Text style={[styles.catalogSubtitle, { color: palette.textSecondary }, isAr && styles.textRtl]}>
                 {isAr
                   ? 'اضغط على أي سمة لتغيير مظهر التطبيق بالكامل فورًا.'
                   : 'Tap any palette to transform the entire application immediately.'}
@@ -229,6 +229,7 @@ export function ThemeAppearanceModal({ visible, onClose, instructionLang = 'en' 
                   selected={themeId === id}
                   mode={themeMode}
                   onSelect={(newId) => void setThemeId(newId)}
+                  isAr={isAr}
                 />
               ))}
             </View>
@@ -238,10 +239,10 @@ export function ThemeAppearanceModal({ visible, onClose, instructionLang = 'en' 
           {activeTab === 'mascots' && (
             <View>
               <View style={[styles.sectionCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
-                <Text style={[styles.sectionHeader, { color: palette.textPrimary }]}>
+                <Text style={[styles.sectionHeader, { color: palette.textPrimary }, isAr && styles.textRtl]}>
                   {isAr ? 'المرافق التعليمي' : 'Your Learning Companion'}
                 </Text>
-                <Text style={[styles.sectionDesc, { color: palette.textSecondary }]}>
+                <Text style={[styles.sectionDesc, { color: palette.textSecondary }, isAr && styles.textRtl]}>
                   {isAr
                     ? 'اختر المرافق الودود الذي يرافقك خلال الدروس والاحتفالات والتوجيهات.'
                     : 'Choose the friendly companion who accompanies you through lessons, celebrations, and feedback.'}
@@ -254,6 +255,7 @@ export function ThemeAppearanceModal({ visible, onClose, instructionLang = 'en' 
                   mascot={mascot}
                   selected={activeMascotId === mascot.id}
                   onSelect={(id) => void setActiveMascotId(id)}
+                  isAr={isAr}
                 />
               ))}
             </View>
@@ -263,10 +265,10 @@ export function ThemeAppearanceModal({ visible, onClose, instructionLang = 'en' 
           {activeTab === 'motion' && (
             <View>
               <View style={[styles.sectionCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
-                <Text style={[styles.sectionHeader, { color: palette.textPrimary }]}>
+                <Text style={[styles.sectionHeader, { color: palette.textPrimary }, isAr && styles.textRtl]}>
                   {isAr ? 'تفضيلات الحركة والرسوم' : 'Motion & Animation Preferences'}
                 </Text>
-                <Text style={[styles.sectionDesc, { color: palette.textSecondary }]}>
+                <Text style={[styles.sectionDesc, { color: palette.textSecondary }, isAr && styles.textRtl]}>
                   {isAr
                     ? 'تخصيص فيزياء الحركة والانتقالات لتناسب راحتك البصرية أثناء التعلم.'
                     : 'Customize the motion physics and transitions throughout the learning journey.'}
@@ -286,10 +288,10 @@ export function ThemeAppearanceModal({ visible, onClose, instructionLang = 'en' 
                     ]}
                   >
                     <Text style={styles.motionIcon}>{'⚡'}</Text>
-                    <Text style={[styles.motionTitle, { color: palette.textPrimary }]}>
+                    <Text style={[styles.motionTitle, { color: palette.textPrimary }, isAr && styles.textRtl]}>
                       {isAr ? 'الحركة الطبيعية' : 'Standard Motion'}
                     </Text>
-                    <Text style={[styles.motionSub, { color: palette.textSecondary }]}>
+                    <Text style={[styles.motionSub, { color: palette.textSecondary }, isAr && styles.textRtl]}>
                       {isAr
                         ? 'انتقالات وانسيابية طبيعية ومؤثرات احتفالية ناعمة.'
                         : 'Smooth native spring bounces, celebratory waggles, and fluid phase entrances.'}
@@ -309,10 +311,10 @@ export function ThemeAppearanceModal({ visible, onClose, instructionLang = 'en' 
                     ]}
                   >
                     <Text style={styles.motionIcon}>{'🌿'}</Text>
-                    <Text style={[styles.motionTitle, { color: palette.textPrimary }]}>
+                    <Text style={[styles.motionTitle, { color: palette.textPrimary }, isAr && styles.textRtl]}>
                       {isAr ? 'الحركة المخففة' : 'Reduced Motion'}
                     </Text>
-                    <Text style={[styles.motionSub, { color: palette.textSecondary }]}>
+                    <Text style={[styles.motionSub, { color: palette.textSecondary }, isAr && styles.textRtl]}>
                       {isAr
                         ? 'انتقالات فورية بدون اهتزازات للحفاظ على راحة العين.'
                         : 'Instant transitions, eliminated camera bounces, and calm accessible layout.'}

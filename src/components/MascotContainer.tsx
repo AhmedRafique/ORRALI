@@ -16,6 +16,7 @@ export interface MascotContainerProps {
   selected?: boolean;
   onSelect?: (id: string) => void;
   style?: ViewStyle;
+  isAr?: boolean;
 }
 
 export function MascotContainer({
@@ -23,6 +24,7 @@ export function MascotContainer({
   selected = false,
   onSelect,
   style,
+  isAr = false,
 }: MascotContainerProps) {
   const { palette, tokens } = useTheme();
 
@@ -51,7 +53,7 @@ export function MascotContainer({
         style,
       ]}
     >
-      <View style={styles.topRow}>
+      <View style={[styles.topRow, isAr && { flexDirection: 'row-reverse' }]}>
         <View
           style={[
             styles.avatarCircle,
@@ -69,13 +71,14 @@ export function MascotContainer({
         </View>
 
         <View style={styles.infoCol}>
-          <View style={styles.nameRow}>
+          <View style={[styles.nameRow, isAr && { flexDirection: 'row-reverse' }]}>
             <Text
               style={[
                 styles.name,
                 {
                   color: palette.textPrimary,
                   fontSize: tokens.typography.body.fontSize,
+                  textAlign: isAr ? 'right' : 'left',
                 },
               ]}
             >
@@ -94,6 +97,7 @@ export function MascotContainer({
               {
                 color: palette.textSecondary,
                 fontSize: tokens.typography.caption.fontSize,
+                textAlign: isAr ? 'right' : 'left',
               },
             ]}
           >
@@ -125,13 +129,22 @@ export function MascotContainer({
             fontSize: tokens.typography.caption.fontSize,
             lineHeight: tokens.typography.caption.lineHeight,
             marginTop: tokens.spacing.sm,
+            textAlign: isAr ? 'right' : 'left',
           },
         ]}
       >
         {mascot.description}
       </Text>
 
-      <View style={[styles.accessoryPill, { backgroundColor: palette.elevatedSurface }]}>
+      <View
+        style={[
+          styles.accessoryPill,
+          {
+            backgroundColor: palette.elevatedSurface,
+            alignSelf: isAr ? 'flex-end' : 'flex-start',
+          },
+        ]}
+      >
         <Text style={[styles.accessoryText, { color: palette.textPrimary }]}>
           ✦ {mascot.accessory}
         </Text>

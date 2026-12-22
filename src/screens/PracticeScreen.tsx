@@ -33,13 +33,7 @@ import { MasterDiplomaCertificate } from '../milestones/certification';
 import { MissionScoreBreakdown } from '../missions/types';
 import { WritingCorrectionResult } from '../writing/types';
 import { useTheme } from '../theme/ThemeContext';
-import { ThemePalette, LIGHT_THEME } from '../theme';
-
-const C = {
-  ...LIGHT_THEME,
-  cardBg: LIGHT_THEME.card,
-  cardBorder: LIGHT_THEME.border,
-};
+import { ThemePalette } from '../theme';
 
 interface Props {
   course: Course;
@@ -799,58 +793,58 @@ export default function PracticeScreen({
   );
 }
 
-const createStyles = (C: any) =>
+const createStyles = (C: ThemePalette) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: C.background },
-  content: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 48 },
-  header: { marginBottom: 24 },
-  eyebrow: { color: C.muted, fontSize: 12, letterSpacing: 1.5, fontWeight: '800' },
-  title: { color: C.midnight, fontSize: 28, fontWeight: '900', marginTop: 4 },
-  subtitle: { color: C.muted, fontSize: 14, lineHeight: 21, marginTop: 4 },
-  studioSection: { marginBottom: 32 },
-  studioHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
-  studioEmoji: { fontSize: 26 },
-  studioTitle: { color: C.midnight, fontSize: 20, fontWeight: '800' },
-  studioSub: { color: C.muted, fontSize: 13, marginTop: 2, lineHeight: 18 },
-  studioGrid: { gap: 12 },
-  studioCard: {
-    backgroundColor: C.cardBg,
-    borderRadius: 18,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: C.cardBorder,
-    shadowColor: C.midnight,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  highlightCard: {
-    borderColor: C.gold,
-    backgroundColor: '#FCFAF6',
-    borderWidth: 1.5,
-  },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  cardIcon: { fontSize: 24 },
-  badgePill: {
-    backgroundColor: C.lilac,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-    maxWidth: '65%',
-    flexShrink: 1,
-    alignSelf: 'flex-start',
-  },
-  badgeText: { color: C.midnight, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
-  cardTitle: { color: C.midnight, fontSize: 17, fontWeight: '800', marginBottom: 4 },
-  cardDesc: { color: C.muted, fontSize: 13, lineHeight: 18 },
-  footer: {
-    color: '#A9A0B5',
-    fontSize: 11,
-    letterSpacing: 1.5,
-    fontWeight: '800',
-    textAlign: 'center',
-    marginTop: 24,
-    marginBottom: 12,
-  },
-});
+    content: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 48 },
+    header: { marginBottom: 24 },
+    eyebrow: { color: C.textSecondary, fontSize: 12, letterSpacing: 1.5, fontWeight: '800' },
+    title: { color: C.textPrimary, fontSize: 28, fontWeight: '900', marginTop: 4 },
+    subtitle: { color: C.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 4 },
+    studioSection: { marginBottom: 32 },
+    studioHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
+    studioEmoji: { fontSize: 26 },
+    studioTitle: { color: C.textPrimary, fontSize: 20, fontWeight: '800' },
+    studioSub: { color: C.textSecondary, fontSize: 13, marginTop: 2, lineHeight: 18 },
+    studioGrid: { gap: 12 },
+    studioCard: {
+      backgroundColor: C.card,
+      borderRadius: 18,
+      padding: 18,
+      borderWidth: 1,
+      borderColor: C.border,
+      shadowColor: C.primary,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.05,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    highlightCard: {
+      borderColor: C.progressFill,
+      backgroundColor: C.isDark ? '#2B1E0C' : '#FCFAF6',
+      borderWidth: 1.5,
+    },
+    cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+    cardIcon: { fontSize: 24 },
+    badgePill: {
+      backgroundColor: C.elevatedSurface,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 8,
+      maxWidth: '65%',
+      flexShrink: 1,
+      alignSelf: 'flex-start',
+    },
+    badgeText: { color: C.primary, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
+    cardTitle: { color: C.textPrimary, fontSize: 17, fontWeight: '800', marginBottom: 4 },
+    cardDesc: { color: C.textSecondary, fontSize: 13, lineHeight: 18 },
+    footer: {
+      color: C.textSecondary,
+      fontSize: 11,
+      letterSpacing: 1.5,
+      fontWeight: '800',
+      textAlign: 'center',
+      marginTop: 24,
+      marginBottom: 12,
+    },
+  });

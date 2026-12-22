@@ -4,10 +4,8 @@ import { Course, Progress } from '../types';
 import { calculateCEFRReadiness } from '../milestones/readinessScore';
 import { CEFRLevel } from '../milestones';
 import { useTheme } from '../theme/ThemeContext';
-import { ThemePalette, LIGHT_THEME } from '../theme';
+import { ThemePalette } from '../theme';
 import { useMemo } from 'react';
-
-const C = LIGHT_THEME;
 
 export default function ProgressScreen({ courses, progress }: { courses: Course[]; progress: Progress }) {
   const { palette } = useTheme();
@@ -73,7 +71,7 @@ export default function ProgressScreen({ courses, progress }: { courses: Course[
                     s.fill,
                     {
                       width: `${evalRes.score}%`,
-                      backgroundColor: evalRes.score >= 70 ? C.green : C.gold,
+                      backgroundColor: evalRes.score >= 70 ? palette.success : palette.progressFill,
                     },
                   ]}
                 />
@@ -123,65 +121,65 @@ export default function ProgressScreen({ courses, progress }: { courses: Course[
 const createStyles = (C: ThemePalette) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: C.background },
-  content: { padding: 22, paddingTop: 28, paddingBottom: 36 },
-  kicker: { color: C.muted, fontSize: 9, letterSpacing: 2, fontWeight: '800' },
-  title: { color: C.midnight, fontSize: 28, fontWeight: '800', marginTop: 8 },
-  subtitle: { color: C.muted, fontSize: 12, lineHeight: 19, marginTop: 7, marginBottom: 22 },
-  hero: { backgroundColor: C.midnight, borderRadius: 23, padding: 21 },
-  heroLabel: { color: '#C8B7D9', fontSize: 9, letterSpacing: 1.6, fontWeight: '800' },
-  xp: { color: C.white, fontSize: 42, fontWeight: '800', marginTop: 8 },
-  xpUnit: { color: C.gold, fontSize: 17 },
-  heroBottom: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 18,
-    paddingTop: 14,
-    borderTopWidth: 1,
-    borderTopColor: '#403653',
-  },
-  heroMeta: { color: '#E8DFF0', fontSize: 11, fontWeight: '700' },
-  stats: { flexDirection: 'row', gap: 9, marginTop: 13 },
-  stat: {
-    flex: 1,
-    backgroundColor: C.white,
-    borderRadius: 16,
-    padding: 13,
-    borderWidth: 1,
-    borderColor: C.line,
-  },
-  statValue: { color: C.midnight, fontSize: 22, fontWeight: '800' },
-  statLabel: { color: C.muted, fontSize: 9, marginTop: 5 },
-  section: { marginTop: 28 },
-  sectionTitle: { color: C.ink, fontSize: 18, fontWeight: '800', marginBottom: 13 },
-  readinessList: { gap: 10 },
-  readinessCard: {
-    backgroundColor: C.white,
-    borderRadius: 16,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: C.line,
-  },
-  readinessHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  readinessLevelPill: { backgroundColor: C.lilac, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  readinessLevelText: { color: C.midnight, fontSize: 10, fontWeight: '800' },
-  readinessScoreText: { color: C.midnight, fontSize: 14, fontWeight: '800' },
-  readinessRec: { color: C.muted, fontSize: 11, lineHeight: 16, marginTop: 6 },
-  course: {
-    backgroundColor: C.white,
-    borderRadius: 17,
-    borderWidth: 1,
-    borderColor: C.line,
-    padding: 15,
-    marginBottom: 10,
-  },
-  courseTop: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  flag: { fontSize: 26 },
-  courseName: { color: C.ink, fontSize: 14, fontWeight: '800' },
-  courseMeta: { color: C.muted, fontSize: 10, marginTop: 3 },
-  percent: { color: '#8A719F', fontSize: 12, fontWeight: '800' },
-  track: { height: 6, borderRadius: 6, backgroundColor: '#ECE7EF', overflow: 'hidden', marginTop: 13 },
-  fill: { height: 6, borderRadius: 6, backgroundColor: C.gold },
-  note: { backgroundColor: '#E9EFEA', borderRadius: 17, padding: 16, marginTop: 15 },
-  noteTitle: { color: '#385A43', fontSize: 12, fontWeight: '800' },
-  noteText: { color: '#4B6B55', fontSize: 12, lineHeight: 18, marginTop: 4 },
-});
+    content: { padding: 22, paddingTop: 28, paddingBottom: 36 },
+    kicker: { color: C.textSecondary, fontSize: 9, letterSpacing: 2, fontWeight: '800' },
+    title: { color: C.textPrimary, fontSize: 28, fontWeight: '800', marginTop: 8 },
+    subtitle: { color: C.textSecondary, fontSize: 12, lineHeight: 19, marginTop: 7, marginBottom: 22 },
+    hero: { backgroundColor: C.primary, borderRadius: 23, padding: 21 },
+    heroLabel: { color: C.isDark ? C.textSecondary : '#C8B7D9', fontSize: 9, letterSpacing: 1.6, fontWeight: '800' },
+    xp: { color: C.primaryForeground, fontSize: 42, fontWeight: '800', marginTop: 8 },
+    xpUnit: { color: C.progressFill, fontSize: 17 },
+    heroBottom: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginTop: 18,
+      paddingTop: 14,
+      borderTopWidth: 1,
+      borderTopColor: C.isDark ? C.border : 'rgba(255, 255, 255, 0.25)',
+    },
+    heroMeta: { color: C.primaryForeground, fontSize: 11, fontWeight: '700' },
+    stats: { flexDirection: 'row', gap: 9, marginTop: 13 },
+    stat: {
+      flex: 1,
+      backgroundColor: C.card,
+      borderRadius: 16,
+      padding: 13,
+      borderWidth: 1,
+      borderColor: C.border,
+    },
+    statValue: { color: C.textPrimary, fontSize: 22, fontWeight: '800' },
+    statLabel: { color: C.textSecondary, fontSize: 9, marginTop: 5 },
+    section: { marginTop: 28 },
+    sectionTitle: { color: C.textPrimary, fontSize: 18, fontWeight: '800', marginBottom: 13 },
+    readinessList: { gap: 10 },
+    readinessCard: {
+      backgroundColor: C.card,
+      borderRadius: 16,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: C.border,
+    },
+    readinessHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
+    readinessLevelPill: { backgroundColor: C.elevatedSurface, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+    readinessLevelText: { color: C.primary, fontSize: 10, fontWeight: '800' },
+    readinessScoreText: { color: C.textPrimary, fontSize: 14, fontWeight: '800' },
+    readinessRec: { color: C.textSecondary, fontSize: 11, lineHeight: 16, marginTop: 6 },
+    course: {
+      backgroundColor: C.card,
+      borderRadius: 17,
+      borderWidth: 1,
+      borderColor: C.border,
+      padding: 15,
+      marginBottom: 10,
+    },
+    courseTop: { flexDirection: 'row', alignItems: 'center', gap: 11 },
+    flag: { fontSize: 26 },
+    courseName: { color: C.textPrimary, fontSize: 14, fontWeight: '800' },
+    courseMeta: { color: C.textSecondary, fontSize: 10, marginTop: 3 },
+    percent: { color: C.primary, fontSize: 12, fontWeight: '800' },
+    track: { height: 6, borderRadius: 6, backgroundColor: C.progressTrack, overflow: 'hidden', marginTop: 13 },
+    fill: { height: 6, borderRadius: 6, backgroundColor: C.progressFill },
+    note: { backgroundColor: C.isDark ? '#152C21' : '#EAF2EC', borderRadius: 17, padding: 16, marginTop: 15 },
+    noteTitle: { color: C.success, fontSize: 12, fontWeight: '800' },
+    noteText: { color: C.textPrimary, fontSize: 12, lineHeight: 18, marginTop: 4 },
+  });

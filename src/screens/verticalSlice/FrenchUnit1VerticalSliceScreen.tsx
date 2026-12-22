@@ -21,7 +21,6 @@ import QuestionCompanion from '../../personas/QuestionCompanion';
 import { useTheme } from '../../theme/ThemeContext';
 import { useMotion } from '../../animation/AnimationContext';
 import { useMascot } from '../../personas/MascotContext';
-import { LIGHT_THEME } from '../../theme';
 import {
   FRENCH_UNIT1_ITEMS,
   hasCompleteMasteredEvidence,
@@ -36,8 +35,6 @@ import {
   toCompanionExerciseKind,
   verticalExerciseProgress,
 } from '../../verticalSlice/frenchUnit1';
-
-const C = LIGHT_THEME;
 
 type Saved = NonNullable<Progress['verticalSliceFrenchUnit1']>;
 
@@ -977,7 +974,7 @@ export default function FrenchUnit1VerticalSliceScreen({
                 value={answer}
                 onChangeText={setAnswer}
                 placeholder={instruction('Type French phrase here...', 'اكتب العبارة الفرنسية هنا...')}
-                placeholderTextColor={C.muted}
+                placeholderTextColor={palette.textSecondary}
                 style={[styles.input, styles.ltrText]}
                 autoCapitalize="sentences"
                 autoCorrect={false}
@@ -1075,13 +1072,13 @@ export default function FrenchUnit1VerticalSliceScreen({
               ]}
             >
               <View style={styles.feedbackHeaderRow}>
-                <Text style={[styles.feedbackIcon, { color: feedback.ok ? C.green : C.red }]}>
+                <Text style={[styles.feedbackIcon, { color: feedback.ok ? palette.success : palette.error }]}>
                   {feedback.ok ? '✓' : '✕'}
                 </Text>
                 <Text
                   style={[
                     styles.feedbackTitle,
-                    { color: feedback.ok ? C.green : C.red },
+                    { color: feedback.ok ? palette.success : palette.error },
                     rtl.textStyle,
                   ]}
                 >

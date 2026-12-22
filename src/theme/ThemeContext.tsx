@@ -57,10 +57,16 @@ export function ThemeProvider({
     initialAppearance ?? 'system',
   );
 
-  // Restore stored preferences on initial mount if not provided as props
+  // Restore stored preferences on initial mount only if not provided as props
   useEffect(() => {
+    if (initialThemeId !== undefined && initialAppearance !== undefined) {
+      return;
+    }
     let active = true;
-    Promise.all([loadThemeId(), loadAppearancePreference()]).then(([savedId, savedPref]) => {
+    Promise.all([
+      initialThemeId ? Promise.resolve(initialThemeId) : loadThemeId(),
+      initialAppearance ? Promise.resolve(initialAppearance) : loadAppearancePreference(),
+    ]).then(([savedId, savedPref]) => {
       if (!active) return;
       if (
         savedId === 'signature' ||
@@ -80,7 +86,7 @@ export function ThemeProvider({
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialThemeId, initialAppearance]);
 
   // Compute active themeMode ('light' | 'dark')
   const themeMode: ThemeMode = useMemo(() => {

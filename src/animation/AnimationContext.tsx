@@ -25,6 +25,9 @@ export function MotionProvider({ children, initialReducedMotion }: MotionProvide
   const [reducedMotion, setReducedMotion] = useState<boolean>(initialReducedMotion ?? false);
 
   useEffect(() => {
+    if (initialReducedMotion !== undefined) {
+      return;
+    }
     let active = true;
     loadReducedMotionPreference().then((saved) => {
       if (active) {
@@ -34,7 +37,7 @@ export function MotionProvider({ children, initialReducedMotion }: MotionProvide
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialReducedMotion]);
 
   const setPreference = useCallback(async (pref: MotionPreference) => {
     const isReduced = pref === 'reduced';

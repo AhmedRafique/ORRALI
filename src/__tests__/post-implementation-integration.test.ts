@@ -85,7 +85,7 @@ describe('Post-Implementation Integration & Regression Gate (TDD)', () => {
       assert.equal(nativeTheme.characterId, tc.id);
       assert.equal(nativeTheme.name, tc.expectedName);
 
-      // Test cross-course accompaniment (e.g. German companion in French lesson):
+      // Test cross-course accompaniment:
       // Companion selection MUST be respected and not silently discarded!
       const crossTheme = resolveQuestionCompanionTheme({
         courseCode: 'fr',
@@ -112,15 +112,45 @@ describe('Post-Implementation Integration & Regression Gate (TDD)', () => {
     assert.ok(reducedSpring.friction >= 50);
   });
 
-  it('contains complete metadata for all 7 themes and all 9 companions', () => {
+  it('contains complete bilingual metadata for all 7 themes and all 9 companions', () => {
     assert.equal(Object.keys(THEME_METADATA).length, 7);
     assert.equal(CURATED_MASCOTS.length, 9);
+    for (const [id, meta] of Object.entries(THEME_METADATA)) {
+      assert.ok(meta.name, `Theme ${id} missing English name`);
+      assert.ok(meta.nameAr, `Theme ${id} missing Arabic name`);
+      assert.ok(meta.tagline, `Theme ${id} missing English tagline`);
+      assert.ok(meta.taglineAr, `Theme ${id} missing Arabic tagline`);
+    }
     for (const mascot of CURATED_MASCOTS) {
       assert.ok(mascot.id);
       assert.ok(mascot.name);
       assert.ok(mascot.role);
       assert.ok(mascot.avatar);
       assert.ok(mascot.description);
+    }
+  });
+
+  it('guarantees key screen files have eliminated module-level static LIGHT_THEME constants', () => {
+    const screens = [
+      'HomeScreen.tsx',
+      'PracticeScreen.tsx',
+      'ProgressScreen.tsx',
+      'ProfileScreen.tsx',
+      'LessonScreen.tsx',
+      'verticalSlice/FrenchUnit1VerticalSliceScreen.tsx',
+    ];
+
+    for (const file of screens) {
+      const fullPath = path.resolve(__dirname, `../screens/${file}`);
+      const content = fs.readFileSync(fullPath, 'utf-8');
+      assert.ok(
+        !content.includes('const C = LIGHT_THEME;'),
+        `${file} must not retain module-level "const C = LIGHT_THEME;"`,
+      );
+      assert.ok(
+        content.includes('createStyles'),
+        `${file} must use dynamic createStyles(palette) pattern`,
+      );
     }
   });
 });

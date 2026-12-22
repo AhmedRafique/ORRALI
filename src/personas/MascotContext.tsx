@@ -37,6 +37,9 @@ export function MascotProvider({ children, initialMascotId }: MascotProviderProp
   const [activeMascotId, setActiveMascotIdState] = useState<string>(initialMascotId ?? 'pierre');
 
   useEffect(() => {
+    if (initialMascotId !== undefined) {
+      return;
+    }
     let active = true;
     loadMascotPreference().then((saved) => {
       if (!active) return;
@@ -47,7 +50,7 @@ export function MascotProvider({ children, initialMascotId }: MascotProviderProp
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialMascotId]);
 
   const activeMascot = useMemo(
     () => CURATED_MASCOTS.find((m) => m.id === activeMascotId) ?? CURATED_MASCOTS[0],
