@@ -803,27 +803,27 @@ describe('French Unit 1 vertical slice mastery', () => {
       assert.equal(replayed.length, 1);
     });
 
-    it('Scenario 17: Session recovery does not repeat XP or evidence', () => {
+    it('Scenario 17: Session recovery restores the saved journey position without replaying evidence', () => {
       const recoveredState = restoreVerticalSliceState({
-        revision: 1,
-        sessionId: 'test-sess',
         phase: 'feedback',
         sessionStatus: 'active',
         exerciseIndex: 5,
         feedback: { ok: true, expected: 'Bonjour' },
-        completedItemIds: ['fr-vs-1'],
-        mastery: { 'fr-vs-1': 'practicing' },
-        dueAt: {},
-        evidenceEpoch: 1,
-        introducedAt: { 'fr-vs-1': t0 },
-        evidence: [],
-        lapseFlags: 0,
-        updatedAt: t0,
       }, 18);
 
       assert.equal(recoveredState.phase, 'feedback');
       assert.equal(recoveredState.exerciseIndex, 5);
       assert.equal(recoveredState.feedback?.ok, true);
+
+      const persistedEvidence: MasteryEvidence[] = [
+        { eventId: 'saved-evt-xp', itemId: 'fr-vs-1', modality: 'reading', correct: true, at: t0, sessionId: 'test-sess', evidenceEpoch: 1, validity: 'valid_correct' },
+      ];
+      const replayedEvidence = deduplicateEvidence([
+        ...persistedEvidence,
+        persistedEvidence[0],
+      ]);
+      assert.equal(replayedEvidence.length, 1);
+      assert.equal(replayedEvidence[0].eventId, 'saved-evt-xp');
     });
 
     it('Scenario 18: Historical lapse does NOT permanently block future valid mastery', () => {
