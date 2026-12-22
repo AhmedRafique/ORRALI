@@ -39,3 +39,12 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+
+## Product learning philosophy (required)
+
+Before changing curriculum, lesson flow, learner modes, learning content, assessment, or learning-related UI, read and follow:
+
+- `docs/foundation/ORRALI_LEARNING_PHILOSOPHY.md` — canonical product direction: **One Learning Engine. Multiple Learning Experiences.**
+
+This is an approved Product Owner direction. Keep the pedagogical engine shared across ages while adapting presentation to learner needs. Do not split child/adult pedagogy or weaken learning standards without explicit Product Owner approval. If a task conflicts with this document, report the conflict before implementation.
