@@ -54,6 +54,36 @@ describe('French Unit 1 vertical slice mastery', () => {
       [...new Set(exercises.map((exercise) => exercise.kind))].sort(),
       ['listening', 'matching', 'reading', 'review', 'scenario', 'scramble', 'writing'].sort(),
     );
+
+    const scrambleExercises = exercises.filter((e) => e.kind === 'scramble');
+    assert.equal(scrambleExercises.length, 2);
+    for (const ex of scrambleExercises) {
+      assert.ok(ex.tokens && ex.tokens.length >= 2);
+    }
+
+    const scenarioExercises = exercises.filter((e) => e.kind === 'scenario');
+    assert.equal(scenarioExercises.length, 2);
+    for (const ex of scenarioExercises) {
+      assert.ok(ex.scenarioStep);
+      assert.ok(ex.scenarioStep.speechFr);
+      assert.ok(ex.scenarioStep.correctResponse);
+    }
+  });
+
+  it('enforces that recognition-only modalities do not bypass multi-modality proficiency requirement', () => {
+    // If a learner only succeeds in reading and scenario (both mapped to reading modality),
+    // they have only 1 modality with high accuracy, so they must NOT be proficient yet.
+    const recognitionOnly = [
+      { itemId: 'fr-vs-1', modality: 'reading', correct: 10, incorrect: 0, at: 1 },
+    ];
+    assert.equal(isProficient(recognitionOnly, 'fr-vs-1'), false);
+
+    // Only when a distinct production modality (such as writing/scramble or listening) qualifies does proficiency pass
+    const multiModal = [
+      { itemId: 'fr-vs-1', modality: 'reading', correct: 10, incorrect: 0, at: 1 },
+      { itemId: 'fr-vs-1', modality: 'writing', correct: 5, incorrect: 0, at: 1 },
+    ];
+    assert.equal(isProficient(multiModal, 'fr-vs-1'), true);
   });
 
   it('creates distinct explicit sessions independently of elapsed time', () => {

@@ -98,28 +98,40 @@ end
 
 == French Beginner Unit 1 (Salutations & Courtoisie) First-Class Flow ==
 opt Learner launches French Unit 1 ('fr-1')
-  App -> FrenchUnit1 : Mount with recovered session & progress state
-  FrenchUnit1 -> Companion : Render Pierre (Parisian Host) with Beret in Intro Phase
+  App -> FrenchUnit1 : Mount with recovered session, progress state & learnerMode (kid / adult_pro)
+  alt learnerMode is 'adult_pro'
+    FrenchUnit1 -> FrenchUnit1 : Render Sleek Executive French Banner (Mascot Suppressed)
+  else learnerMode is 'kid' or 'standard'
+    FrenchUnit1 -> Companion : Render Pierre (Parisian Host) with Beret in Intro Phase
+  end
   Learner -> FrenchUnit1 : Tap "Start Lesson ›"
-  FrenchUnit1 -> Companion : Render Presenter Companion in Model (Listen & Repeat) Phase
-  Learner -> Audio : Play Normal (▶) & Slow (🐢) Parisian French Audio
+  FrenchUnit1 -> FrenchUnit1 : Model Phase (Visual Scene Badges, Guided Noticing & Dialogue Audio)
+  Learner -> Audio : Play Individual Phrases & Sequential Dialogue Turns
   Learner -> FrenchUnit1 : Tap "Start Retrieval Drills ›"
-  loop 18 Scaffolding Drills (6 Listening, 6 Reading, 6 Writing)
-    FrenchUnit1 -> Companion : Render Animated Companion with Live Combo Heat & Modality
+  loop 18 Scaffolding Drills (Listening, Reading, Writing, Word Scramble, Café Scenario, Review)
+    alt learnerMode is 'kid' or 'standard'
+      FrenchUnit1 -> Companion : Render Animated Companion with Live Combo Heat & Modality
+    else learnerMode is 'adult_pro'
+      FrenchUnit1 -> FrenchUnit1 : Display Executive Focus Header & Practical Register Context
+    end
     alt Listening Drill
       Learner -> Audio : Listen via Dedicated Audio Card (Normal/Slow)
       Learner -> FrenchUnit1 : Select Meaning from Distractors
-    else Reading Drill
+    else Reading / Matching / Review Drill
       Learner -> FrenchUnit1 : Select French Target Option (A/B/C/D Letter Badges)
     else Writing Drill
       Learner -> FrenchUnit1 : Type French Target with Accent Toolbar (é, è, ê, à, ç, ù, œ)
+    else Interactive Word Scramble
+      Learner -> FrenchUnit1 : Tap & Assemble Word Tiles from Bank with Tap-to-Remove & Reset
+    else Real-World Café Scenario
+      FrenchUnit1 -> Audio : Play Barista Speech ("Bonjour ! Bienvenue au café")
+      Learner -> FrenchUnit1 : Select Socially Natural Response with Contextual Feedback
     end
-    FrenchUnit1 -> Storage : Persist LearningEvent & FSRS Memory State
-    FrenchUnit1 -> Companion : Display Feedback & Celebratory / Supportive Reaction
+    FrenchUnit1 -> Storage : Persist LearningEvent (Guarded Modality) & FSRS Memory State
+    FrenchUnit1 -> FrenchUnit1 : Display Feedback & Pedagogical Explanation
     Learner -> FrenchUnit1 : Tap "Continue ›"
   end
-  FrenchUnit1 -> Companion : Render Celebratory Mascot in Complete Phase
-  FrenchUnit1 -> Learner : Display 3-Metric Truthful Grid & Spaced Review Confirmation
+  FrenchUnit1 -> FrenchUnit1 : Complete Phase (Truthful Grid, Spaced Review, Mastery Progress)
   Learner -> FrenchUnit1 : Tap "Finish & Return Home ›"
   FrenchUnit1 -> App : onExit() with Saved Vertical Slice Progress
 end

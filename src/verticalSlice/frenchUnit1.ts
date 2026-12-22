@@ -9,6 +9,25 @@ export type VerticalItem = {
   visualRef: string;
 };
 
+export function getVisualBadge(visualRef: string): { icon: string; labelEn: string; labelAr: string } {
+  switch (visualRef) {
+    case 'greeting-door':
+      return { icon: '☀️ 🚪', labelEn: 'Morning & Daytime Greeting', labelAr: 'تحية الصباح والنهار' };
+    case 'evening-cafe':
+      return { icon: '🌙 ☕', labelEn: 'Evening Gathering', labelAr: 'اللقاء المسائي' };
+    case 'thanks-gift':
+      return { icon: '🤝 🎁', labelEn: 'Showing Deep Gratitude', labelAr: 'التعبير عن الشكر والامتنان' };
+    case 'polite-request':
+      return { icon: '🥐 🙋', labelEn: 'Polite Request at Counter', labelAr: 'طلب مهذب عند الخدمة' };
+    case 'farewell-door':
+      return { icon: '👋 🚶', labelEn: 'Departing & Saying Farewell', labelAr: 'المغادرة وتوديع الآخرين' };
+    case 'two-speakers':
+      return { icon: '💬 👥', labelEn: 'Conversational Check-in', labelAr: 'تبادل السؤال والاطمئنان' };
+    default:
+      return { icon: '🇫🇷 📖', labelEn: 'French Cultural Scene', labelAr: 'مشهد ثقافي فرنسي' };
+  }
+}
+
 export const FRENCH_UNIT1_ITEMS: VerticalItem[] = [
   {
     id: 'fr-vs-1',
@@ -97,6 +116,55 @@ export const FRENCH_UNIT1_DIALOGUE = [
   { speaker: 'B', fr: 'Ça va bien, merci.', en: 'I’m well, thank you.', ar: 'أنا بخير، شكرًا.' },
 ] as const;
 
+export type ScenarioStep = {
+  id: string;
+  speaker: string;
+  contextEn: string;
+  contextAr: string;
+  speechFr: string;
+  speechEn: string;
+  speechAr: string;
+  promptEn: string;
+  promptAr: string;
+  correctResponse: string;
+  distractors: string[];
+  explanationEn: string;
+  explanationAr: string;
+};
+
+export const FRENCH_UNIT1_SCENARIO_STEPS: ScenarioStep[] = [
+  {
+    id: 'cafe-step-1',
+    speaker: 'Serveur',
+    contextEn: 'You enter a Parisian café in the afternoon. The server greets you at the door.',
+    contextAr: 'تدخل مقهى باريسي في فترة بعد الظهر. يُلقي النادل التحية عند الباب.',
+    speechFr: 'Bonjour ! Bienvenue au café.',
+    speechEn: 'Hello! Welcome to the café.',
+    speechAr: 'مرحبًا! أهلاً بك في المقهى.',
+    promptEn: 'How do you greet the server politely in return?',
+    promptAr: 'كيف ترد التحية على النادل بأسلوب مهذب؟',
+    correctResponse: 'Bonjour',
+    distractors: ['Au revoir', 'Bonsoir', 'Merci beaucoup'],
+    explanationEn: 'Bonjour is the essential, polite daytime greeting when entering any establishment.',
+    explanationAr: 'تُعد Bonjour التحية النهارية الأساسية والمهذبة عند دخول أي متجر أو مقهى.',
+  },
+  {
+    id: 'cafe-step-2',
+    speaker: 'Serveur',
+    contextEn: 'You place your order for coffee. Complete your request with French politeness.',
+    contextAr: 'تطلب قهوتك عند منصة الخدمة. أضف عبارة تأدب فرنسية لموظف الخدمة.',
+    speechFr: 'Que désirez-vous commander ?',
+    speechEn: 'What would you like to order?',
+    speechAr: 'ماذا ترغب في طلبه؟',
+    promptEn: 'Add the polite request particle for staff:',
+    promptAr: 'أضف عبارة الطلب المهذب مع الموظفين:',
+    correctResponse: "S'il vous plaît",
+    distractors: ['Au revoir', 'Bonsoir', 'Comment ça va ?'],
+    explanationEn: 'S’il vous plaît adds the required formal courtesy when speaking to service staff.',
+    explanationAr: 'تضيف «S’il vous plaît» اللياقة الرسمية الواجبة عند التحدث مع موظفي الخدمة.',
+  },
+];
+
 export const FRENCH_UNIT1_SCENARIO = {
   en: 'You enter a café. Greet the server, ask politely for help, and say goodbye.',
   ar: 'تدخل مقهى. حيي الموظف، اطلب المساعدة بأدب، ثم قل وداعًا.',
@@ -116,15 +184,26 @@ export type VerticalExerciseKind =
   | 'scenario'
   | 'review';
 
-export function toCompanionExerciseKind(kind: VerticalExerciseKind): 'listen' | 'choice' | 'type' {
+export function toCompanionExerciseKind(kind: VerticalExerciseKind): 'listen' | 'choice' | 'type' | 'scramble' {
   if (kind === 'listening') return 'listen';
+  if (kind === 'scramble') return 'scramble';
   if (kind === 'reading' || kind === 'matching' || kind === 'scenario' || kind === 'review') return 'choice';
   return 'type';
+}
+
+export function tokenizeFrenchPhrase(target: string): string[] {
+  return target
+    .trim()
+    .split(/\s+/)
+    .map((word) => word.replace(/^[.,!?;:]+|[.,!?;:]+$/g, ''))
+    .filter((word) => word.length > 0);
 }
 
 export type VerticalExercise = {
   kind: VerticalExerciseKind;
   item: VerticalItem;
+  tokens?: string[];
+  scenarioStep?: ScenarioStep;
 };
 
 export function buildFrenchUnit1Exercises(items: VerticalItem[] = FRENCH_UNIT1_ITEMS): VerticalExercise[] {
@@ -133,8 +212,20 @@ export function buildFrenchUnit1Exercises(items: VerticalItem[] = FRENCH_UNIT1_I
     ...items.slice(1, 4).map((item) => ({ kind: 'reading' as const, item })),
     ...items.slice(2, 5).map((item) => ({ kind: 'writing' as const, item })),
     ...items.slice(0, 2).map((item) => ({ kind: 'matching' as const, item })),
-    ...items.slice(3, 5).map((item) => ({ kind: 'scramble' as const, item })),
-    ...items.slice(0, 2).map((item) => ({ kind: 'scenario' as const, item })),
+    ...items.slice(3, 5).map((item) => {
+      const cleanTokens = tokenizeFrenchPhrase(item.target);
+      const shuffled = cleanTokens.length > 1 ? [...cleanTokens].reverse() : cleanTokens;
+      return {
+        kind: 'scramble' as const,
+        item,
+        tokens: shuffled,
+      };
+    }),
+    ...items.slice(0, 2).map((item, idx) => ({
+      kind: 'scenario' as const,
+      item,
+      scenarioStep: FRENCH_UNIT1_SCENARIO_STEPS[idx % FRENCH_UNIT1_SCENARIO_STEPS.length],
+    })),
     ...items.slice(4, 6).map((item) => ({ kind: 'review' as const, item })),
   ];
 }

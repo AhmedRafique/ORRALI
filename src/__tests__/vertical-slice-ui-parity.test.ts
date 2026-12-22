@@ -6,6 +6,10 @@ import {
   verticalExerciseProgress,
   restoreVerticalSliceState,
   resolveVerticalSliceSession,
+  getVisualBadge,
+  tokenizeFrenchPhrase,
+  FRENCH_UNIT1_SCENARIO_STEPS,
+  buildFrenchUnit1Exercises,
 } from '../verticalSlice/frenchUnit1';
 import { resolveRtlLayout } from '../i18n/useRtl';
 import { resolveQuestionCompanionTheme } from '../personas/companionIllustrations';
@@ -16,7 +20,7 @@ describe('French Unit 1 UI Visual Parity & Polish (TDD)', () => {
     assert.equal(toCompanionExerciseKind('reading'), 'choice');
     assert.equal(toCompanionExerciseKind('writing'), 'type');
     assert.equal(toCompanionExerciseKind('matching'), 'choice');
-    assert.equal(toCompanionExerciseKind('scramble'), 'type');
+    assert.equal(toCompanionExerciseKind('scramble'), 'scramble');
     assert.equal(toCompanionExerciseKind('scenario'), 'choice');
     assert.equal(toCompanionExerciseKind('review'), 'choice');
   });
@@ -30,6 +34,14 @@ describe('French Unit 1 UI Visual Parity & Polish (TDD)', () => {
     });
     assert.equal(listenTheme.characterId, 'pierre');
     assert.equal(listenTheme.pose, 'listening');
+
+    const scrambleTheme = resolveQuestionCompanionTheme({
+      courseCode: 'fr',
+      exerciseKind: 'scramble',
+      state: 'waiting',
+      characterIndex: 0,
+    });
+    assert.equal(scrambleTheme.pose, 'thinking');
 
     const correctTheme = resolveQuestionCompanionTheme({
       courseCode: 'fr',
@@ -46,6 +58,44 @@ describe('French Unit 1 UI Visual Parity & Polish (TDD)', () => {
       characterIndex: 0,
     });
     assert.equal(incorrectTheme.pose, 'encouraging');
+  });
+
+  it('resolves offline visual badges for all expression visualRefs', () => {
+    for (const item of FRENCH_UNIT1_ITEMS) {
+      const badge = getVisualBadge(item.visualRef);
+      assert.ok(badge.icon.length > 0);
+      assert.ok(badge.labelEn.length > 0);
+      assert.ok(badge.labelAr.length > 0);
+    }
+  });
+
+  it('correctly tokenizes target phrases into word tiles for scramble drills', () => {
+    const tokens = tokenizeFrenchPhrase("S'il vous plaît");
+    assert.deepEqual(tokens, ["S'il", 'vous', 'plaît']);
+
+    const tokensHow = tokenizeFrenchPhrase('Comment ça va ?');
+    assert.deepEqual(tokensHow, ['Comment', 'ça', 'va']);
+
+    const exercises = buildFrenchUnit1Exercises();
+    const scrambleExercises = exercises.filter((e) => e.kind === 'scramble');
+    assert.ok(scrambleExercises.length >= 2);
+    for (const ex of scrambleExercises) {
+      assert.ok(ex.tokens && ex.tokens.length > 1);
+    }
+  });
+
+  it('provides structured multi-turn café scenario steps with rich context and explanations', () => {
+    assert.ok(FRENCH_UNIT1_SCENARIO_STEPS.length >= 2);
+    for (const step of FRENCH_UNIT1_SCENARIO_STEPS) {
+      assert.ok(step.speaker.length > 0);
+      assert.ok(step.contextEn.length > 0);
+      assert.ok(step.contextAr.length > 0);
+      assert.ok(step.speechFr.length > 0);
+      assert.ok(step.correctResponse.length > 0);
+      assert.ok(step.distractors.length >= 3);
+      assert.ok(step.explanationEn.length > 0);
+      assert.ok(step.explanationAr.length > 0);
+    }
   });
 
   it('calculates smooth, bounded exercise progress across all 18 drills', () => {

@@ -37,6 +37,8 @@ import {
   FRENCH_UNIT1_DIALOGUE,
   FRENCH_UNIT1_NOTICING,
   FRENCH_UNIT1_SCENARIO,
+  FRENCH_UNIT1_SCENARIO_STEPS,
+  getVisualBadge,
   buildFrenchUnit1Exercises,
 } from '../../verticalSlice/frenchUnit1';
 
@@ -93,7 +95,8 @@ export default function FrenchUnit1VerticalSliceScreen({
   const [exerciseIndex, setExerciseIndex] = useState(recoveredState.exerciseIndex);
   const [answer, setAnswer] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ ok: boolean; expected: string } | null>(
+  const [selectedTileIndices, setSelectedTileIndices] = useState<number[]>([]);
+  const [feedback, setFeedback] = useState<{ ok: boolean; expected: string; explanation?: string } | null>(
     recoveredState.feedback,
   );
   const [evidence, setEvidence] = useState<MasteryEvidence[]>(
@@ -308,6 +311,9 @@ export default function FrenchUnit1VerticalSliceScreen({
   const exercise = exercises[exerciseIndex];
 
   const choices = (item: VerticalItem) => {
+    if (exercise?.kind === 'scenario' && exercise.scenarioStep) {
+      return [exercise.scenarioStep.correctResponse, ...exercise.scenarioStep.distractors].sort();
+    }
     if (exercise?.kind === 'reading' || exercise?.kind === 'matching' || exercise?.kind === 'review') {
       return FRENCH_UNIT1_ITEMS.filter((candidate) => candidate.id !== item.id)
         .slice(0, 3)
@@ -325,19 +331,31 @@ export default function FrenchUnit1VerticalSliceScreen({
   const submit = async () => {
     if (!exercise) return;
     const expected =
-      exercise.kind === 'writing' || exercise.kind === 'scramble'
+      exercise.kind === 'scramble'
         ? exercise.item.target
-        : exercise.kind === 'reading' || exercise.kind === 'matching' || exercise.kind === 'review'
+        : exercise.kind === 'writing'
           ? exercise.item.target
-          : instructionLang === 'ar'
-            ? exercise.item.ar
-            : exercise.item.en;
-    const response = exercise.kind === 'writing' || exercise.kind === 'scramble' ? answer : picked ?? '';
-    const ok =
-      exercise.kind === 'writing' || exercise.kind === 'scramble'
-        ? normalize(response) === normalize(expected)
-        : normalize(response) === normalize(expected);
-    setFeedback({ ok, expected });
+          : exercise.kind === 'scenario' && exercise.scenarioStep
+            ? exercise.scenarioStep.correctResponse
+            : exercise.kind === 'reading' || exercise.kind === 'matching' || exercise.kind === 'review'
+              ? exercise.item.target
+              : instructionLang === 'ar'
+                ? exercise.item.ar
+                : exercise.item.en;
+    const response =
+      exercise.kind === 'scramble'
+        ? selectedTileIndices.map((idx) => exercise.tokens?.[idx] ?? '').join(' ')
+        : exercise.kind === 'writing'
+          ? answer
+          : picked ?? '';
+    const ok = normalize(response) === normalize(expected);
+
+    const explanation =
+      exercise.kind === 'scenario' && exercise.scenarioStep
+        ? instruction(exercise.scenarioStep.explanationEn, exercise.scenarioStep.explanationAr)
+        : instruction(exercise.item.explanationEn, exercise.item.explanationAr);
+
+    setFeedback({ ok, expected, explanation });
 
     if (ok) {
       setComboCount((prev) => prev + 1);
@@ -348,11 +366,9 @@ export default function FrenchUnit1VerticalSliceScreen({
     const modality =
       exercise.kind === 'listening'
         ? 'listening'
-        : exercise.kind === 'reading' || exercise.kind === 'matching'
-          ? 'reading'
-          : exercise.kind === 'writing' || exercise.kind === 'scramble'
-            ? 'writing'
-            : exercise.kind;
+        : exercise.kind === 'writing' || exercise.kind === 'scramble'
+          ? 'writing'
+          : 'reading';
     const now = Date.now();
     await recordLearningEvent(
       createLearningEvent({
@@ -428,6 +444,7 @@ export default function FrenchUnit1VerticalSliceScreen({
     setFeedback(null);
     setAnswer('');
     setPicked(null);
+    setSelectedTileIndices([]);
     if (exerciseIndex + 1 < exercises.length) {
       const nextIndex = exerciseIndex + 1;
       setExerciseIndex(nextIndex);
@@ -474,28 +491,45 @@ export default function FrenchUnit1VerticalSliceScreen({
               )}
             </Text>
 
-            {/* In-Lesson Question Companion Mascot */}
-            <QuestionCompanion
-              courseCode="fr"
-              exerciseKind="intro"
-              state="waiting"
-              characterIndex={0}
-              lessonInteraction
-              preferredMascotId={activeMascotId}
-              reducedMotion={reducedMotion}
-              onPress={() =>
-                void playPhraseAudio(
-                  {
-                    id: FRENCH_UNIT1_ITEMS[0].id,
-                    target: FRENCH_UNIT1_ITEMS[0].target,
-                    en: FRENCH_UNIT1_ITEMS[0].en,
-                  } as any,
-                  'fr',
-                  undefined,
-                  false,
-                )
-              }
-            />
+            {/* In-Lesson Question Companion Mascot or Adult Executive Banner */}
+            {learnerMode === 'adult_pro' ? (
+              <View style={styles.adultExecutiveBanner}>
+                <View style={styles.adultTagPill}>
+                  <Text style={styles.adultTagText}>ORRALI EXECUTIVE • FRENCH A1</Text>
+                </View>
+                <Text style={[styles.adultBannerTitle, rtl.textStyle]}>
+                  {instruction('Executive Salutations & Courtoisie', 'التحيات واللياقة التنفيذية')}
+                </Text>
+                <Text style={[styles.adultBannerSub, rtl.textStyle]}>
+                  {instruction(
+                    'Concise, high-impact Parisian greeting registers for professional, travel, and social contexts.',
+                    'أساليب تحية باريسية موجزة وعالية الأثر للسياقات المهنية والسياحية والاجتماعية.',
+                  )}
+                </Text>
+              </View>
+            ) : (
+              <QuestionCompanion
+                courseCode="fr"
+                exerciseKind="intro"
+                state="waiting"
+                characterIndex={0}
+                lessonInteraction
+                preferredMascotId={activeMascotId}
+                reducedMotion={reducedMotion}
+                onPress={() =>
+                  void playPhraseAudio(
+                    {
+                      id: FRENCH_UNIT1_ITEMS[0].id,
+                      target: FRENCH_UNIT1_ITEMS[0].target,
+                      en: FRENCH_UNIT1_ITEMS[0].en,
+                    } as any,
+                    'fr',
+                    undefined,
+                    false,
+                  )
+                }
+              />
+            )}
 
             {/* Unit Overview Summary Card */}
             <View style={styles.introCard}>
@@ -616,71 +650,81 @@ export default function FrenchUnit1VerticalSliceScreen({
               }
             />
 
-            {FRENCH_UNIT1_ITEMS.map((item, idx) => (
-              <View key={item.id} style={styles.modelCard}>
-                <View style={styles.cardHeader}>
-                  <View style={styles.itemNumberBadge}>
-                    <Text style={styles.itemNumberText}>0{idx + 1}</Text>
+            {FRENCH_UNIT1_ITEMS.map((item, idx) => {
+              const badge = getVisualBadge(item.visualRef);
+              return (
+                <View key={item.id} style={styles.modelCard}>
+                  <View style={styles.cardHeader}>
+                    <View style={styles.itemNumberBadge}>
+                      <Text style={styles.itemNumberText}>0{idx + 1}</Text>
+                    </View>
+                    <Text style={styles.frenchLabel}>FRANÇAIS</Text>
                   </View>
-                  <Text style={styles.frenchLabel}>FRANÇAIS</Text>
+
+                  <View style={styles.sceneBadge}>
+                    <Text style={styles.sceneBadgeIcon}>{badge.icon}</Text>
+                    <Text style={[styles.sceneBadgeText, rtl.textStyle]}>
+                      {instruction(badge.labelEn, badge.labelAr)}
+                    </Text>
+                  </View>
+
+                  <Text style={styles.targetPhrase}>{item.target}</Text>
+                  <Text style={[styles.targetMeaning, rtl.textStyle]}>
+                    {instruction(item.en, item.ar)}
+                  </Text>
+                  <Text style={[styles.body, rtl.textStyle]}>
+                    {instruction(item.explanationEn, item.explanationAr)}
+                  </Text>
+                  <Text style={[styles.targetMeaning, rtl.textStyle]}>
+                    {instruction(`Pronunciation guide: ${item.pronunciation}`, `إرشاد النطق: ${item.pronunciation}`)}
+                  </Text>
+
+                  <View style={styles.audioRow}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={instruction(
+                        `Play normal audio for ${item.target}`,
+                        `تشغيل الصوت الطبيعي لـ ${item.target}`,
+                      )}
+                      style={styles.playButton}
+                      onPress={() => {
+                        void triggerHaptic('light');
+                        void playPhraseAudio(
+                          { id: item.id, target: item.target, en: item.en } as any,
+                          'fr',
+                          undefined,
+                          false,
+                        );
+                      }}
+                    >
+                      <Text style={styles.playIcon}>▶</Text>
+                      <Text style={styles.playText}>{instruction('Normal', 'طبيعي')}</Text>
+                    </Pressable>
+
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={instruction(
+                        `Play slow audio for ${item.target}`,
+                        `تشغيل الصوت البطيء لـ ${item.target}`,
+                      )}
+                      style={styles.turtleButton}
+                      onPress={() => {
+                        void triggerHaptic('light');
+                        void playPhraseAudio(
+                          { id: item.id, target: item.target, en: item.en } as any,
+                          'fr',
+                          undefined,
+                          true,
+                        );
+                      }}
+                    >
+                      <Text style={styles.turtleIcon}>🐢</Text>
+                      <Text style={styles.turtleText}>{instruction('Slow', 'بطيء')}</Text>
+                    </Pressable>
+                  </View>
                 </View>
-
-                <Text style={styles.targetPhrase}>{item.target}</Text>
-                <Text style={[styles.targetMeaning, rtl.textStyle]}>
-                  {instruction(item.en, item.ar)}
-                </Text>
-                <Text style={[styles.body, rtl.textStyle]}>
-                  {instruction(item.explanationEn, item.explanationAr)}
-                </Text>
-                <Text style={[styles.targetMeaning, rtl.textStyle]}>
-                  {instruction(`Pronunciation guide: ${item.pronunciation}`, `إرشاد النطق: ${item.pronunciation}`)}
-                </Text>
-
-                <View style={styles.audioRow}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={instruction(
-                      `Play normal audio for ${item.target}`,
-                      `تشغيل الصوت الطبيعي لـ ${item.target}`,
-                    )}
-                    style={styles.playButton}
-                    onPress={() => {
-                      void triggerHaptic('light');
-                      void playPhraseAudio(
-                        { id: item.id, target: item.target, en: item.en } as any,
-                        'fr',
-                        undefined,
-                        false,
-                      );
-                    }}
-                  >
-                    <Text style={styles.playIcon}>▶</Text>
-                    <Text style={styles.playText}>{instruction('Normal', 'طبيعي')}</Text>
-                  </Pressable>
-
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={instruction(
-                      `Play slow audio for ${item.target}`,
-                      `تشغيل الصوت البطيء لـ ${item.target}`,
-                    )}
-                    style={styles.turtleButton}
-                    onPress={() => {
-                      void triggerHaptic('light');
-                      void playPhraseAudio(
-                        { id: item.id, target: item.target, en: item.en } as any,
-                        'fr',
-                        undefined,
-                        true,
-                      );
-                    }}
-                  >
-                    <Text style={styles.turtleIcon}>🐢</Text>
-                    <Text style={styles.turtleText}>{instruction('Slow', 'بطيء')}</Text>
-                  </Pressable>
-                </View>
-              </View>
-            ))}
+              );
+            })}
 
             <View style={styles.modelCard}>
               <Text style={styles.chapter}>
@@ -697,21 +741,63 @@ export default function FrenchUnit1VerticalSliceScreen({
             </View>
 
             <View style={styles.modelCard}>
-              <Text style={styles.chapter}>
-                {instruction(
-                  learnerMode === 'kid' ? 'Tiny conversation' : 'Short exchange',
-                  learnerMode === 'kid' ? 'محادثة صغيرة' : 'تبادل قصير',
-                )}
-              </Text>
-              {FRENCH_UNIT1_DIALOGUE.map((turn, index) => (
-                <Text key={`${turn.speaker}-${index}`} style={[styles.targetMeaning, rtl.textStyle]}>
-                  {turn.speaker}: {turn.fr} — {instruction(turn.en, turn.ar)}
+              <View style={styles.dialogueHeaderRow}>
+                <Text style={styles.chapter}>
+                  {instruction(
+                    learnerMode === 'kid' ? 'Tiny conversation' : 'Short exchange',
+                    learnerMode === 'kid' ? 'محادثة صغيرة' : 'تبادل قصير',
+                  )}
                 </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={instruction('Play full dialogue', 'تشغيل المحادثة كاملة')}
+                  style={styles.playAllButton}
+                  onPress={async () => {
+                    void triggerHaptic('light');
+                    for (const turn of FRENCH_UNIT1_DIALOGUE) {
+                      await playPhraseAudio({ id: 'dlg', target: turn.fr, en: turn.en } as any, 'fr');
+                      await new Promise((resolve) => setTimeout(resolve, 600));
+                    }
+                  }}
+                >
+                  <Text style={styles.playAllIcon}>▶▶</Text>
+                  <Text style={styles.playAllText}>
+                    {instruction('Play Dialogue', 'تشغيل المحادثة')}
+                  </Text>
+                </Pressable>
+              </View>
+
+              {FRENCH_UNIT1_DIALOGUE.map((turn, index) => (
+                <View key={`${turn.speaker}-${index}`} style={styles.dialogueTurnRow}>
+                  <View style={styles.dialogueSpeakerBadge}>
+                    <Text style={styles.dialogueSpeakerText}>{turn.speaker}</Text>
+                  </View>
+                  <View style={styles.dialogueBubble}>
+                    <Text style={styles.dialogueFr}>{turn.fr}</Text>
+                    <Text style={[styles.dialogueTranslation, rtl.textStyle]}>
+                      {instruction(turn.en, turn.ar)}
+                    </Text>
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Play ${turn.fr}`}
+                    style={styles.dialoguePlayBtn}
+                    onPress={() => {
+                      void triggerHaptic('light');
+                      void playPhraseAudio(
+                        { id: `dlg-${index}`, target: turn.fr, en: turn.en } as any,
+                        'fr',
+                      );
+                    }}
+                  >
+                    <Text style={styles.dialoguePlayIcon}>▶</Text>
+                  </Pressable>
+                </View>
               ))}
               <Text style={[styles.body, rtl.textStyle]}>
                 {instruction(
-                  'Listen to the individual recorded phrases above; this dialogue is presented for reading and pattern inspection.',
-                  'استمع إلى العبارات المسجلة الفردية أعلاه؛ هذه المحادثة معروضة للقراءة وملاحظة الأنماط.',
+                  'Tap ▶ to hear each speaker, or play the complete conversation above.',
+                  'اضغط ▶ للاستماع لكل متحدث، أو شغّل المحادثة كاملة بالأعلى.',
                 )}
               </Text>
             </View>
@@ -925,9 +1011,12 @@ export default function FrenchUnit1VerticalSliceScreen({
                 ? instruction('Review: choose the French phrase for:', 'مراجعة: اختر العبارة الفرنسية لـ:')
                 : instruction('Type the French phrase for:', 'اكتب العبارة الفرنسية لـ:');
 
-  const canSubmit = exercise.kind === 'writing' || exercise.kind === 'scramble'
-    ? answer.trim().length > 0
-    : !!picked;
+  const canSubmit =
+    exercise.kind === 'scramble'
+      ? selectedTileIndices.length === (exercise.tokens?.length ?? 0) && selectedTileIndices.length > 0
+      : exercise.kind === 'writing'
+        ? answer.trim().length > 0
+        : !!picked;
 
   return (
     <KeyboardAvoidingView
@@ -946,39 +1035,110 @@ export default function FrenchUnit1VerticalSliceScreen({
             transform: [{ translateY: entranceTranslateY }],
           }}
         >
-          {/* Visual Question Companion with Reaction and Combo Heat */}
-          <QuestionCompanion
-            courseCode="fr"
-            exerciseKind={toCompanionExerciseKind(exercise.kind)}
-            state={feedback ? (feedback.ok ? 'correct' : 'incorrect') : 'waiting'}
-            characterIndex={exerciseIndex}
-            comboCount={comboCount}
-            lessonInteraction
-            preferredMascotId={activeMascotId}
-            reducedMotion={reducedMotion}
-            onPress={() =>
-              void playPhraseAudio(
-                {
-                  id: exercise.item.id,
-                  target: exercise.item.target,
-                  en: exercise.item.en,
-                } as any,
-                'fr',
-                undefined,
-                false,
-              )
-            }
-          />
+          {/* Visual Question Companion OR Adult Executive Banner */}
+          {learnerMode === 'adult_pro' ? (
+            <View style={styles.adultExecutiveBanner}>
+              <View style={styles.adultTagPill}>
+                <Text style={styles.adultTagText}>ORRALI EXECUTIVE • FRENCH A1</Text>
+              </View>
+              <Text style={[styles.adultBannerTitle, rtl.textStyle]}>
+                {instruction('Salutations & Courtoisie', 'التحيات واللياقة')}
+              </Text>
+              <Text style={[styles.adultBannerSub, rtl.textStyle]}>
+                {instruction(
+                  'Authentic Parisian communication for travel, social respect, and professional courtesy.',
+                  'تواصل باريسي أصيل للسفر والاحترام الاجتماعي واللياقة المهنية.',
+                )}
+              </Text>
+            </View>
+          ) : (
+            <QuestionCompanion
+              courseCode="fr"
+              exerciseKind={toCompanionExerciseKind(exercise.kind)}
+              state={feedback ? (feedback.ok ? 'correct' : 'incorrect') : 'waiting'}
+              characterIndex={exerciseIndex}
+              comboCount={comboCount}
+              lessonInteraction
+              preferredMascotId={activeMascotId}
+              reducedMotion={reducedMotion}
+              onPress={() =>
+                void playPhraseAudio(
+                  {
+                    id: exercise.item.id,
+                    target: exercise.item.target,
+                    en: exercise.item.en,
+                  } as any,
+                  'fr',
+                  undefined,
+                  false,
+                )
+              }
+            />
+          )}
 
           {/* Drill Modality Badge */}
           <View style={styles.modalityBadge}>
             <Text style={styles.modalityBadgeText}>{modalityLabel}</Text>
           </View>
 
+          {/* Contextual Visual Scene Badge */}
+          {exercise.kind !== 'scenario' && (
+            <View style={styles.exerciseSceneBadge}>
+              <Text style={styles.exerciseSceneBadgeIcon}>
+                {getVisualBadge(exercise.item.visualRef).icon}
+              </Text>
+              <Text style={[styles.exerciseSceneBadgeText, rtl.textStyle]}>
+                {instruction(
+                  getVisualBadge(exercise.item.visualRef).labelEn,
+                  getVisualBadge(exercise.item.visualRef).labelAr,
+                )}
+              </Text>
+            </View>
+          )}
+
           <Text style={[styles.prompt, rtl.textStyle]}>{prompt}</Text>
 
+          {/* Contextual Café Scenario Card */}
+          {exercise.kind === 'scenario' && exercise.scenarioStep && (
+            <View style={styles.scenarioCard}>
+              <View style={styles.scenarioHeaderRow}>
+                <Text style={styles.scenarioLocationTag}>☕ CAFÉ DE FLORE • PARIS</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={instruction('Listen to server', 'استمع إلى النادل')}
+                  style={styles.scenarioAudioBtn}
+                  onPress={() => {
+                    void triggerHaptic('light');
+                    void playPhraseAudio(
+                      {
+                        id: exercise.scenarioStep?.id,
+                        target: exercise.scenarioStep?.speechFr ?? '',
+                        en: exercise.scenarioStep?.speechEn,
+                      } as any,
+                      'fr',
+                    );
+                  }}
+                >
+                  <Text style={styles.scenarioAudioIcon}>▶ 🎧</Text>
+                </Pressable>
+              </View>
+
+              <Text style={[styles.scenarioContext, rtl.textStyle]}>
+                {instruction(exercise.scenarioStep.contextEn, exercise.scenarioStep.contextAr)}
+              </Text>
+
+              <View style={styles.speechBubble}>
+                <Text style={styles.speechSpeaker}>{exercise.scenarioStep.speaker}</Text>
+                <Text style={styles.speechFr}>« {exercise.scenarioStep.speechFr} »</Text>
+                <Text style={[styles.speechTranslation, rtl.textStyle]}>
+                  {instruction(exercise.scenarioStep.speechEn, exercise.scenarioStep.speechAr)}
+                </Text>
+              </View>
+            </View>
+          )}
+
           {/* Prominent Question Cue for Reading and Writing */}
-          {exercise.kind !== 'listening' && exercise.kind !== 'scramble' && (
+          {exercise.kind !== 'listening' && exercise.kind !== 'scramble' && exercise.kind !== 'scenario' && (
             <Text style={[styles.meaning, rtl.textStyle]}>
               {instructionLang === 'ar' ? exercise.item.ar : exercise.item.en}
             </Text>
@@ -1054,8 +1214,88 @@ export default function FrenchUnit1VerticalSliceScreen({
             </View>
           )}
 
-          {/* Active Production: Text Input with French Quick Accents */}
-          {exercise.kind === 'writing' || exercise.kind === 'scramble' ? (
+          {/* Interactive Word Tiles Scramble */}
+          {exercise.kind === 'scramble' ? (
+            <View style={styles.scrambleContainer}>
+              <View style={styles.scrambleSlotArea}>
+                {selectedTileIndices.length === 0 ? (
+                  <Text style={[styles.scramblePlaceholder, rtl.textStyle]}>
+                    {instruction(
+                      'Tap word tiles below to construct the phrase…',
+                      'اضغط على الكلمات أدناه لتكوين العبارة…',
+                    )}
+                  </Text>
+                ) : (
+                  <View style={styles.scrambleSlotRow}>
+                    {selectedTileIndices.map((tokenIdx, slotPos) => {
+                      const tokenText = exercise.tokens?.[tokenIdx] ?? '';
+                      return (
+                        <Pressable
+                          key={`slot-${slotPos}`}
+                          disabled={!!feedback}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Remove ${tokenText}`}
+                          style={styles.scrambleSelectedTile}
+                          onPress={() => {
+                            void triggerHaptic('selection');
+                            setSelectedTileIndices((prev) => prev.filter((_, i) => i !== slotPos));
+                          }}
+                        >
+                          <Text style={styles.scrambleSelectedTileText}>{tokenText}</Text>
+                          {!feedback && <Text style={styles.scrambleTileRemoveIcon}>✕</Text>}
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                )}
+              </View>
+
+              {selectedTileIndices.length > 0 && !feedback && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={instruction('Clear word tiles', 'مسح الكلمات')}
+                  style={styles.scrambleResetButton}
+                  onPress={() => {
+                    void triggerHaptic('light');
+                    setSelectedTileIndices([]);
+                  }}
+                >
+                  <Text style={styles.scrambleResetText}>
+                    {instruction('↺ Clear', '↺ إعادة تعيين')}
+                  </Text>
+                </Pressable>
+              )}
+
+              <View style={styles.scrambleBank}>
+                {exercise.tokens?.map((token, tokenIdx) => {
+                  const isUsed = selectedTileIndices.includes(tokenIdx);
+                  return (
+                    <Pressable
+                      key={`bank-${tokenIdx}`}
+                      disabled={isUsed || !!feedback}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Select word ${token}`}
+                      style={[styles.scrambleBankTile, isUsed && styles.scrambleBankTileUsed]}
+                      onPress={() => {
+                        void triggerHaptic('selection');
+                        setSelectedTileIndices((prev) => [...prev, tokenIdx]);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.scrambleBankTileText,
+                          isUsed && styles.scrambleBankTileTextUsed,
+                        ]}
+                      >
+                        {token}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          ) : exercise.kind === 'writing' ? (
+            /* Active Production: Text Input with French Quick Accents */
             <View style={styles.writingContainer}>
               <TextInput
                 value={answer}
@@ -1118,6 +1358,7 @@ export default function FrenchUnit1VerticalSliceScreen({
                         styles.optionText,
                         (exercise.kind === 'reading'
                           || exercise.kind === 'matching'
+                          || exercise.kind === 'scenario'
                           || exercise.kind === 'review') && styles.ltrText,
                         isSelected && styles.optionTextPicked,
                       ]}
@@ -1182,6 +1423,12 @@ export default function FrenchUnit1VerticalSliceScreen({
                   ? instruction('Your answer is accurate and natural.', 'إجابتك دقيقة وأصيلة.')
                   : `${instruction('Correct answer', 'الإجابة الصحيحة')}: ${feedback.expected}`}
               </Text>
+
+              {feedback.explanation && (
+                <Text style={[styles.feedbackExplanation, rtl.textStyle]}>
+                  {feedback.explanation}
+                </Text>
+              )}
 
               <Pressable
                 accessibilityRole="button"
@@ -1873,6 +2120,327 @@ const createStyles = (palette: any) => {
     color: C.white,
     fontSize: 15,
     fontWeight: '800',
+  },
+  adultExecutiveBanner: {
+    backgroundColor: C.white,
+    borderRadius: 18,
+    padding: 18,
+    borderWidth: 1.5,
+    borderColor: C.line,
+    marginBottom: 16,
+  },
+  adultTagPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: C.subtleBg,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: C.line,
+    marginBottom: 8,
+  },
+  adultTagText: {
+    color: C.goldText,
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 1,
+  },
+  adultBannerTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: C.midnight,
+    marginBottom: 4,
+  },
+  adultBannerSub: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: C.muted,
+    fontWeight: '600',
+  },
+  sceneBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: C.subtleBg,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: C.line,
+    marginBottom: 10,
+    alignSelf: 'flex-start',
+  },
+  sceneBadgeIcon: {
+    fontSize: 16,
+  },
+  sceneBadgeText: {
+    color: C.ink,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  exerciseSceneBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: C.subtleBg,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: C.line,
+    marginBottom: 12,
+    alignSelf: 'center',
+  },
+  exerciseSceneBadgeIcon: {
+    fontSize: 18,
+  },
+  exerciseSceneBadgeText: {
+    color: C.ink,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  dialogueHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  playAllButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: C.subtleBg,
+    borderWidth: 1,
+    borderColor: C.line,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+  },
+  playAllIcon: {
+    fontSize: 12,
+    color: C.midnight,
+  },
+  playAllText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: C.midnight,
+  },
+  dialogueTurnRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: C.subtleBg,
+    padding: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: C.line,
+    marginBottom: 8,
+  },
+  dialogueSpeakerBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: C.midnight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dialogueSpeakerText: {
+    color: C.white,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  dialogueBubble: {
+    flex: 1,
+  },
+  dialogueFr: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: C.midnight,
+    marginBottom: 2,
+  },
+  dialogueTranslation: {
+    fontSize: 12,
+    color: C.muted,
+    fontWeight: '600',
+  },
+  dialoguePlayBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: C.white,
+    borderWidth: 1,
+    borderColor: C.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dialoguePlayIcon: {
+    fontSize: 12,
+    color: C.midnight,
+  },
+  scrambleContainer: {
+    marginTop: 8,
+    marginBottom: 14,
+  },
+  scrambleSlotArea: {
+    minHeight: 64,
+    backgroundColor: C.white,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: C.line,
+    padding: 12,
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  scrambleSlotRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  scramblePlaceholder: {
+    color: C.muted,
+    fontSize: 13,
+    textAlign: 'center',
+    fontWeight: '600',
+  },
+  scrambleSelectedTile: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: C.pickedBg,
+    borderColor: C.pickedBorder,
+    borderWidth: 1.5,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  scrambleSelectedTileText: {
+    color: C.midnight,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  scrambleTileRemoveIcon: {
+    color: C.muted,
+    fontSize: 11,
+    fontWeight: '900',
+  },
+  scrambleResetButton: {
+    alignSelf: 'flex-end',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginBottom: 8,
+  },
+  scrambleResetText: {
+    color: C.muted,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  scrambleBank: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    justifyContent: 'center',
+    paddingVertical: 8,
+  },
+  scrambleBankTile: {
+    backgroundColor: C.white,
+    borderWidth: 1.5,
+    borderColor: C.line,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    shadowColor: C.midnight,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  scrambleBankTileUsed: {
+    backgroundColor: C.subtleBg,
+    borderColor: C.line,
+    opacity: 0.4,
+  },
+  scrambleBankTileText: {
+    color: C.ink,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  scrambleBankTileTextUsed: {
+    color: C.muted,
+  },
+  scenarioCard: {
+    backgroundColor: C.white,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: C.line,
+    padding: 18,
+    marginBottom: 14,
+  },
+  scenarioHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  scenarioLocationTag: {
+    color: C.goldText,
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 1.2,
+  },
+  scenarioAudioBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: C.subtleBg,
+    borderWidth: 1,
+    borderColor: C.line,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  scenarioAudioIcon: {
+    fontSize: 12,
+    color: C.midnight,
+  },
+  scenarioContext: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: C.muted,
+    fontWeight: '600',
+    marginBottom: 12,
+  },
+  speechBubble: {
+    backgroundColor: C.subtleBg,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: C.line,
+    padding: 12,
+  },
+  speechSpeaker: {
+    fontSize: 11,
+    fontWeight: '900',
+    color: C.focus,
+    letterSpacing: 0.8,
+    marginBottom: 4,
+  },
+  speechFr: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: C.midnight,
+    marginBottom: 4,
+  },
+  speechTranslation: {
+    fontSize: 12,
+    color: C.muted,
+    fontWeight: '600',
+  },
+  feedbackExplanation: {
+    color: C.ink,
+    fontSize: 12,
+    lineHeight: 18,
+    fontWeight: '600',
+    marginTop: 4,
+    marginBottom: 8,
   },
 });
 };

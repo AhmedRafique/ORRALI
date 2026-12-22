@@ -22,7 +22,7 @@ describe('Post-Implementation Integration & Regression Gate (TDD)', () => {
       'automatic',
       'userInterfaceStyle must be "automatic" to support system dark mode',
     );
-    assert.equal(appJson.expo.version, '0.0.1');
+    assert.equal(appJson.expo.version, '0.0.2');
     assert.equal(appJson.expo.android.versionCode, 33);
   });
 

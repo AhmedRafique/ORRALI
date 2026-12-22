@@ -26,7 +26,7 @@ Tab: You · Goals, Diplomas, Backup & Theme] as ProfileScreen
     [LessonScreen
 Interactive Scaffolding, Sentence Anatomy & Speech Lab] as LessonScreen
     [FrenchUnit1VerticalSliceScreen
-Salutations & Courtoisie First-Class Visual Lesson] as FrenchUnit1Screen
+Salutations & Courtoisie (Multi-Experience, Word Scramble & Café Scenario)] as FrenchUnit1Screen
   }
 
   package "Personalization & Styling Hub" {
@@ -385,7 +385,7 @@ LessonScreen --> AnimatedCompanionView
 LessonScreen --> CulturalTriviaEngine
 
 ' FrenchUnit1Screen internal links
-FrenchUnit1Screen --> AnimatedCompanionView : "QuestionCompanion Across All 6 Phases"
+FrenchUnit1Screen --> AnimatedCompanionView : "Adaptive Presentation (Kid Pierre / Adult Executive Banner)"
 FrenchUnit1Screen --> AudioEngine : "Normal & Slow Audio Controls"
 FrenchUnit1Screen --> SensoryEngine : "Haptic Responses"
 
