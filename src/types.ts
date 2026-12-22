@@ -239,6 +239,8 @@ export interface Progress {
   lapseFlags: number;
   itemLapseFlags?: Record<string, number>;
   itemEvidenceEpoch?: Record<string, number>;
+  itemLapseWarnings?: Record<string, string | null>;
+  itemPreviousPeaks?: Record<string, 'proficient' | 'mastered' | null>;
   updatedAt: number;
   };
 }

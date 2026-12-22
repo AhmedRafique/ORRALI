@@ -11,7 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { playPhraseAudio } from '../../audio';
+import { playPhraseAudio, stopAllAudio } from '../../audio';
 import { createLearningEvent, recordLearningEvent } from '../../events';
 import { UiLanguage } from '../../i18n';
 import { resolveRtlLayout } from '../../i18n/useRtl';
@@ -26,6 +26,7 @@ import {
   FRENCH_UNIT1_ITEMS,
   hasCompleteMasteredEvidence,
   evaluateRestoration,
+  evaluateItemMasteryTransition,
   isProficient,
   MasteryEvidence,
   VerticalItem,
@@ -63,7 +64,9 @@ const normalize = (value: string) =>
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[?!']/g, '')
+    .replace(/’/g, "'")
+    .replace(/[.?!,;:]/g, '')
+    .replace(/['’]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -118,6 +121,12 @@ export default function FrenchUnit1VerticalSliceScreen({
   const [itemEvidenceEpoch, setItemEvidenceEpoch] = useState<Record<string, number>>(
     savedProgress?.itemEvidenceEpoch ?? {},
   );
+  const [itemLapseWarnings, setItemLapseWarnings] = useState<Record<string, string | null>>(
+    savedProgress?.itemLapseWarnings ?? {},
+  );
+  const [itemPreviousPeaks, setItemPreviousPeaks] = useState<Record<string, 'proficient' | 'mastered' | null>>(
+    savedProgress?.itemPreviousPeaks ?? {},
+  );
   const [introducedAt, setIntroducedAt] = useState<Saved['introducedAt']>(() => {
     return resolveIntroducedAt(
       savedProgress?.introducedAt,
@@ -137,6 +146,13 @@ export default function FrenchUnit1VerticalSliceScreen({
   const progressAnim = useRef(new Animated.Value(0)).current;
 
   const exercises = useMemo(() => buildFrenchUnit1Exercises(), []);
+
+  // Clean up any in-flight audio when leaving the screen
+  useEffect(() => {
+    return () => {
+      void stopAllAudio();
+    };
+  }, []);
 
   // Smooth entrance transition on phase or exercise transition
   useEffect(() => {
@@ -220,6 +236,8 @@ export default function FrenchUnit1VerticalSliceScreen({
     nextSessionStatus: Saved['sessionStatus'] = 'active',
     nextItemLapseFlags = itemLapseFlags,
     nextItemEvidenceEpoch = itemEvidenceEpoch,
+    nextItemLapseWarnings = itemLapseWarnings,
+    nextItemPreviousPeaks = itemPreviousPeaks,
   ) => {
     const saved = await onSave({
       revision: 1,
@@ -239,6 +257,8 @@ export default function FrenchUnit1VerticalSliceScreen({
       lapseFlags: Math.max(nextLapseFlags, ...Object.values(nextItemLapseFlags), 0),
       itemLapseFlags: nextItemLapseFlags,
       itemEvidenceEpoch: nextItemEvidenceEpoch,
+      itemLapseWarnings: nextItemLapseWarnings,
+      itemPreviousPeaks: nextItemPreviousPeaks,
       updatedAt: Date.now(),
     });
     setSaveFailed(!saved);
@@ -386,23 +406,25 @@ export default function FrenchUnit1VerticalSliceScreen({
         : exercise.kind === 'writing' || exercise.kind === 'scramble'
           ? 'writing'
           : 'reading';
+    const targetItemId = exercise.scenarioStep?.targetItemId ?? exercise.item.id;
+    const targetObjectiveIds = exercise.scenarioStep?.objectiveIds ?? [
+      `item:${exercise.item.id}`,
+      `skill:${modality}`,
+      'level:A1',
+      'unit:fr-beginner-unit1',
+    ];
     const now = Date.now();
     const event = createLearningEvent({
       sessionId,
       eventValidity: ok ? 'valid_correct' : 'valid_incorrect',
       languageId: 'fr',
       activityId: 'lesson',
-      objectiveIds: [
-        `item:${exercise.item.id}`,
-        `skill:${modality}`,
-        'level:A1',
-        'unit:fr-beginner-unit1',
-      ],
+      objectiveIds: targetObjectiveIds,
       result: ok ? 'correct' : 'incorrect',
       difficulty: 'A1',
       payload: {
         verticalSlice: true,
-        itemId: exercise.item.id,
+        itemId: targetItemId,
         modality,
         userResponse: response,
       },
@@ -411,8 +433,7 @@ export default function FrenchUnit1VerticalSliceScreen({
     await recordLearningEvent(event);
 
     const isDuplicate = evidence.some((attempt) => attempt.eventId && attempt.eventId === event.id);
-    const currentItemEpoch = itemEvidenceEpoch[exercise.item.id] ?? evidenceEpoch;
-    const currentItemLapse = itemLapseFlags[exercise.item.id] ?? 0;
+    const currentItemEpoch = itemEvidenceEpoch[targetItemId] ?? evidenceEpoch;
     const validity: MasteryEvidence['validity'] = ok ? 'valid_correct' : 'valid_incorrect';
 
     const nextEvidence: MasteryEvidence[] = isDuplicate
@@ -421,7 +442,7 @@ export default function FrenchUnit1VerticalSliceScreen({
           ...evidence,
           {
             eventId: event.id,
-            itemId: exercise.item.id,
+            itemId: targetItemId,
             modality,
             correct: ok,
             at: now,
@@ -434,60 +455,50 @@ export default function FrenchUnit1VerticalSliceScreen({
     const nextMastery = { ...mastery };
     const nextDueAt = { ...dueAt };
     let nextItemLapseFlags = { ...itemLapseFlags };
+    let nextItemEvidenceEpoch = { ...itemEvidenceEpoch };
+    let nextItemLapseWarnings = { ...itemLapseWarnings };
+    let nextItemPreviousPeaks = { ...itemPreviousPeaks };
 
-    if (ok) {
-      const itemEvidence = nextEvidence.filter((attempt) => attempt.itemId === exercise.item.id);
-      nextMastery[exercise.item.id] = isProficient(
-        itemEvidence.map((attempt) => ({
-          itemId: attempt.itemId,
-          correct: attempt.validity === 'valid_correct' ? 1 : 0,
-          incorrect: attempt.validity === 'valid_incorrect' ? 1 : 0,
-          modality: attempt.modality,
-          at: attempt.at,
-        })),
-        exercise.item.id,
-      )
-        ? 'proficient'
-        : nextMastery[exercise.item.id] === 'practicing'
-          ? 'developing'
-          : 'practicing';
-      nextDueAt[exercise.item.id] = now + 24 * 60 * 60 * 1000;
-    } else {
-      nextDueAt[exercise.item.id] = now + 60 * 60 * 1000;
+    // Invoke the authoritative Mastery Transition State Machine from src/mastery.ts
+    const transition = evaluateItemMasteryTransition({
+      itemId: targetItemId,
+      currentMastery: mastery[targetItemId] ?? 'introduced',
+      lapseWarningSessionId: itemLapseWarnings[targetItemId] ?? null,
+      attemptValidity: validity,
+      attemptSessionId: sessionId,
+      attemptAt: now,
+      introducedAt: introducedAt[targetItemId] ?? null,
+      evidence: nextEvidence,
+      evidenceEpoch: currentItemEpoch,
+      previousPeak: itemPreviousPeaks[targetItemId] ?? null,
+    });
+
+    nextMastery[targetItemId] = transition.nextMastery;
+    nextItemEvidenceEpoch[targetItemId] = transition.nextEvidenceEpoch;
+    nextItemLapseWarnings[targetItemId] = transition.nextLapseWarningSessionId;
+    nextItemPreviousPeaks[targetItemId] = transition.previousPeak ?? null;
+
+    if (transition.confirmedLapse) {
+      nextItemLapseFlags[targetItemId] = (nextItemLapseFlags[targetItemId] ?? 0) + 1;
+    }
+    if (transition.restored) {
+      nextItemLapseFlags[targetItemId] = 0;
     }
 
-    if (
-      hasCompleteMasteredEvidence(
-        nextEvidence,
-        exercise.item.id,
-        introducedAt[exercise.item.id] ?? null,
-        currentItemLapse,
-        currentItemEpoch,
-      )
-    ) {
-      nextMastery[exercise.item.id] = 'mastered';
-    } else if (currentItemLapse !== 0) {
-      const previousPeak = mastery[exercise.item.id] === 'mastered' ? 'mastered' : 'proficient';
-      const restoration = evaluateRestoration(
-        nextEvidence,
-        exercise.item.id,
-        introducedAt[exercise.item.id] ?? null,
-        currentItemEpoch,
-        previousPeak,
-      );
-      if (restoration.status === 'mastered') {
-        nextMastery[exercise.item.id] = 'mastered';
-        nextItemLapseFlags = clearItemLapse(exercise.item.id, nextItemLapseFlags);
-      } else if (restoration.status === 'proficient') {
-        nextMastery[exercise.item.id] = 'proficient';
-        nextItemLapseFlags = clearItemLapse(exercise.item.id, nextItemLapseFlags);
-      }
+    if (ok) {
+      nextDueAt[targetItemId] = now + 24 * 60 * 60 * 1000;
+    } else {
+      nextDueAt[targetItemId] = now + 60 * 60 * 1000;
     }
 
     setEvidence(nextEvidence);
     setMastery(nextMastery);
     setDueAt(nextDueAt);
     setItemLapseFlags(nextItemLapseFlags);
+    setItemEvidenceEpoch(nextItemEvidenceEpoch);
+    setItemLapseWarnings(nextItemLapseWarnings);
+    setItemPreviousPeaks(nextItemPreviousPeaks);
+
     await persist(
       'feedback',
       nextEvidence,
@@ -502,7 +513,9 @@ export default function FrenchUnit1VerticalSliceScreen({
       introducedAt,
       'active',
       nextItemLapseFlags,
-      itemEvidenceEpoch,
+      nextItemEvidenceEpoch,
+      nextItemLapseWarnings,
+      nextItemPreviousPeaks,
     );
   };
 
@@ -1012,17 +1025,34 @@ export default function FrenchUnit1VerticalSliceScreen({
               },
             ]}
           >
-            {/* Celebratory Companion Mascot */}
-            <QuestionCompanion
-              courseCode="fr"
-              exerciseKind="intro"
-              state="correct"
-              characterIndex={0}
-              comboCount={5}
-              lessonInteraction
-              preferredMascotId={activeMascotId}
-              reducedMotion={reducedMotion}
-            />
+            {/* Celebratory Companion Mascot OR Adult Executive Debrief */}
+            {learnerMode === 'adult_pro' ? (
+              <View style={styles.adultExecutiveBanner}>
+                <View style={styles.adultTagPill}>
+                  <Text style={styles.adultTagText}>ORRALI EXECUTIVE • FOUNDATION VALIDATED</Text>
+                </View>
+                <Text style={[styles.adultBannerTitle, rtl.textStyle]}>
+                  {instruction('Salutations & Courtoisie Completed', 'اكتمل درس التحيات واللياقة')}
+                </Text>
+                <Text style={[styles.adultBannerSub, rtl.textStyle]}>
+                  {instruction(
+                    'You have verified spoken recognition, polite requesting registers, and conversational greetings.',
+                    'لقد أتممت التحقق من التعرف الصوتي، وأساليب الطلب المهذب، والتحيات الحوارية.',
+                  )}
+                </Text>
+              </View>
+            ) : (
+              <QuestionCompanion
+                courseCode="fr"
+                exerciseKind="intro"
+                state="correct"
+                characterIndex={0}
+                comboCount={5}
+                lessonInteraction
+                preferredMascotId={activeMascotId}
+                reducedMotion={reducedMotion}
+              />
+            )}
 
             <Text style={styles.victoryTrophy}>🏆</Text>
             <Text style={styles.victoryEyebrow}>

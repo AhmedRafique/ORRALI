@@ -9,12 +9,17 @@ import {
   deduplicateEvidence,
   recordItemLapse,
   clearItemLapse,
+  evaluateItemMasteryTransition as evaluateCentralMasteryTransition,
+  EvaluateMasteryTransitionParams,
+  MasteryTransitionResult,
+  PedagogicalMasteryState,
 } from '../mastery';
 
 export {
   deduplicateEvidence,
   recordItemLapse,
   clearItemLapse,
+  evaluateCentralMasteryTransition as evaluateItemMasteryTransition,
 };
 
 export type VerticalItem = {
@@ -150,6 +155,9 @@ export const FRENCH_UNIT1_DIALOGUE = [
 
 export type ScenarioStep = {
   id: string;
+  targetItemId: string;
+  objectiveIds: string[];
+  targetItem: VerticalItem;
   speaker: string;
   contextEn: string;
   contextAr: string;
@@ -167,48 +175,57 @@ export type ScenarioStep = {
 export const FRENCH_UNIT1_SCENARIO_STEPS: ScenarioStep[] = [
   {
     id: 'cafe-step-1',
+    targetItemId: 'fr-vs-1',
+    objectiveIds: ['item:fr-vs-1', 'skill:reading', 'level:A1', 'unit:fr-beginner-unit1'],
+    targetItem: FRENCH_UNIT1_ITEMS[0],
     speaker: 'Serveur',
-    contextEn: 'You enter a Parisian café in the afternoon. The server greets you at the door.',
-    contextAr: 'تدخل مقهى باريسي في فترة بعد الظهر. يُلقي النادل التحية عند الباب.',
-    speechFr: 'Bonjour ! Bienvenue au café.',
-    speechEn: 'Hello! Welcome to the café.',
-    speechAr: 'مرحبًا! أهلاً بك في المقهى.',
-    promptEn: 'How do you greet the server politely in return?',
-    promptAr: 'كيف ترد التحية على النادل بأسلوب مهذب؟',
-    correctResponse: 'Bonjour',
-    distractors: ['Au revoir', 'Bonsoir', 'Merci beaucoup'],
-    explanationEn: 'Bonjour is the essential, polite daytime greeting when entering any establishment.',
-    explanationAr: 'تُعد Bonjour التحية النهارية الأساسية والمهذبة عند دخول أي متجر أو مقهى.',
+    contextEn: 'You enter a Parisian café in the afternoon. The server welcomes you.',
+    contextAr: 'تدخل مقهى باريسي في فترة بعد الظهر. يُرحّب بك النادل.',
+    speechFr: 'Bonjour ! Bienvenue. Vous désirez quelque chose ?',
+    speechEn: 'Hello! Welcome. Would you like something?',
+    speechAr: 'مرحبًا! أهلاً بك. هل ترغب في شيء ما؟',
+    promptEn: 'How do you greet the server politely upon entering?',
+    promptAr: 'كيف ترد التحية على النادل بأدب عند الدخول؟',
+    correctResponse: 'Bonjour !',
+    distractors: ['Bonsoir !', 'Au revoir !', 'Merci beaucoup !'],
+    explanationEn: '«Bonjour !» is the natural, polite daytime greeting when entering any café or shop.',
+    explanationAr: '«Bonjour !» هي التحية النهارية الطبيعية والمهذبة عند دخول أي مقهى أو متجر.',
   },
   {
     id: 'cafe-step-2',
+    targetItemId: 'fr-vs-4',
+    objectiveIds: ['item:fr-vs-4', 'item:fr-vs-cafe', 'skill:reading', 'level:A1', 'unit:fr-beginner-unit1'],
+    targetItem: FRENCH_UNIT1_ITEMS[3],
     speaker: 'Serveur',
-    contextEn: 'The server asks what you would like. Give a complete, polite coffee request.',
-    contextAr: 'يسأل موظف الخدمة عمّا تود طلبه. قدّم طلبًا كاملًا ومهذبًا لقهوتك.',
-    speechFr: 'Que désirez-vous commander ?',
-    speechEn: 'What would you like to order?',
-    speechAr: 'ماذا ترغب في طلبه؟',
-    promptEn: 'Make a complete polite request:',
-    promptAr: 'قدّم طلبًا كاملًا ومهذبًا:',
+    contextEn: 'The server asks for your order. Order a coffee with French courtesy.',
+    contextAr: 'يسأل النادل عما ترغب في تناوله. اطلب قهوتك بأسلوب اللياقة الفرنسي.',
+    speechFr: 'Bonjour ! Que désirez-vous prendre ?',
+    speechEn: 'Hello! What would you like to have?',
+    speechAr: 'مرحبًا! ماذا ترغب في تناوله؟',
+    promptEn: 'Make a complete, polite coffee request:',
+    promptAr: 'قدّم طلبًا كاملًا ومهذبًا للقهوة:',
     correctResponse: "Un café, s'il vous plaît.",
-    distractors: ["S'il vous plaît.", 'Au revoir.', 'Comment ça va ?'],
-    explanationEn: 'A complete response names the item and ends with formal courtesy: Un café, s’il vous plaît.',
-    explanationAr: 'يرد الطلب الكامل بتسمية الصنف ثم اللياقة الرسمية: Un café, s’il vous plaît.',
+    distractors: ["S'il vous plaît.", 'Au revoir !', 'Comment ça va ?'],
+    explanationEn: 'A complete response names the item and ends with formal courtesy: «Un café, s’il vous plaît.»',
+    explanationAr: 'يرد الطلب الكامل بتسمية الصنف مع اللياقة الرسمية: «Un café, s’il vous plaît.»',
   },
   {
     id: 'cafe-step-3',
+    targetItemId: 'fr-vs-5',
+    objectiveIds: ['item:fr-vs-5', 'item:fr-vs-3', 'skill:reading', 'level:A1', 'unit:fr-beginner-unit1'],
+    targetItem: FRENCH_UNIT1_ITEMS[4],
     speaker: 'Serveur',
-    contextEn: 'After the coffee is served, the server asks whether you need anything else. Finish naturally.',
-    contextAr: 'بعد تقديم القهوة، يسأل الموظف إن كنت تحتاج شيئًا آخر. أنهِ التواصل بصورة طبيعية.',
-    speechFr: 'Merci beaucoup. Autre chose ?',
-    speechEn: 'Thank you very much. Anything else?',
-    speechAr: 'شكرًا جزيلًا. هل تحتاج إلى شيء آخر؟',
-    promptEn: 'Decline politely and say goodbye:',
-    promptAr: 'اعتذر بأدب وقل وداعًا:',
-    correctResponse: 'Non, merci. Au revoir.',
-    distractors: ['Bonjour.', "S'il vous plaît.", 'Comment ça va ?'],
-    explanationEn: 'Non, merci declines politely; Au revoir closes the exchange.',
-    explanationAr: 'تستخدم Non, merci للاعتذار المهذب؛ وAu revoir لإغلاق التبادل.',
+    contextEn: 'Your coffee arrives and the server checks on you. Decline further items politely and say goodbye.',
+    contextAr: 'تصل قهوتك ويسألك النادل إن كنت بحاجة لشيء آخر. اعتذر بلباقة وودّعه قبل المغادرة.',
+    speechFr: 'Voilà votre café. Vous désirez autre chose ? — Bonne journée !',
+    speechEn: 'Here is your coffee. Anything else? — Have a good day!',
+    speechAr: 'تفضل قهوتك. هل ترغب في شيء آخر؟ — أتمنى لك يوماً طيباً!',
+    promptEn: 'Decline further items politely and say farewell:',
+    promptAr: 'اعتذر بلباقة وودّع النادل قبل المغادرة:',
+    correctResponse: 'Non, merci. Au revoir !',
+    distractors: ['Bonjour !', "S'il vous plaît !", 'Comment ça va ?'],
+    explanationEn: '«Non, merci. Au revoir !» politely declines further service and delivers the proper parting farewell.',
+    explanationAr: '«Non, merci. Au revoir !» تعتذر بلباقة عن طلبات أخرى وتقدم الوداع اللائق عند الخروج.',
   },
 ];
 
@@ -216,9 +233,10 @@ export const FRENCH_UNIT1_SCENARIO = {
   en: 'You enter a café. Greet the server, ask politely for help, and say goodbye.',
   ar: 'تدخل مقهى. حيي الموظف، اطلب المساعدة بأدب، ثم قل وداعًا.',
   prompts: [
-    { fr: 'Bonjour !', en: 'Greet the server.', ar: 'حيّ الموظف.' },
+    { fr: 'Bonjour !', en: 'Greet the server upon arrival.', ar: 'حيّ الموظف عند الدخول.' },
     { fr: "Un café, s'il vous plaît.", en: 'Make a complete polite request.', ar: 'قدّم طلبًا كاملًا ومهذبًا.' },
-    { fr: 'Non, merci. Au revoir.', en: 'Decline politely and leave.', ar: 'اعتذر بأدب وغادر.' },
+    { fr: 'Merci beaucoup.', en: 'Show sincere gratitude when served.', ar: 'عبّر عن شكرك الصادق عند التقديم.' },
+    { fr: 'Non, merci. Au revoir !', en: 'Decline further items and leave politely.', ar: 'اعتذر بلباقة وودّع بأدب عند المغادرة.' },
   ],
 } as const;
 
@@ -268,9 +286,9 @@ export function buildFrenchUnit1Exercises(items: VerticalItem[] = FRENCH_UNIT1_I
         tokens: shuffled,
       };
     }),
-    ...FRENCH_UNIT1_SCENARIO_STEPS.map((step, idx) => ({
+    ...FRENCH_UNIT1_SCENARIO_STEPS.map((step) => ({
       kind: 'scenario' as const,
-      item: items[idx % items.length],
+      item: step.targetItem,
       scenarioStep: step,
     })),
     ...items.slice(4, 6).map((item) => ({ kind: 'review' as const, item })),

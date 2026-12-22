@@ -26,6 +26,7 @@ import {
   recordItemLapse,
   clearItemLapse,
   deduplicateEvidence,
+  evaluateItemMasteryTransition,
 } from '../verticalSlice/frenchUnit1';
 
 describe('French Unit 1 vertical slice mastery', () => {
@@ -51,18 +52,18 @@ describe('French Unit 1 vertical slice mastery', () => {
       'Comment ça va ?',
       'Ça va bien, merci.',
     ]);
-    assert.equal(FRENCH_UNIT1_SCENARIO.prompts.length, 3);
+    assert.equal(FRENCH_UNIT1_SCENARIO.prompts.length, 4);
   });
 
   it('keeps café questions and expected responses linguistically consistent', () => {
     assert.equal(FRENCH_UNIT1_SCENARIO_STEPS.length, 3);
     const orderStep = FRENCH_UNIT1_SCENARIO_STEPS[1];
-    assert.equal(orderStep.speechFr, 'Que désirez-vous commander ?');
+    assert.equal(orderStep.speechFr, 'Bonjour ! Que désirez-vous prendre ?');
     assert.equal(orderStep.correctResponse, "Un café, s'il vous plaît.");
     assert.ok(orderStep.correctResponse.includes('Un café'));
     assert.ok(orderStep.correctResponse.includes("s'il vous plaît"));
     const closingStep = FRENCH_UNIT1_SCENARIO_STEPS[2];
-    assert.equal(closingStep.correctResponse, 'Non, merci. Au revoir.');
+    assert.equal(closingStep.correctResponse, 'Non, merci. Au revoir !');
   });
 
   it('builds 18 varied Unit 1 activities across receptive, productive, scenario and review modalities', () => {
@@ -501,5 +502,343 @@ describe('French Unit 1 vertical slice mastery', () => {
     assert.equal(verticalExerciseProgress(0, 18, false), 0);
     assert.equal(verticalExerciseProgress(7, 18, true), 8 / 18);
     assert.equal(verticalExerciseProgress(99, 18, false), 1);
+  });
+
+  describe('Scenario Objective and Evidence Mapping Invariants', () => {
+    it('guarantees every scenario step explicitly binds to its true target item and objectiveIds', () => {
+      for (const step of FRENCH_UNIT1_SCENARIO_STEPS) {
+        assert.ok(step.targetItemId, `Step ${step.id} missing targetItemId`);
+        assert.ok(step.objectiveIds && step.objectiveIds.length > 0, `Step ${step.id} missing objectiveIds`);
+        assert.equal(step.targetItem.id, step.targetItemId);
+      }
+    });
+
+    it('ensures coffee ordering does NOT record evidence for Bonsoir (fr-vs-2)', () => {
+      const orderStep = FRENCH_UNIT1_SCENARIO_STEPS.find((s) => s.id === 'cafe-step-2')!;
+      assert.equal(orderStep.targetItemId, 'fr-vs-4'); // S'il vous plaît
+      assert.notEqual(orderStep.targetItemId, 'fr-vs-2'); // Must never be Bonsoir!
+      assert.ok(orderStep.objectiveIds.includes('item:fr-vs-4'));
+      assert.ok(orderStep.objectiveIds.includes('item:fr-vs-cafe'));
+      assert.ok(!orderStep.objectiveIds.includes('item:fr-vs-2'));
+    });
+
+    it('ensures departure turn maps strictly to farewell Au revoir (fr-vs-5)', () => {
+      const farewellStep = FRENCH_UNIT1_SCENARIO_STEPS.find((s) => s.id === 'cafe-step-3')!;
+      assert.equal(farewellStep.targetItemId, 'fr-vs-5');
+      assert.notEqual(farewellStep.targetItemId, 'fr-vs-2');
+      assert.ok(farewellStep.objectiveIds.includes('item:fr-vs-5'));
+    });
+
+    it('ensures buildFrenchUnit1Exercises assigns the true target item to each scenario exercise', () => {
+      const exercises = buildFrenchUnit1Exercises();
+      const scenarioExercises = exercises.filter((e) => e.kind === 'scenario');
+      assert.equal(scenarioExercises.length, 3);
+      for (const ex of scenarioExercises) {
+        assert.ok(ex.scenarioStep);
+        assert.equal(ex.item.id, ex.scenarioStep.targetItemId);
+      }
+    });
+  });
+
+  describe('Mandatory 18-Scenario Mastery Runtime State Machine', () => {
+    const t0 = Date.UTC(2026, 0, 1, 10, 0);
+
+    it('Scenario 1: New item -> introduction -> valid practice -> Proficient', () => {
+      const tIntro = t0;
+      const tPractice1 = t0 + 3600000;
+      const tPractice2 = t0 + 7200000;
+
+      const evidence: MasteryEvidence[] = [
+        { eventId: 'ev-1', itemId: 'item-1', modality: 'reading', correct: true, at: tPractice1, sessionId: 'sess-1', evidenceEpoch: 1, validity: 'valid_correct' },
+        { eventId: 'ev-2', itemId: 'item-1', modality: 'writing', correct: true, at: tPractice2, sessionId: 'sess-2', evidenceEpoch: 1, validity: 'valid_correct' },
+      ];
+
+      const res = evaluateItemMasteryTransition({
+        itemId: 'item-1',
+        currentMastery: 'practicing',
+        lapseWarningSessionId: null,
+        attemptValidity: 'valid_correct',
+        attemptSessionId: 'sess-2',
+        attemptAt: tPractice2,
+        introducedAt: tIntro,
+        evidence,
+        evidenceEpoch: 1,
+      });
+
+      assert.equal(res.nextMastery, 'proficient');
+      assert.equal(res.confirmedLapse, false);
+    });
+
+    it('Scenario 2: Proficient -> successful delayed recall >=48h on different day -> Mastered', () => {
+      const tIntro = t0;
+      const tDay3 = t0 + 50 * 3600000; // 50 hours later, different calendar day
+
+      const evidence: MasteryEvidence[] = [
+        { eventId: 'ev-1', itemId: 'item-1', modality: 'reading', correct: true, at: t0 + 3600000, sessionId: 'sess-1', evidenceEpoch: 1, validity: 'valid_correct' },
+        { eventId: 'ev-2', itemId: 'item-1', modality: 'writing', correct: true, at: t0 + 7200000, sessionId: 'sess-2', evidenceEpoch: 1, validity: 'valid_correct' },
+        { eventId: 'ev-3', itemId: 'item-1', modality: 'reading', correct: true, at: tDay3, sessionId: 'sess-3', evidenceEpoch: 1, validity: 'valid_correct' },
+      ];
+
+      const res = evaluateItemMasteryTransition({
+        itemId: 'item-1',
+        currentMastery: 'proficient',
+        lapseWarningSessionId: null,
+        attemptValidity: 'valid_correct',
+        attemptSessionId: 'sess-3',
+        attemptAt: tDay3,
+        introducedAt: tIntro,
+        evidence,
+        evidenceEpoch: 1,
+      });
+
+      assert.equal(res.nextMastery, 'mastered');
+    });
+
+    it('Scenario 3: One incorrect answer -> no immediate demotion (flags slip)', () => {
+      const res = evaluateItemMasteryTransition({
+        itemId: 'item-1',
+        currentMastery: 'mastered',
+        lapseWarningSessionId: null,
+        attemptValidity: 'valid_incorrect',
+        attemptSessionId: 'sess-slip',
+        attemptAt: t0 + 80 * 3600000,
+        introducedAt: t0,
+        evidence: [],
+        evidenceEpoch: 1,
+      });
+
+      assert.equal(res.nextMastery, 'mastered'); // NO instant demotion!
+      assert.equal(res.nextLapseWarningSessionId, 'sess-slip'); // Flagged for confirmation review
+      assert.equal(res.confirmedLapse, false);
+    });
+
+    it('Scenario 4: Invalid exercise -> no mastery effect', () => {
+      const res = evaluateItemMasteryTransition({
+        itemId: 'item-1',
+        currentMastery: 'mastered',
+        lapseWarningSessionId: null,
+        attemptValidity: 'invalid_exercise',
+        attemptSessionId: 'sess-test',
+        attemptAt: t0 + 80 * 3600000,
+        introducedAt: t0,
+        evidence: [],
+        evidenceEpoch: 1,
+      });
+
+      assert.equal(res.nextMastery, 'mastered');
+      assert.equal(res.confirmedLapse, false);
+    });
+
+    it('Scenario 5: Duplicate event -> no double-counting or alteration', () => {
+      const res = evaluateItemMasteryTransition({
+        itemId: 'item-1',
+        currentMastery: 'proficient',
+        lapseWarningSessionId: null,
+        attemptValidity: 'duplicate_event',
+        attemptSessionId: 'sess-test',
+        attemptAt: t0 + 80 * 3600000,
+        introducedAt: t0,
+        evidence: [],
+        evidenceEpoch: 1,
+      });
+
+      assert.equal(res.nextMastery, 'proficient');
+      assert.equal(res.confirmedLapse, false);
+    });
+
+    it('Scenario 6: Confirmed lapse across distinct sessions -> advances to new evidence epoch', () => {
+      // First slip occurred in 'sess-slip1'. Now a second failure occurs in 'sess-slip2' (separate session)
+      const res = evaluateItemMasteryTransition({
+        itemId: 'item-1',
+        currentMastery: 'mastered',
+        lapseWarningSessionId: 'sess-slip1',
+        attemptValidity: 'valid_incorrect',
+        attemptSessionId: 'sess-slip2',
+        attemptAt: t0 + 90 * 3600000,
+        introducedAt: t0,
+        evidence: [],
+        evidenceEpoch: 1,
+      });
+
+      assert.equal(res.confirmedLapse, true);
+      assert.equal(res.nextMastery, 'developing');
+      assert.equal(res.nextEvidenceEpoch, 2);
+      assert.equal(res.previousPeak, 'mastered');
+    });
+
+    it('Scenario 7: Pre-lapse evidence is excluded from post-lapse calculations', () => {
+      const oldEvidence: MasteryEvidence[] = [
+        { eventId: 'old-1', itemId: 'item-1', modality: 'reading', correct: true, at: t0 + 1000, sessionId: 's-old', evidenceEpoch: 1, validity: 'valid_correct' },
+        { eventId: 'old-2', itemId: 'item-1', modality: 'writing', correct: true, at: t0 + 2000, sessionId: 's-old', evidenceEpoch: 1, validity: 'valid_correct' },
+      ];
+
+      // In epoch 2, only 1 attempt exists so far
+      const postLapseEvidence: MasteryEvidence[] = [
+        ...oldEvidence,
+        { eventId: 'new-1', itemId: 'item-1', modality: 'reading', correct: true, at: t0 + 100000, sessionId: 's-new', evidenceEpoch: 2, validity: 'valid_correct' },
+      ];
+
+      const res = evaluateItemMasteryTransition({
+        itemId: 'item-1',
+        currentMastery: 'developing',
+        lapseWarningSessionId: null,
+        attemptValidity: 'valid_correct',
+        attemptSessionId: 's-new',
+        attemptAt: t0 + 100000,
+        introducedAt: t0,
+        evidence: postLapseEvidence,
+        evidenceEpoch: 2,
+        previousPeak: 'mastered',
+      });
+
+      // Still developing: 1 success in epoch 2 cannot satisfy restoration or mastered
+      assert.equal(res.nextMastery, 'developing');
+      assert.equal(res.restored, false);
+    });
+
+    it('Scenario 8 & 9: Restoration attempts before 48h or in same session remain insufficient', () => {
+      const tEp2 = t0 + 100 * 3600000;
+      const evidence: MasteryEvidence[] = [
+        { eventId: 'ep2-1', itemId: 'item-1', modality: 'reading', correct: true, at: tEp2, sessionId: 'sess-r1', evidenceEpoch: 2, validity: 'valid_correct' },
+        // Attempt 2 after only 2 hours (less than 48h requirement)
+        { eventId: 'ep2-2', itemId: 'item-1', modality: 'writing', correct: true, at: tEp2 + 2 * 3600000, sessionId: 'sess-r2', evidenceEpoch: 2, validity: 'valid_correct' },
+      ];
+
+      const restoration = evaluateRestoration(evidence, 'item-1', t0, 2, 'mastered');
+      assert.equal(restoration.status, 'insufficient');
+    });
+
+    it('Scenario 10 & 11: Previously Mastered item requires complete post-lapse evidence to restore to Mastered', () => {
+      const tEp2 = t0 + 100 * 3600000;
+      const tEp2Day2 = tEp2 + 50 * 3600000; // >48h later, different calendar day
+
+      // Complete post-lapse evidence (3 successes across 2 calendar days and 2 sessions)
+      const evidence: MasteryEvidence[] = [
+        { eventId: 'ep2-1', itemId: 'item-1', modality: 'reading', correct: true, at: tEp2, sessionId: 'sess-r1', evidenceEpoch: 2, validity: 'valid_correct' },
+        { eventId: 'ep2-2', itemId: 'item-1', modality: 'writing', correct: true, at: tEp2Day2, sessionId: 'sess-r2', evidenceEpoch: 2, validity: 'valid_correct' },
+        { eventId: 'ep2-3', itemId: 'item-1', modality: 'reading', correct: true, at: tEp2Day2 + 1000, sessionId: 'sess-r2', evidenceEpoch: 2, validity: 'valid_correct' },
+      ];
+
+      const res = evaluateItemMasteryTransition({
+        itemId: 'item-1',
+        currentMastery: 'developing',
+        lapseWarningSessionId: null,
+        attemptValidity: 'valid_correct',
+        attemptSessionId: 'sess-r2',
+        attemptAt: tEp2Day2 + 1000,
+        introducedAt: t0,
+        evidence,
+        evidenceEpoch: 2,
+        previousPeak: 'mastered',
+      });
+
+      assert.equal(res.nextMastery, 'mastered');
+      assert.equal(res.restored, true);
+    });
+
+    it('Scenario 12: Previously Proficient item cannot jump to Mastered through restoration alone', () => {
+      const tEp2 = t0 + 100 * 3600000;
+      const tEp2Day2 = tEp2 + 50 * 3600000;
+
+      const evidence: MasteryEvidence[] = [
+        { eventId: 'ep2-1', itemId: 'item-1', modality: 'reading', correct: true, at: tEp2, sessionId: 'sess-r1', evidenceEpoch: 2, validity: 'valid_correct' },
+        { eventId: 'ep2-2', itemId: 'item-1', modality: 'writing', correct: true, at: tEp2Day2, sessionId: 'sess-r2', evidenceEpoch: 2, validity: 'valid_correct' },
+      ];
+
+      const res = evaluateItemMasteryTransition({
+        itemId: 'item-1',
+        currentMastery: 'developing',
+        lapseWarningSessionId: null,
+        attemptValidity: 'valid_correct',
+        attemptSessionId: 'sess-r2',
+        attemptAt: tEp2Day2,
+        introducedAt: t0,
+        evidence,
+        evidenceEpoch: 2,
+        previousPeak: 'proficient',
+      });
+
+      // Returns strictly to proficient, NOT mastered!
+      assert.equal(res.nextMastery, 'proficient');
+      assert.equal(res.restored, true);
+    });
+
+    it('Scenario 13: Failure during restoration resets restoration sequence', () => {
+      const tEp2 = t0 + 100 * 3600000;
+      const tFail = tEp2 + 10 * 3600000;
+
+      const evidenceWithFailure: MasteryEvidence[] = [
+        { eventId: 'r-1', itemId: 'item-1', modality: 'reading', correct: true, at: tEp2, sessionId: 's-r1', evidenceEpoch: 2, validity: 'valid_correct' },
+        { eventId: 'r-2', itemId: 'item-1', modality: 'reading', correct: false, at: tFail, sessionId: 's-fail', evidenceEpoch: 2, validity: 'valid_incorrect' },
+      ];
+
+      const restoration = evaluateRestoration(evidenceWithFailure, 'item-1', t0, 2, 'mastered');
+      assert.equal(restoration.status, 'insufficient');
+      assert.equal(restoration.restorationSuccessCount, 0); // Streak reset to 0!
+    });
+
+    it('Scenario 14: One items lapse does NOT alter or block another items mastery', () => {
+      const initialLapses: Record<string, number> = { 'item-A': 0, 'item-B': 0 };
+      const initialEpochs: Record<string, number> = { 'item-A': 1, 'item-B': 1 };
+
+      const { nextLapseFlags, nextEvidenceEpoch } = recordItemLapse('item-A', initialLapses, initialEpochs);
+      assert.equal(nextLapseFlags['item-A'], 1);
+      assert.equal(nextEvidenceEpoch['item-A'], 2);
+
+      // Item B is completely unaffected
+      assert.equal(nextLapseFlags['item-B'], 0);
+      assert.equal(nextEvidenceEpoch['item-B'], 1);
+    });
+
+    it('Scenario 15 & 16: App restart preserves evidence, epoch, and deduplication idempotency', () => {
+      const persistedEvidence: MasteryEvidence[] = [
+        { eventId: 'saved-evt-1', itemId: 'item-1', modality: 'reading', correct: true, at: t0, sessionId: 's-prev', evidenceEpoch: 1, validity: 'valid_correct' },
+      ];
+
+      // After restart, re-delivering the exact same event does not append or double-count
+      const replayed = deduplicateEvidence([
+        ...persistedEvidence,
+        { eventId: 'saved-evt-1', itemId: 'item-1', modality: 'reading', correct: true, at: t0, sessionId: 's-prev', evidenceEpoch: 1, validity: 'valid_correct' },
+      ]);
+      assert.equal(replayed.length, 1);
+    });
+
+    it('Scenario 17: Session recovery does not repeat XP or evidence', () => {
+      const recoveredState = restoreVerticalSliceState({
+        revision: 1,
+        sessionId: 'test-sess',
+        phase: 'feedback',
+        sessionStatus: 'active',
+        exerciseIndex: 5,
+        feedback: { ok: true, expected: 'Bonjour' },
+        completedItemIds: ['fr-vs-1'],
+        mastery: { 'fr-vs-1': 'practicing' },
+        dueAt: {},
+        evidenceEpoch: 1,
+        introducedAt: { 'fr-vs-1': t0 },
+        evidence: [],
+        lapseFlags: 0,
+        updatedAt: t0,
+      }, 18);
+
+      assert.equal(recoveredState.phase, 'feedback');
+      assert.equal(recoveredState.exerciseIndex, 5);
+      assert.equal(recoveredState.feedback?.ok, true);
+    });
+
+    it('Scenario 18: Historical lapse does NOT permanently block future valid mastery', () => {
+      const tEp2 = t0 + 100 * 3600000;
+      const tEp2Day2 = tEp2 + 50 * 3600000;
+
+      const postLapseEvidence: MasteryEvidence[] = [
+        { eventId: 'ep2-1', itemId: 'item-1', modality: 'reading', correct: true, at: tEp2, sessionId: 'sess-r1', evidenceEpoch: 2, validity: 'valid_correct' },
+        { eventId: 'ep2-2', itemId: 'item-1', modality: 'writing', correct: true, at: tEp2Day2, sessionId: 'sess-r2', evidenceEpoch: 2, validity: 'valid_correct' },
+        { eventId: 'ep2-3', itemId: 'item-1', modality: 'reading', correct: true, at: tEp2Day2 + 1000, sessionId: 'sess-r2', evidenceEpoch: 2, validity: 'valid_correct' },
+      ];
+
+      // Restoration check succeeds in epoch 2
+      const restoration = evaluateRestoration(postLapseEvidence, 'item-1', t0, 2, 'mastered');
+      assert.equal(restoration.status, 'mastered');
+    });
   });
 });

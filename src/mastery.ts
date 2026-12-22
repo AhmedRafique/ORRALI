@@ -195,3 +195,234 @@ export function applyRestorationAttempt(
   if (attemptValidity === 'valid_correct') return currentSuccessCount + 1;
   return currentSuccessCount;
 }
+
+export type PedagogicalMasteryState =
+  | 'introduced'
+  | 'practicing'
+  | 'developing'
+  | 'proficient'
+  | 'mastered';
+
+export interface EvaluateMasteryTransitionParams {
+  itemId: string;
+  currentMastery: PedagogicalMasteryState;
+  lapseWarningSessionId?: string | null;
+  attemptValidity: MasteryEventValidity;
+  attemptSessionId: string;
+  attemptAt: number;
+  introducedAt: number | null;
+  evidence: MasteryEvidenceRecord[];
+  evidenceEpoch: number;
+  previousPeak?: 'proficient' | 'mastered' | null;
+}
+
+export interface MasteryTransitionResult {
+  nextMastery: PedagogicalMasteryState;
+  nextLapseWarningSessionId: string | null;
+  nextEvidenceEpoch: number;
+  confirmedLapse: boolean;
+  previousPeak?: 'proficient' | 'mastered' | null;
+  restored: boolean;
+}
+
+/**
+ * Evaluates the deterministic Pedagogical Mastery state machine according to
+ * ORRALI_MASTERY_TRANSITION_TABLE.md.
+ */
+export function evaluateItemMasteryTransition(
+  params: EvaluateMasteryTransitionParams,
+): MasteryTransitionResult {
+  const {
+    itemId,
+    currentMastery,
+    lapseWarningSessionId,
+    attemptValidity,
+    attemptSessionId,
+    introducedAt,
+    evidence,
+    evidenceEpoch,
+    previousPeak,
+  } = params;
+
+  // 1. Invalid or behavioral events (sensor_noise, duplicate_event, invalid_exercise, suspected_farming)
+  // never alter mastery state, restoration streak, or trigger demotion.
+  if (attemptValidity !== 'valid_correct' && attemptValidity !== 'valid_incorrect') {
+    return {
+      nextMastery: currentMastery,
+      nextLapseWarningSessionId: lapseWarningSessionId ?? null,
+      nextEvidenceEpoch: evidenceEpoch,
+      confirmedLapse: false,
+      previousPeak,
+      restored: false,
+    };
+  }
+
+  // 2. Valid Incorrect Attempt Handling (Slips vs. Confirmed Forgetting)
+  if (attemptValidity === 'valid_incorrect') {
+    // Isolated performance slip (1st failure or same session repeat):
+    // Single mistakes are transient and NEVER immediately demote mastery.
+    if (!lapseWarningSessionId || lapseWarningSessionId === attemptSessionId) {
+      return {
+        nextMastery: currentMastery,
+        nextLapseWarningSessionId: attemptSessionId,
+        nextEvidenceEpoch: evidenceEpoch,
+        confirmedLapse: false,
+        previousPeak,
+        restored: false,
+      };
+    }
+
+    // Confirmed forgetting (failure confirmed across distinct sessions):
+    // Apply normal one-state demotion and advance to a fresh post-lapse evidence epoch.
+    let demotedState: PedagogicalMasteryState = 'developing';
+    let recordedPeak: 'proficient' | 'mastered' | null = previousPeak ?? null;
+
+    if (currentMastery === 'mastered') {
+      demotedState = 'developing';
+      recordedPeak = 'mastered';
+    } else if (currentMastery === 'proficient') {
+      demotedState = 'developing';
+      recordedPeak = 'proficient';
+    } else if (currentMastery === 'developing') {
+      demotedState = 'practicing';
+    } else if (currentMastery === 'practicing') {
+      demotedState = 'introduced';
+    } else {
+      demotedState = 'introduced';
+    }
+
+    return {
+      nextMastery: demotedState,
+      nextLapseWarningSessionId: null,
+      nextEvidenceEpoch: evidenceEpoch + 1,
+      confirmedLapse: true,
+      previousPeak: recordedPeak,
+      restored: false,
+    };
+  }
+
+  // 3. Valid Correct Attempt Handling (Progression and Restoration)
+  const epochEvidence = deduplicateEvidence(evidence).filter(
+    (attempt) => attempt.itemId === itemId && (attempt.evidenceEpoch ?? 1) === evidenceEpoch,
+  );
+
+  // If item is in restoration (has recorded previous peak and is in developing):
+  if (previousPeak && currentMastery === 'developing') {
+    const restoration = evaluateRestoration(
+      evidence,
+      itemId,
+      introducedAt,
+      evidenceEpoch,
+      previousPeak,
+    );
+
+    if (restoration.status === 'mastered') {
+      return {
+        nextMastery: 'mastered',
+        nextLapseWarningSessionId: null,
+        nextEvidenceEpoch: evidenceEpoch,
+        confirmedLapse: false,
+        previousPeak: null,
+        restored: true,
+      };
+    }
+
+    if (restoration.status === 'proficient') {
+      return {
+        nextMastery: 'proficient',
+        nextLapseWarningSessionId: null,
+        nextEvidenceEpoch: evidenceEpoch,
+        confirmedLapse: false,
+        previousPeak: null,
+        restored: true,
+      };
+    }
+
+    return {
+      nextMastery: 'developing',
+      nextLapseWarningSessionId: null,
+      nextEvidenceEpoch: evidenceEpoch,
+      confirmedLapse: false,
+      previousPeak,
+      restored: false,
+    };
+  }
+
+  // Normal Progression: Check Mastered Criteria
+  if (hasCompleteMasteredEvidence(evidence, itemId, introducedAt, 0, evidenceEpoch)) {
+    return {
+      nextMastery: 'mastered',
+      nextLapseWarningSessionId: null,
+      nextEvidenceEpoch: evidenceEpoch,
+      confirmedLapse: false,
+      previousPeak: null,
+      restored: false,
+    };
+  }
+
+  // Normal Progression: Check Proficient Criteria
+  const counts = new Map<string, { correct: number; incorrect: number }>();
+  for (const attempt of epochEvidence) {
+    if (attempt.validity !== 'valid_correct' && attempt.validity !== 'valid_incorrect') continue;
+    const current = counts.get(attempt.modality) ?? { correct: 0, incorrect: 0 };
+    if (attempt.validity === 'valid_correct') current.correct += 1;
+    else current.incorrect += 1;
+    counts.set(attempt.modality, current);
+  }
+
+  const isProficientNow = isProficientEvidence(
+    [...counts].map(([modality, count]) => ({
+      itemId,
+      modality,
+      correct: count.correct,
+      incorrect: count.incorrect,
+      at: 0,
+    })),
+    itemId,
+  );
+
+  if (isProficientNow) {
+    return {
+      nextMastery: currentMastery === 'mastered' ? 'mastered' : 'proficient',
+      nextLapseWarningSessionId: null,
+      nextEvidenceEpoch: evidenceEpoch,
+      confirmedLapse: false,
+      previousPeak: null,
+      restored: false,
+    };
+  }
+
+  // Early Stage Progression: Practicing -> Developing (>=2 correct across sessions)
+  if (currentMastery === 'practicing' || currentMastery === 'developing') {
+    const validSuccesses = epochEvidence.filter((a) => a.validity === 'valid_correct');
+    const distinctSessions = new Set(validSuccesses.map((a) => a.sessionId));
+    if (distinctSessions.size >= 2) {
+      return {
+        nextMastery: 'developing',
+        nextLapseWarningSessionId: null,
+        nextEvidenceEpoch: evidenceEpoch,
+        confirmedLapse: false,
+        previousPeak,
+        restored: false,
+      };
+    }
+    return {
+      nextMastery: 'practicing',
+      nextLapseWarningSessionId: null,
+      nextEvidenceEpoch: evidenceEpoch,
+      confirmedLapse: false,
+      previousPeak,
+      restored: false,
+    };
+  }
+
+  // Default initial promotion: Introduced -> Practicing on first correct answer
+  return {
+    nextMastery: 'practicing',
+    nextLapseWarningSessionId: null,
+    nextEvidenceEpoch: evidenceEpoch,
+    confirmedLapse: false,
+    previousPeak,
+    restored: false,
+  };
+}
