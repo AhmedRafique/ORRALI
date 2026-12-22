@@ -108,7 +108,7 @@ opt Learner launches French Unit 1 ('fr-1')
   FrenchUnit1 -> FrenchUnit1 : Model Phase (Visual Scene Badges, Guided Noticing & Dialogue Audio)
   Learner -> Audio : Play Individual Phrases & Sequential Dialogue Turns
   Learner -> FrenchUnit1 : Tap "Start Retrieval Drills ›"
-  loop 18 Scaffolding Drills (Listening, Reading, Writing, Word Scramble, Café Scenario, Review)
+  loop 18 Scaffolding Drills (Listening, Reading, Writing, Word Scramble, 3-Step Café Scenario, Review)
     alt learnerMode is 'kid' or 'standard'
       FrenchUnit1 -> Companion : Render Animated Companion with Live Combo Heat & Modality
     else learnerMode is 'adult_pro'
@@ -123,11 +123,11 @@ opt Learner launches French Unit 1 ('fr-1')
       Learner -> FrenchUnit1 : Type French Target with Accent Toolbar (é, è, ê, à, ç, ù, œ)
     else Interactive Word Scramble
       Learner -> FrenchUnit1 : Tap & Assemble Word Tiles from Bank with Tap-to-Remove & Reset
-    else Real-World Café Scenario
-      FrenchUnit1 -> Audio : Play Barista Speech ("Bonjour ! Bienvenue au café")
-      Learner -> FrenchUnit1 : Select Socially Natural Response with Contextual Feedback
+    else Real-World Café Scenario (3 Natural Turns)
+      FrenchUnit1 -> Audio : Play Barista Speech ("Bonjour", "Que désirez-vous commander ?", "Merci beaucoup")
+      Learner -> FrenchUnit1 : Complete Natural Responses ("Bonjour", "Un café, s'il vous plaît.", "Non, merci. Au revoir.")
     end
-    FrenchUnit1 -> Storage : Persist LearningEvent (Guarded Modality) & FSRS Memory State
+    FrenchUnit1 -> Storage : Persist LearningEvent (Guarded Modality), Central Mastery & Restoration Evaluation
     FrenchUnit1 -> FrenchUnit1 : Display Feedback & Pedagogical Explanation
     Learner -> FrenchUnit1 : Tap "Continue ›"
   end

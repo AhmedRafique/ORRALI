@@ -1,3 +1,13 @@
+import {
+  applyRestorationAttempt as applyCentralRestorationAttempt,
+  evaluateRestoration as evaluateCentralRestoration,
+  hasCompleteMasteredEvidence as hasCentralCompleteMasteredEvidence,
+  isProficientEvidence,
+  localCalendarDayKey as centralLocalCalendarDayKey,
+  MasteryEvidenceRecord,
+  RestorationEvaluation,
+} from '../mastery';
+
 export type VerticalItem = {
   id: string;
   target: string;
@@ -151,17 +161,32 @@ export const FRENCH_UNIT1_SCENARIO_STEPS: ScenarioStep[] = [
   {
     id: 'cafe-step-2',
     speaker: 'Serveur',
-    contextEn: 'You place your order for coffee. Complete your request with French politeness.',
-    contextAr: 'تطلب قهوتك عند منصة الخدمة. أضف عبارة تأدب فرنسية لموظف الخدمة.',
+    contextEn: 'The server asks what you would like. Give a complete, polite coffee request.',
+    contextAr: 'يسأل موظف الخدمة عمّا تود طلبه. قدّم طلبًا كاملًا ومهذبًا لقهوتك.',
     speechFr: 'Que désirez-vous commander ?',
     speechEn: 'What would you like to order?',
     speechAr: 'ماذا ترغب في طلبه؟',
-    promptEn: 'Add the polite request particle for staff:',
-    promptAr: 'أضف عبارة الطلب المهذب مع الموظفين:',
-    correctResponse: "S'il vous plaît",
-    distractors: ['Au revoir', 'Bonsoir', 'Comment ça va ?'],
-    explanationEn: 'S’il vous plaît adds the required formal courtesy when speaking to service staff.',
-    explanationAr: 'تضيف «S’il vous plaît» اللياقة الرسمية الواجبة عند التحدث مع موظفي الخدمة.',
+    promptEn: 'Make a complete polite request:',
+    promptAr: 'قدّم طلبًا كاملًا ومهذبًا:',
+    correctResponse: "Un café, s'il vous plaît.",
+    distractors: ["S'il vous plaît.", 'Au revoir.', 'Comment ça va ?'],
+    explanationEn: 'A complete response names the item and ends with formal courtesy: Un café, s’il vous plaît.',
+    explanationAr: 'يرد الطلب الكامل بتسمية الصنف ثم اللياقة الرسمية: Un café, s’il vous plaît.',
+  },
+  {
+    id: 'cafe-step-3',
+    speaker: 'Serveur',
+    contextEn: 'After the coffee is served, the server asks whether you need anything else. Finish naturally.',
+    contextAr: 'بعد تقديم القهوة، يسأل الموظف إن كنت تحتاج شيئًا آخر. أنهِ التواصل بصورة طبيعية.',
+    speechFr: 'Merci beaucoup. Autre chose ?',
+    speechEn: 'Thank you very much. Anything else?',
+    speechAr: 'شكرًا جزيلًا. هل تحتاج إلى شيء آخر؟',
+    promptEn: 'Decline politely and say goodbye:',
+    promptAr: 'اعتذر بأدب وقل وداعًا:',
+    correctResponse: 'Non, merci. Au revoir.',
+    distractors: ['Bonjour.', "S'il vous plaît.", 'Comment ça va ?'],
+    explanationEn: 'Non, merci declines politely; Au revoir closes the exchange.',
+    explanationAr: 'تستخدم Non, merci للاعتذار المهذب؛ وAu revoir لإغلاق التبادل.',
   },
 ];
 
@@ -170,8 +195,8 @@ export const FRENCH_UNIT1_SCENARIO = {
   ar: 'تدخل مقهى. حيي الموظف، اطلب المساعدة بأدب، ثم قل وداعًا.',
   prompts: [
     { fr: 'Bonjour !', en: 'Greet the server.', ar: 'حيّ الموظف.' },
-    { fr: "S'il vous plaît", en: 'Add a polite request.', ar: 'أضف طلبًا مهذبًا.' },
-    { fr: 'Au revoir', en: 'Leave politely.', ar: 'غادر بأدب.' },
+    { fr: "Un café, s'il vous plaît.", en: 'Make a complete polite request.', ar: 'قدّم طلبًا كاملًا ومهذبًا.' },
+    { fr: 'Non, merci. Au revoir.', en: 'Decline politely and leave.', ar: 'اعتذر بأدب وغادر.' },
   ],
 } as const;
 
@@ -208,7 +233,7 @@ export type VerticalExercise = {
 
 export function buildFrenchUnit1Exercises(items: VerticalItem[] = FRENCH_UNIT1_ITEMS): VerticalExercise[] {
   return [
-    ...items.slice(0, 4).map((item) => ({ kind: 'listening' as const, item })),
+    ...items.slice(0, 3).map((item) => ({ kind: 'listening' as const, item })),
     ...items.slice(1, 4).map((item) => ({ kind: 'reading' as const, item })),
     ...items.slice(2, 5).map((item) => ({ kind: 'writing' as const, item })),
     ...items.slice(0, 2).map((item) => ({ kind: 'matching' as const, item })),
@@ -221,10 +246,10 @@ export function buildFrenchUnit1Exercises(items: VerticalItem[] = FRENCH_UNIT1_I
         tokens: shuffled,
       };
     }),
-    ...items.slice(0, 2).map((item, idx) => ({
+    ...FRENCH_UNIT1_SCENARIO_STEPS.map((step, idx) => ({
       kind: 'scenario' as const,
-      item,
-      scenarioStep: FRENCH_UNIT1_SCENARIO_STEPS[idx % FRENCH_UNIT1_SCENARIO_STEPS.length],
+      item: items[idx % items.length],
+      scenarioStep: step,
     })),
     ...items.slice(4, 6).map((item) => ({ kind: 'review' as const, item })),
   ];
@@ -244,19 +269,7 @@ export type ProficientEvidence = {
 };
 
 export function isProficient(evidence: ProficientEvidence[], itemId: string): boolean {
-  const byModality = new Map<string, { correct: number; incorrect: number }>();
-  for (const attempt of evidence) {
-    if (attempt.itemId !== itemId) continue;
-    const current = byModality.get(attempt.modality) ?? { correct: 0, incorrect: 0 };
-    current.correct += attempt.correct;
-    current.incorrect += attempt.incorrect;
-    byModality.set(attempt.modality, current);
-  }
-  const qualifying = [...byModality.values()].filter(({ correct, incorrect }) => {
-    const denominator = correct + incorrect;
-    return denominator > 0 && correct / denominator >= 0.8;
-  });
-  return qualifying.length >= 2;
+  return isProficientEvidence(evidence, itemId);
 }
 
 export type MasteryEvidence = {
@@ -265,6 +278,7 @@ export type MasteryEvidence = {
   correct: boolean;
   at: number;
   sessionId: string;
+  evidenceEpoch?: number;
   validity: 'valid_correct' | 'valid_incorrect' | 'invalid_exercise' | 'sensor_noise' | 'suspected_farming' | 'duplicate_event';
 };
 
@@ -273,30 +287,26 @@ export function hasCompleteMasteredEvidence(
   itemId: string,
   introducedAt: number | null,
   lapseFlags: number,
+  evidenceEpoch?: number,
 ): boolean {
-  const eligible = evidence.filter((attempt) =>
-    attempt.itemId === itemId &&
-    (attempt.validity === 'valid_correct' || attempt.validity === 'valid_incorrect')
-  );
-  const successes = eligible.filter((attempt) => attempt.validity === 'valid_correct');
-  if (lapseFlags !== 0 || successes.length < 3) return false;
-  const calendarDays = new Set(successes.map((attempt) => localCalendarDayKey(attempt.at)));
-  if (calendarDays.size < 2) return false;
-  if (introducedAt === null || !successes.some((attempt) => attempt.at - introducedAt >= 48 * 60 * 60 * 1000)) return false;
-  const counts = new Map<string, { correct: number; incorrect: number }>();
-  for (const attempt of eligible) {
-    const count = counts.get(attempt.modality) ?? { correct: 0, incorrect: 0 };
-    if (attempt.validity === 'valid_correct') count.correct += 1;
-    else count.incorrect += 1;
-    counts.set(attempt.modality, count);
-  }
-  return isProficient([...counts].map(([modality, count]) => ({
-    itemId,
-    correct: count.correct,
-    incorrect: count.incorrect,
-    modality,
-    at: 0,
-  })), itemId);
+  return hasCentralCompleteMasteredEvidence(evidence as MasteryEvidenceRecord[], itemId, introducedAt, lapseFlags, evidenceEpoch);
+}
+
+export function evaluateRestoration(
+  evidence: MasteryEvidence[],
+  itemId: string,
+  introducedAt: number | null,
+  evidenceEpoch: number,
+  previousPeak: 'proficient' | 'mastered',
+): RestorationEvaluation {
+  return evaluateCentralRestoration(evidence as MasteryEvidenceRecord[], itemId, introducedAt, evidenceEpoch, previousPeak);
+}
+
+export function applyRestorationAttempt(
+  currentSuccessCount: number,
+  attemptValidity: MasteryEvidence['validity'],
+): number {
+  return applyCentralRestorationAttempt(currentSuccessCount, attemptValidity);
 }
 
 export function createSessionId(scope: string, now = Date.now(), nonce = `${Math.random()}`): string {
@@ -378,9 +388,5 @@ export function restoreVerticalSliceState(saved: {
 }
 
 export function localCalendarDayKey(timestamp: number, utcOffsetMinutes = -new Date(timestamp).getTimezoneOffset()): string {
-  const local = new Date(timestamp + utcOffsetMinutes * 60 * 1000);
-  const year = local.getUTCFullYear();
-  const month = String(local.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(local.getUTCDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return centralLocalCalendarDayKey(timestamp, utcOffsetMinutes);
 }

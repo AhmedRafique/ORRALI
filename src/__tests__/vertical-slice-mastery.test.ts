@@ -18,7 +18,10 @@ import {
   FRENCH_UNIT1_ITEMS,
   FRENCH_UNIT1_DIALOGUE,
   FRENCH_UNIT1_SCENARIO,
+  FRENCH_UNIT1_SCENARIO_STEPS,
   buildFrenchUnit1Exercises,
+  evaluateRestoration,
+  applyRestorationAttempt,
 } from '../verticalSlice/frenchUnit1';
 
 describe('French Unit 1 vertical slice mastery', () => {
@@ -47,6 +50,17 @@ describe('French Unit 1 vertical slice mastery', () => {
     assert.equal(FRENCH_UNIT1_SCENARIO.prompts.length, 3);
   });
 
+  it('keeps café questions and expected responses linguistically consistent', () => {
+    assert.equal(FRENCH_UNIT1_SCENARIO_STEPS.length, 3);
+    const orderStep = FRENCH_UNIT1_SCENARIO_STEPS[1];
+    assert.equal(orderStep.speechFr, 'Que désirez-vous commander ?');
+    assert.equal(orderStep.correctResponse, "Un café, s'il vous plaît.");
+    assert.ok(orderStep.correctResponse.includes('Un café'));
+    assert.ok(orderStep.correctResponse.includes("s'il vous plaît"));
+    const closingStep = FRENCH_UNIT1_SCENARIO_STEPS[2];
+    assert.equal(closingStep.correctResponse, 'Non, merci. Au revoir.');
+  });
+
   it('builds 18 varied Unit 1 activities across receptive, productive, scenario and review modalities', () => {
     const exercises = buildFrenchUnit1Exercises();
     assert.equal(exercises.length, 18);
@@ -62,7 +76,7 @@ describe('French Unit 1 vertical slice mastery', () => {
     }
 
     const scenarioExercises = exercises.filter((e) => e.kind === 'scenario');
-    assert.equal(scenarioExercises.length, 2);
+    assert.equal(scenarioExercises.length, 3);
     for (const ex of scenarioExercises) {
       assert.ok(ex.scenarioStep);
       assert.ok(ex.scenarioStep.speechFr);
@@ -84,6 +98,165 @@ describe('French Unit 1 vertical slice mastery', () => {
       { itemId: 'fr-vs-1', modality: 'writing', correct: 5, incorrect: 0, at: 1 },
     ];
     assert.equal(isProficient(multiModal, 'fr-vs-1'), true);
+  });
+
+  it('verifies normal mastery progression across sessions and calendar days', () => {
+    const introAt = Date.UTC(2026, 0, 1);
+    const day1 = introAt + 49 * 3600000; // >48h, day 3
+    const day2 = introAt + 73 * 3600000; // day 4
+
+    // Less than 3 successes -> not mastered
+    const twoSuccesses: MasteryEvidence[] = [
+      { itemId: 'x', modality: 'reading', correct: true, at: day1, sessionId: 's1', validity: 'valid_correct' },
+      { itemId: 'x', modality: 'writing', correct: true, at: day2, sessionId: 's2', validity: 'valid_correct' },
+    ];
+    assert.equal(hasCompleteMasteredEvidence(twoSuccesses, 'x', introAt, 0), false);
+
+    // 3 successes across 2 distinct sessions and 2 calendar days -> mastered
+    const fullMastery: MasteryEvidence[] = [
+      ...twoSuccesses,
+      { itemId: 'x', modality: 'reading', correct: true, at: day2 + 1000, sessionId: 's2', validity: 'valid_correct' },
+    ];
+    assert.equal(hasCompleteMasteredEvidence(fullMastery, 'x', introAt, 0), true);
+  });
+
+  it('requires successful retrieval evidence from distinct sessions', () => {
+    const introAt = Date.UTC(2026, 0, 1);
+    const day1 = introAt + 49 * 3600000;
+    const day2 = introAt + 73 * 3600000;
+
+    // All successes from the SAME session ID ('single-sess') must NOT grant mastered
+    const singleSession: MasteryEvidence[] = [
+      { itemId: 'x', modality: 'reading', correct: true, at: day1, sessionId: 'single-sess', validity: 'valid_correct' },
+      { itemId: 'x', modality: 'writing', correct: true, at: day2, sessionId: 'single-sess', validity: 'valid_correct' },
+      { itemId: 'x', modality: 'reading', correct: true, at: day2 + 1000, sessionId: 'single-sess', validity: 'valid_correct' },
+    ];
+    assert.equal(hasCompleteMasteredEvidence(singleSession, 'x', introAt, 0), false);
+  });
+
+  it('properly restores an item after a historical lapse without permanent block', () => {
+    const introAt = Date.UTC(2026, 0, 1);
+    const epoch2Day1 = introAt + 49 * 3600000;
+    const epoch2Day2 = introAt + 98 * 3600000;
+
+    // Epoch 1 evidence (pre-lapse)
+    const preLapse: MasteryEvidence[] = [
+      { itemId: 'x', modality: 'reading', correct: true, at: introAt + 1000, sessionId: 'old-s1', evidenceEpoch: 1, validity: 'valid_correct' },
+      { itemId: 'x', modality: 'reading', correct: false, at: introAt + 2000, sessionId: 'old-s2', evidenceEpoch: 1, validity: 'valid_incorrect' },
+    ];
+
+    // In epoch 2, two successful recalls in separate sessions, >48h apart, different modalities, meeting complete mastered evidence
+    const postLapse: MasteryEvidence[] = [
+      { itemId: 'x', modality: 'reading', correct: true, at: epoch2Day1, sessionId: 'epoch2-s1', evidenceEpoch: 2, validity: 'valid_correct' },
+      { itemId: 'x', modality: 'writing', correct: true, at: epoch2Day2, sessionId: 'epoch2-s2', evidenceEpoch: 2, validity: 'valid_correct' },
+      { itemId: 'x', modality: 'writing', correct: true, at: epoch2Day2 + 1000, sessionId: 'epoch2-s2', evidenceEpoch: 2, validity: 'valid_correct' },
+    ];
+
+    const allEvidence = [...preLapse, ...postLapse];
+
+    // Historical lapse does not permanently block: evaluation in epoch 2 successfully restores to 'mastered'
+    const resMastered = evaluateRestoration(allEvidence, 'x', introAt, 2, 'mastered');
+    assert.equal(resMastered.status, 'mastered');
+    assert.equal(resMastered.restorationSuccessCount, 2);
+
+    // If previous peak was only proficient, it restores to 'proficient', not 'mastered'
+    const resProficient = evaluateRestoration(allEvidence, 'x', introAt, 2, 'proficient');
+    assert.equal(resProficient.status, 'proficient');
+    assert.equal(resProficient.restorationSuccessCount, 2);
+  });
+
+  it('isolates post-lapse evidence and ignores pre-lapse epoch evidence', () => {
+    const introAt = Date.UTC(2026, 0, 1);
+    const evidence: MasteryEvidence[] = [
+      // 10 successes in epoch 1
+      ...Array.from({ length: 10 }, (_, i) => ({
+        itemId: 'x',
+        modality: 'reading',
+        correct: true,
+        at: introAt + (50 + i) * 3600000,
+        sessionId: `ep1-${i}`,
+        evidenceEpoch: 1,
+        validity: 'valid_correct' as const,
+      })),
+      // Only 1 success in epoch 2
+      {
+        itemId: 'x',
+        modality: 'reading',
+        correct: true,
+        at: introAt + 120 * 3600000,
+        sessionId: 'ep2-s1',
+        evidenceEpoch: 2,
+        validity: 'valid_correct',
+      },
+    ];
+
+    // Epoch 2 has only 1 success, so restoration is insufficient
+    assert.equal(evaluateRestoration(evidence, 'x', introAt, 2, 'mastered').status, 'insufficient');
+  });
+
+  it('ignores duplicate, sensor_noise, suspected_farming, and invalid_exercise events in mastery', () => {
+    const introAt = Date.UTC(2026, 0, 1);
+    const day1 = introAt + 49 * 3600000;
+    const day2 = introAt + 73 * 3600000;
+
+    const pollutedEvidence: MasteryEvidence[] = [
+      { itemId: 'x', modality: 'reading', correct: true, at: day1, sessionId: 's1', validity: 'valid_correct' },
+      { itemId: 'x', modality: 'writing', correct: true, at: day2, sessionId: 's2', validity: 'valid_correct' },
+      // Invalid events attempting to masquerade as 3rd and 4th successes
+      { itemId: 'x', modality: 'reading', correct: true, at: day2 + 100, sessionId: 's2', validity: 'sensor_noise' },
+      { itemId: 'x', modality: 'reading', correct: true, at: day2 + 200, sessionId: 's2', validity: 'suspected_farming' },
+      { itemId: 'x', modality: 'reading', correct: true, at: day2 + 300, sessionId: 's2', validity: 'duplicate_event' },
+      { itemId: 'x', modality: 'reading', correct: true, at: day2 + 400, sessionId: 's2', validity: 'invalid_exercise' },
+    ];
+
+    // Still only 2 valid successes, so hasCompleteMasteredEvidence must be false
+    assert.equal(hasCompleteMasteredEvidence(pollutedEvidence, 'x', introAt, 0), false);
+  });
+
+  it('resets restoration success count on failed attempt then allows fresh successful restoration', () => {
+    const introAt = Date.UTC(2026, 0, 1);
+    const t1 = introAt + 49 * 3600000;
+    const tFail = introAt + 55 * 3600000;
+    const tFresh1 = introAt + 73 * 3600000;
+    const tFresh2 = introAt + 125 * 3600000;
+
+    const withInterveningFailure: MasteryEvidence[] = [
+      // 1. Initial success
+      { itemId: 'x', modality: 'reading', correct: true, at: t1, sessionId: 's1', evidenceEpoch: 2, validity: 'valid_correct' },
+      // 2. Intervening failure resets restoration count
+      { itemId: 'x', modality: 'reading', correct: false, at: tFail, sessionId: 's-fail', evidenceEpoch: 2, validity: 'valid_incorrect' },
+      // 3. First fresh recall success (with >=80% modality accuracy in reading)
+      { itemId: 'x', modality: 'reading', correct: true, at: tFresh1, sessionId: 's-fresh1', evidenceEpoch: 2, validity: 'valid_correct' },
+      { itemId: 'x', modality: 'reading', correct: true, at: tFresh1 + 100, sessionId: 's-fresh1', evidenceEpoch: 2, validity: 'valid_correct' },
+      { itemId: 'x', modality: 'reading', correct: true, at: tFresh1 + 200, sessionId: 's-fresh1', evidenceEpoch: 2, validity: 'valid_correct' },
+      { itemId: 'x', modality: 'reading', correct: true, at: tFresh1 + 300, sessionId: 's-fresh1', evidenceEpoch: 2, validity: 'valid_correct' },
+      // 4. Second fresh recall success (>48h after fresh1, different day, different modality)
+      { itemId: 'x', modality: 'writing', correct: true, at: tFresh2, sessionId: 's-fresh2', evidenceEpoch: 2, validity: 'valid_correct' },
+      { itemId: 'x', modality: 'writing', correct: true, at: tFresh2 + 1000, sessionId: 's-fresh2', evidenceEpoch: 2, validity: 'valid_correct' },
+    ];
+
+    // Restoration succeeds because the fresh streak satisfied the two-session distinct-modality requirement
+    const res = evaluateRestoration(withInterveningFailure, 'x', introAt, 2, 'mastered');
+    assert.equal(res.status, 'mastered');
+    assert.equal(res.restorationSuccessCount, 2);
+
+    // applyRestorationAttempt helper also resets on failure
+    assert.equal(applyRestorationAttempt(1, 'valid_incorrect'), 0);
+    assert.equal(applyRestorationAttempt(0, 'valid_correct'), 1);
+  });
+
+  it('requires restoration successes in separate sessions and modalities', () => {
+    const introAt = Date.UTC(2026, 0, 1);
+    const evidence: MasteryEvidence[] = [
+      { itemId: 'x', modality: 'reading', correct: true, at: introAt + 49 * 3600000, sessionId: 'one', evidenceEpoch: 2, validity: 'valid_correct' },
+      { itemId: 'x', modality: 'reading', correct: true, at: introAt + 97 * 3600000, sessionId: 'two', evidenceEpoch: 2, validity: 'valid_correct' },
+    ];
+    assert.equal(evaluateRestoration(evidence, 'x', introAt, 2, 'mastered').status, 'insufficient');
+  });
+
+  it('failed restoration attempts reset the restoration success count', () => {
+    assert.equal(applyRestorationAttempt(1, 'valid_incorrect'), 0);
+    assert.equal(applyRestorationAttempt(0, 'valid_correct'), 1);
   });
 
   it('creates distinct explicit sessions independently of elapsed time', () => {

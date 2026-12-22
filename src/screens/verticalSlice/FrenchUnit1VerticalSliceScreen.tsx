@@ -21,9 +21,11 @@ import QuestionCompanion from '../../personas/QuestionCompanion';
 import { useTheme } from '../../theme/ThemeContext';
 import { useMotion } from '../../animation/AnimationContext';
 import { useMascot } from '../../personas/MascotContext';
+import FrenchUnit1InstructionVisual, { FrenchUnit1VisualRef } from './FrenchUnit1InstructionVisual';
 import {
   FRENCH_UNIT1_ITEMS,
   hasCompleteMasteredEvidence,
+  evaluateRestoration,
   isProficient,
   MasteryEvidence,
   VerticalItem,
@@ -105,6 +107,7 @@ export default function FrenchUnit1VerticalSliceScreen({
   const [mastery, setMastery] = useState<Saved['mastery']>(savedProgress?.mastery ?? {});
   const [dueAt, setDueAt] = useState<Saved['dueAt']>(savedProgress?.dueAt ?? {});
   const [lapseFlags, setLapseFlags] = useState(savedProgress?.lapseFlags ?? 0);
+  const [evidenceEpoch] = useState(savedProgress?.evidenceEpoch ?? 1);
   const [introducedAt, setIntroducedAt] = useState<Saved['introducedAt']>(() => {
     return resolveIntroducedAt(
       savedProgress?.introducedAt,
@@ -218,7 +221,7 @@ export default function FrenchUnit1VerticalSliceScreen({
       ).map((item) => item.id),
       mastery: nextMastery,
       dueAt: nextDueAt,
-      evidenceEpoch: savedProgress?.evidenceEpoch ?? 1,
+      evidenceEpoch,
       introducedAt: nextIntroducedAt,
       evidence: nextEvidence,
       lapseFlags: nextLapseFlags,
@@ -397,7 +400,7 @@ export default function FrenchUnit1VerticalSliceScreen({
     const validity: MasteryEvidence['validity'] = ok ? 'valid_correct' : 'valid_incorrect';
     const nextEvidence = [
       ...evidence,
-      { itemId: exercise.item.id, modality, correct: ok, at: now, sessionId, validity },
+      { itemId: exercise.item.id, modality, correct: ok, at: now, sessionId, evidenceEpoch, validity },
     ];
     const nextMastery = { ...mastery };
     const nextDueAt = { ...dueAt };
@@ -427,9 +430,24 @@ export default function FrenchUnit1VerticalSliceScreen({
         exercise.item.id,
         introducedAt[exercise.item.id] ?? null,
         lapseFlags,
+        evidenceEpoch,
       )
     ) {
       nextMastery[exercise.item.id] = 'mastered';
+    } else if (lapseFlags !== 0) {
+      const previousPeak = mastery[exercise.item.id] === 'mastered' ? 'mastered' : 'proficient';
+      const restoration = evaluateRestoration(
+        nextEvidence,
+        exercise.item.id,
+        introducedAt[exercise.item.id] ?? null,
+        evidenceEpoch,
+        previousPeak,
+      );
+      if (restoration.status === 'mastered') {
+        nextMastery[exercise.item.id] = 'mastered';
+      } else if (restoration.status === 'proficient') {
+        nextMastery[exercise.item.id] = 'proficient';
+      }
     }
     setEvidence(nextEvidence);
     setMastery(nextMastery);
@@ -661,12 +679,11 @@ export default function FrenchUnit1VerticalSliceScreen({
                     <Text style={styles.frenchLabel}>FRANÇAIS</Text>
                   </View>
 
-                  <View style={styles.sceneBadge}>
-                    <Text style={styles.sceneBadgeIcon}>{badge.icon}</Text>
-                    <Text style={[styles.sceneBadgeText, rtl.textStyle]}>
-                      {instruction(badge.labelEn, badge.labelAr)}
-                    </Text>
-                  </View>
+                  <FrenchUnit1InstructionVisual
+                    visualRef={item.visualRef as FrenchUnit1VisualRef}
+                    learnerMode={learnerMode}
+                    label={instruction(badge.labelEn, badge.labelAr)}
+                  />
 
                   <Text style={styles.targetPhrase}>{item.target}</Text>
                   <Text style={[styles.targetMeaning, rtl.textStyle]}>
@@ -829,6 +846,20 @@ export default function FrenchUnit1VerticalSliceScreen({
                 )}
               </Text>
             </View>
+
+            {learnerMode === 'adult_pro' && (
+              <View style={styles.adultRegisterCard}>
+                <Text style={styles.adultRegisterHeader}>
+                  {instruction('Linguistic Register & Formality Note', 'ملاحظة المستوى اللغوي والرسمية')}
+                </Text>
+                <Text style={[styles.body, rtl.textStyle]}>
+                  {instruction(
+                    'In France, using «vous» (S’il vous plaît) is mandatory with service staff, strangers, and professional contacts. «Tu» is strictly reserved for family, children, and peers with mutual consent.',
+                    'في فرنسا، يُعد استخدام صيغة الجمع للتأدب «vous» (S’il vous plaît) إلزاميًا مع العاملين في المتاجر والغرباء والزملاء. وتقتصر صيغة «tu» على العائلة والأطفال والأصدقاء المقربين.',
+                  )}
+                </Text>
+              </View>
+            )}
 
             <View style={styles.bottom}>
               <Pressable
@@ -1081,18 +1112,17 @@ export default function FrenchUnit1VerticalSliceScreen({
             <Text style={styles.modalityBadgeText}>{modalityLabel}</Text>
           </View>
 
-          {/* Contextual Visual Scene Badge */}
+          {/* Contextual Visual Instructional Scene */}
           {exercise.kind !== 'scenario' && (
-            <View style={styles.exerciseSceneBadge}>
-              <Text style={styles.exerciseSceneBadgeIcon}>
-                {getVisualBadge(exercise.item.visualRef).icon}
-              </Text>
-              <Text style={[styles.exerciseSceneBadgeText, rtl.textStyle]}>
-                {instruction(
+            <View style={styles.retrievalVisualContainer}>
+              <FrenchUnit1InstructionVisual
+                visualRef={exercise.item.visualRef as FrenchUnit1VisualRef}
+                learnerMode={learnerMode}
+                label={instruction(
                   getVisualBadge(exercise.item.visualRef).labelEn,
                   getVisualBadge(exercise.item.visualRef).labelAr,
                 )}
-              </Text>
+              />
             </View>
           )}
 
@@ -2177,6 +2207,25 @@ const createStyles = (palette: any) => {
     color: C.ink,
     fontSize: 11,
     fontWeight: '700',
+  },
+  retrievalVisualContainer: {
+    width: '100%',
+    marginBottom: 12,
+  },
+  adultRegisterCard: {
+    backgroundColor: C.white,
+    borderRadius: 18,
+    padding: 16,
+    borderWidth: 1.5,
+    borderColor: C.goldBorder,
+    marginBottom: 14,
+  },
+  adultRegisterHeader: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: C.goldText,
+    marginBottom: 6,
+    letterSpacing: 0.5,
   },
   exerciseSceneBadge: {
     flexDirection: 'row',

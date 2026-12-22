@@ -220,7 +220,7 @@ export interface Progress {
     dueAt: Record<string, number>;
     evidenceEpoch: number;
     introducedAt: Record<string, number | null>;
-    evidence: Array<{ itemId: string; modality: string; correct: boolean; at: number; sessionId: string; validity: 'valid_correct' | 'valid_incorrect' | 'invalid_exercise' | 'sensor_noise' | 'suspected_farming' | 'duplicate_event' }>;
+    evidence: Array<{ itemId: string; modality: string; correct: boolean; at: number; sessionId: string; evidenceEpoch?: number; validity: 'valid_correct' | 'valid_incorrect' | 'invalid_exercise' | 'sensor_noise' | 'suspected_farming' | 'duplicate_event' }>;
     lapseFlags: number;
     updatedAt: number;
   };
