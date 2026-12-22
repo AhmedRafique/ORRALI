@@ -40,6 +40,10 @@ import {
   FRENCH_UNIT1_NOTICING,
   FRENCH_UNIT1_SCENARIO,
   FRENCH_UNIT1_SCENARIO_STEPS,
+  FRENCH_UNIT1_CAFE_VOCABULARY,
+  clearItemLapse,
+  recordItemLapse,
+  deduplicateEvidence,
   getVisualBadge,
   buildFrenchUnit1Exercises,
 } from '../../verticalSlice/frenchUnit1';
@@ -108,6 +112,12 @@ export default function FrenchUnit1VerticalSliceScreen({
   const [dueAt, setDueAt] = useState<Saved['dueAt']>(savedProgress?.dueAt ?? {});
   const [lapseFlags, setLapseFlags] = useState(savedProgress?.lapseFlags ?? 0);
   const [evidenceEpoch] = useState(savedProgress?.evidenceEpoch ?? 1);
+  const [itemLapseFlags, setItemLapseFlags] = useState<Record<string, number>>(
+    savedProgress?.itemLapseFlags ?? (savedProgress?.lapseFlags ? { 'fr-vs-1': savedProgress.lapseFlags } : {}),
+  );
+  const [itemEvidenceEpoch, setItemEvidenceEpoch] = useState<Record<string, number>>(
+    savedProgress?.itemEvidenceEpoch ?? {},
+  );
   const [introducedAt, setIntroducedAt] = useState<Saved['introducedAt']>(() => {
     return resolveIntroducedAt(
       savedProgress?.introducedAt,
@@ -208,6 +218,8 @@ export default function FrenchUnit1VerticalSliceScreen({
     nextFeedback: { ok: boolean; expected: string } | null = feedback,
     nextIntroducedAt = introducedAt,
     nextSessionStatus: Saved['sessionStatus'] = 'active',
+    nextItemLapseFlags = itemLapseFlags,
+    nextItemEvidenceEpoch = itemEvidenceEpoch,
   ) => {
     const saved = await onSave({
       revision: 1,
@@ -224,7 +236,9 @@ export default function FrenchUnit1VerticalSliceScreen({
       evidenceEpoch,
       introducedAt: nextIntroducedAt,
       evidence: nextEvidence,
-      lapseFlags: nextLapseFlags,
+      lapseFlags: Math.max(nextLapseFlags, ...Object.values(nextItemLapseFlags), 0),
+      itemLapseFlags: nextItemLapseFlags,
+      itemEvidenceEpoch: nextItemEvidenceEpoch,
       updatedAt: Date.now(),
     });
     setSaveFailed(!saved);
@@ -373,37 +387,54 @@ export default function FrenchUnit1VerticalSliceScreen({
           ? 'writing'
           : 'reading';
     const now = Date.now();
-    await recordLearningEvent(
-      createLearningEvent({
-        sessionId,
-        eventValidity: ok ? 'valid_correct' : 'valid_incorrect',
-        languageId: 'fr',
-        activityId: 'lesson',
-        objectiveIds: [
-          `item:${exercise.item.id}`,
-          `skill:${modality}`,
-          'level:A1',
-          'unit:fr-beginner-unit1',
-        ],
-        result: ok ? 'correct' : 'incorrect',
-        difficulty: 'A1',
-        payload: {
-          verticalSlice: true,
-          itemId: exercise.item.id,
-          modality,
-          userResponse: response,
-        },
-        createdAt: now,
-      }),
-    );
+    const event = createLearningEvent({
+      sessionId,
+      eventValidity: ok ? 'valid_correct' : 'valid_incorrect',
+      languageId: 'fr',
+      activityId: 'lesson',
+      objectiveIds: [
+        `item:${exercise.item.id}`,
+        `skill:${modality}`,
+        'level:A1',
+        'unit:fr-beginner-unit1',
+      ],
+      result: ok ? 'correct' : 'incorrect',
+      difficulty: 'A1',
+      payload: {
+        verticalSlice: true,
+        itemId: exercise.item.id,
+        modality,
+        userResponse: response,
+      },
+      createdAt: now,
+    });
+    await recordLearningEvent(event);
 
+    const isDuplicate = evidence.some((attempt) => attempt.eventId && attempt.eventId === event.id);
+    const currentItemEpoch = itemEvidenceEpoch[exercise.item.id] ?? evidenceEpoch;
+    const currentItemLapse = itemLapseFlags[exercise.item.id] ?? 0;
     const validity: MasteryEvidence['validity'] = ok ? 'valid_correct' : 'valid_incorrect';
-    const nextEvidence = [
-      ...evidence,
-      { itemId: exercise.item.id, modality, correct: ok, at: now, sessionId, evidenceEpoch, validity },
-    ];
+
+    const nextEvidence: MasteryEvidence[] = isDuplicate
+      ? evidence
+      : [
+          ...evidence,
+          {
+            eventId: event.id,
+            itemId: exercise.item.id,
+            modality,
+            correct: ok,
+            at: now,
+            sessionId,
+            evidenceEpoch: currentItemEpoch,
+            validity,
+          },
+        ];
+
     const nextMastery = { ...mastery };
     const nextDueAt = { ...dueAt };
+    let nextItemLapseFlags = { ...itemLapseFlags };
+
     if (ok) {
       const itemEvidence = nextEvidence.filter((attempt) => attempt.itemId === exercise.item.id);
       nextMastery[exercise.item.id] = isProficient(
@@ -424,38 +455,55 @@ export default function FrenchUnit1VerticalSliceScreen({
     } else {
       nextDueAt[exercise.item.id] = now + 60 * 60 * 1000;
     }
+
     if (
       hasCompleteMasteredEvidence(
         nextEvidence,
         exercise.item.id,
         introducedAt[exercise.item.id] ?? null,
-        lapseFlags,
-        evidenceEpoch,
+        currentItemLapse,
+        currentItemEpoch,
       )
     ) {
       nextMastery[exercise.item.id] = 'mastered';
-    } else if (lapseFlags !== 0) {
+    } else if (currentItemLapse !== 0) {
       const previousPeak = mastery[exercise.item.id] === 'mastered' ? 'mastered' : 'proficient';
       const restoration = evaluateRestoration(
         nextEvidence,
         exercise.item.id,
         introducedAt[exercise.item.id] ?? null,
-        evidenceEpoch,
+        currentItemEpoch,
         previousPeak,
       );
       if (restoration.status === 'mastered') {
         nextMastery[exercise.item.id] = 'mastered';
+        nextItemLapseFlags = clearItemLapse(exercise.item.id, nextItemLapseFlags);
       } else if (restoration.status === 'proficient') {
         nextMastery[exercise.item.id] = 'proficient';
+        nextItemLapseFlags = clearItemLapse(exercise.item.id, nextItemLapseFlags);
       }
     }
+
     setEvidence(nextEvidence);
     setMastery(nextMastery);
     setDueAt(nextDueAt);
-    await persist('feedback', nextEvidence, nextMastery, nextDueAt, lapseFlags, exerciseIndex, {
-      ok,
-      expected,
-    });
+    setItemLapseFlags(nextItemLapseFlags);
+    await persist(
+      'feedback',
+      nextEvidence,
+      nextMastery,
+      nextDueAt,
+      Math.max(lapseFlags, ...Object.values(nextItemLapseFlags), 0),
+      exerciseIndex,
+      {
+        ok,
+        expected,
+      },
+      introducedAt,
+      'active',
+      nextItemLapseFlags,
+      itemEvidenceEpoch,
+    );
   };
 
   const continueExercise = () => {
@@ -819,6 +867,63 @@ export default function FrenchUnit1VerticalSliceScreen({
               </Text>
             </View>
 
+            {/* Café Target Vocabulary Context Card */}
+            <View style={styles.modelCard}>
+              <View style={styles.cardHeader}>
+                <View style={styles.itemNumberBadge}>
+                  <Text style={styles.itemNumberText}>★</Text>
+                </View>
+                <Text style={styles.frenchLabel}>VOCABULAIRE DU CAFÉ</Text>
+              </View>
+
+              <FrenchUnit1InstructionVisual
+                visualRef={FRENCH_UNIT1_CAFE_VOCABULARY.visualRef as FrenchUnit1VisualRef}
+                learnerMode={learnerMode}
+                label={instruction('A coffee at the counter', 'قهوة عند المنصة')}
+              />
+
+              <Text style={styles.targetPhrase}>{FRENCH_UNIT1_CAFE_VOCABULARY.target}</Text>
+              <Text style={[styles.targetMeaning, rtl.textStyle]}>
+                {instruction(FRENCH_UNIT1_CAFE_VOCABULARY.en, FRENCH_UNIT1_CAFE_VOCABULARY.ar)}
+              </Text>
+              <Text style={[styles.body, rtl.textStyle]}>
+                {instruction(
+                  FRENCH_UNIT1_CAFE_VOCABULARY.explanationEn,
+                  FRENCH_UNIT1_CAFE_VOCABULARY.explanationAr,
+                )}
+              </Text>
+              <Text style={[styles.targetMeaning, rtl.textStyle]}>
+                {instruction(
+                  `Pronunciation guide: ${FRENCH_UNIT1_CAFE_VOCABULARY.pronunciation}`,
+                  `إرشاد النطق: ${FRENCH_UNIT1_CAFE_VOCABULARY.pronunciation}`,
+                )}
+              </Text>
+
+              <View style={styles.audioRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={instruction('Play audio for Un café', 'تشغيل الصوت لـ Un café')}
+                  style={styles.playButton}
+                  onPress={() => {
+                    void triggerHaptic('light');
+                    void playPhraseAudio(
+                      {
+                        id: FRENCH_UNIT1_CAFE_VOCABULARY.id,
+                        target: FRENCH_UNIT1_CAFE_VOCABULARY.target,
+                        en: FRENCH_UNIT1_CAFE_VOCABULARY.en,
+                      } as any,
+                      'fr',
+                      undefined,
+                      false,
+                    );
+                  }}
+                >
+                  <Text style={styles.playIcon}>▶</Text>
+                  <Text style={styles.playText}>{instruction('Listen', 'استمع')}</Text>
+                </Pressable>
+              </View>
+            </View>
+
             <View style={styles.modelCard}>
               <Text style={styles.chapter}>
                 {instruction('Café scenario', 'سيناريو المقهى')}
@@ -854,8 +959,8 @@ export default function FrenchUnit1VerticalSliceScreen({
                 </Text>
                 <Text style={[styles.body, rtl.textStyle]}>
                   {instruction(
-                    'In France, using «vous» (S’il vous plaît) is mandatory with service staff, strangers, and professional contacts. «Tu» is strictly reserved for family, children, and peers with mutual consent.',
-                    'في فرنسا، يُعد استخدام صيغة الجمع للتأدب «vous» (S’il vous plaît) إلزاميًا مع العاملين في المتاجر والغرباء والزملاء. وتقتصر صيغة «tu» على العائلة والأطفال والأصدقاء المقربين.',
+                    '«Vous» is the safe, respectful polite form to use with strangers, service staff, and in formal situations. «Tu» is naturally used with friends, family, and peers once an informal relationship is established.',
+                    'تُعد «vous» الصيغة المهذبة والآمنة للاستخدام مع الغرباء وموظفي الخدمة وفي المواقف الرسمية. أما «tu» فتُستخدم بصورة طبيعية مع الأصدقاء والعائلة والزملاء عند وجود علاقة غير رسمية معتادة.',
                   )}
                 </Text>
               </View>

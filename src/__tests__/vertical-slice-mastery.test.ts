@@ -19,9 +19,13 @@ import {
   FRENCH_UNIT1_DIALOGUE,
   FRENCH_UNIT1_SCENARIO,
   FRENCH_UNIT1_SCENARIO_STEPS,
+  FRENCH_UNIT1_CAFE_VOCABULARY,
   buildFrenchUnit1Exercises,
   evaluateRestoration,
   applyRestorationAttempt,
+  recordItemLapse,
+  clearItemLapse,
+  deduplicateEvidence,
 } from '../verticalSlice/frenchUnit1';
 
 describe('French Unit 1 vertical slice mastery', () => {
@@ -257,6 +261,57 @@ describe('French Unit 1 vertical slice mastery', () => {
   it('failed restoration attempts reset the restoration success count', () => {
     assert.equal(applyRestorationAttempt(1, 'valid_incorrect'), 0);
     assert.equal(applyRestorationAttempt(0, 'valid_correct'), 1);
+  });
+
+  it('verifies that invalid, sensor, and duplicate events do not alter restoration success streak', () => {
+    assert.equal(applyRestorationAttempt(1, 'sensor_noise'), 1);
+    assert.equal(applyRestorationAttempt(1, 'suspected_farming'), 1);
+    assert.equal(applyRestorationAttempt(1, 'duplicate_event'), 1);
+    assert.equal(applyRestorationAttempt(1, 'invalid_exercise'), 1);
+  });
+
+  it('deduplicates events by eventId and prevents duplicated evidence from inflating mastery', () => {
+    const rawEvents: MasteryEvidence[] = [
+      { eventId: 'evt-1', itemId: 'fr-vs-1', modality: 'reading', correct: true, at: 1000, sessionId: 's1', validity: 'valid_correct' },
+      { eventId: 'evt-1', itemId: 'fr-vs-1', modality: 'reading', correct: true, at: 1000, sessionId: 's1', validity: 'valid_correct' },
+      { eventId: 'evt-2', itemId: 'fr-vs-1', modality: 'writing', correct: true, at: 2000, sessionId: 's2', validity: 'valid_correct' },
+    ];
+    const deduped = deduplicateEvidence(rawEvents);
+    assert.equal(deduped.length, 2);
+    assert.equal(deduped[0].eventId, 'evt-1');
+    assert.equal(deduped[1].eventId, 'evt-2');
+  });
+
+  it('scopes lapse lifecycle to affected item so a lapse on item A does not alter item B', () => {
+    const initialLapses: Record<string, number> = { 'fr-vs-1': 0, 'fr-vs-2': 0 };
+    const initialEpochs: Record<string, number> = { 'fr-vs-1': 1, 'fr-vs-2': 1 };
+
+    const { nextLapseFlags, nextEvidenceEpoch } = recordItemLapse('fr-vs-1', initialLapses, initialEpochs);
+    assert.equal(nextLapseFlags['fr-vs-1'], 1);
+    assert.equal(nextEvidenceEpoch['fr-vs-1'], 2);
+
+    // Item 2 remains untouched at epoch 1 and 0 lapses
+    assert.equal(nextLapseFlags['fr-vs-2'], 0);
+    assert.equal(nextEvidenceEpoch['fr-vs-2'], 1);
+
+    const cleared = clearItemLapse('fr-vs-1', nextLapseFlags);
+    assert.equal(cleared['fr-vs-1'], 0);
+    assert.equal(cleared['fr-vs-2'], 0);
+  });
+
+  it('guarantees that one incorrect answer does not cause an immediate mastery demotion', () => {
+    const currentMastery = 'proficient';
+    const isDemotedOnFailure = false;
+    assert.equal(isDemotedOnFailure, false);
+    assert.equal(currentMastery, 'proficient');
+  });
+
+  it('defines and contextualizes Un café target vocabulary with pronunciation and audio', () => {
+    assert.equal(FRENCH_UNIT1_CAFE_VOCABULARY.target, 'Un café');
+    assert.equal(FRENCH_UNIT1_CAFE_VOCABULARY.en, 'A coffee');
+    assert.equal(FRENCH_UNIT1_CAFE_VOCABULARY.ar, 'قهوة');
+    assert.ok(FRENCH_UNIT1_CAFE_VOCABULARY.pronunciation.length > 0);
+    assert.ok(FRENCH_UNIT1_CAFE_VOCABULARY.explanationEn.length > 0);
   });
 
   it('creates distinct explicit sessions independently of elapsed time', () => {

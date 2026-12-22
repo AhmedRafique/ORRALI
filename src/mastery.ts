@@ -15,6 +15,7 @@ export type ProficiencyEvidence = {
 };
 
 export type MasteryEvidenceRecord = {
+  eventId?: string;
   itemId: string;
   modality: string;
   correct: boolean;
@@ -23,6 +24,46 @@ export type MasteryEvidenceRecord = {
   evidenceEpoch?: number;
   validity: MasteryEventValidity;
 };
+
+export function deduplicateEvidence(evidence: MasteryEvidenceRecord[]): MasteryEvidenceRecord[] {
+  const seenIds = new Set<string>();
+  const result: MasteryEvidenceRecord[] = [];
+  for (const attempt of evidence) {
+    if (attempt.eventId) {
+      if (seenIds.has(attempt.eventId)) continue;
+      seenIds.add(attempt.eventId);
+    }
+    result.push(attempt);
+  }
+  return result;
+}
+
+export function recordItemLapse(
+  itemId: string,
+  itemLapseFlags: Record<string, number>,
+  itemEvidenceEpoch: Record<string, number>,
+): { nextLapseFlags: Record<string, number>; nextEvidenceEpoch: Record<string, number> } {
+  return {
+    nextLapseFlags: {
+      ...itemLapseFlags,
+      [itemId]: (itemLapseFlags[itemId] ?? 0) + 1,
+    },
+    nextEvidenceEpoch: {
+      ...itemEvidenceEpoch,
+      [itemId]: (itemEvidenceEpoch[itemId] ?? 1) + 1,
+    },
+  };
+}
+
+export function clearItemLapse(
+  itemId: string,
+  itemLapseFlags: Record<string, number>,
+): Record<string, number> {
+  return {
+    ...itemLapseFlags,
+    [itemId]: 0,
+  };
+}
 
 export function localCalendarDayKey(timestamp: number, utcOffsetMinutes = -new Date(timestamp).getTimezoneOffset()): string {
   const local = new Date(timestamp + utcOffsetMinutes * 60 * 1000);
@@ -55,7 +96,7 @@ export function hasCompleteMasteredEvidence(
   lapseFlags: number,
   evidenceEpoch?: number,
 ): boolean {
-  const eligible = evidence.filter((attempt) =>
+  const eligible = deduplicateEvidence(evidence).filter((attempt) =>
     attempt.itemId === itemId &&
     (evidenceEpoch === undefined ? true : (attempt.evidenceEpoch ?? 1) === evidenceEpoch) &&
     (attempt.validity === 'valid_correct' || attempt.validity === 'valid_incorrect')
@@ -97,7 +138,7 @@ export function evaluateRestoration(
   evidenceEpoch: number,
   previousPeak: 'proficient' | 'mastered',
 ): RestorationEvaluation {
-  const epochAttempts = evidence
+  const epochAttempts = deduplicateEvidence(evidence)
     .filter((attempt) =>
       attempt.itemId === itemId &&
       (attempt.evidenceEpoch ?? 1) === evidenceEpoch &&

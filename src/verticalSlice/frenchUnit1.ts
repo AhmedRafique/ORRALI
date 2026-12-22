@@ -6,7 +6,16 @@ import {
   localCalendarDayKey as centralLocalCalendarDayKey,
   MasteryEvidenceRecord,
   RestorationEvaluation,
+  deduplicateEvidence,
+  recordItemLapse,
+  clearItemLapse,
 } from '../mastery';
+
+export {
+  deduplicateEvidence,
+  recordItemLapse,
+  clearItemLapse,
+};
 
 export type VerticalItem = {
   id: string;
@@ -33,6 +42,8 @@ export function getVisualBadge(visualRef: string): { icon: string; labelEn: stri
       return { icon: '👋 🚶', labelEn: 'Departing & Saying Farewell', labelAr: 'المغادرة وتوديع الآخرين' };
     case 'two-speakers':
       return { icon: '💬 👥', labelEn: 'Conversational Check-in', labelAr: 'تبادل السؤال والاطمئنان' };
+    case 'cafe-scene':
+      return { icon: '☕ 🥐', labelEn: 'Café Counter & Order', labelAr: 'منصة المقهى والطلب' };
     default:
       return { icon: '🇫🇷 📖', labelEn: 'French Cultural Scene', labelAr: 'مشهد ثقافي فرنسي' };
   }
@@ -55,8 +66,8 @@ export const FRENCH_UNIT1_ITEMS: VerticalItem[] = [
     en: 'Good evening',
     ar: 'مساء الخير',
     pronunciation: 'bohn-swahr',
-    explanationEn: 'Use this in the evening, when arriving or leaving.',
-    explanationAr: 'تستخدمها مساءً عند الوصول أو المغادرة.',
+    explanationEn: 'A polite greeting used in the late afternoon and evening when meeting someone. For parting, use «Au revoir» or «Bonne soirée».',
+    explanationAr: 'تحية مهذبة تُستخدم في المساء عند لقاء شخص ما. وللوداع، تُستخدم «Au revoir» أو «Bonne soirée».',
     visualRef: 'evening-cafe',
   },
   {
@@ -101,21 +112,32 @@ export const FRENCH_UNIT1_ITEMS: VerticalItem[] = [
   },
 ];
 
+export const FRENCH_UNIT1_CAFE_VOCABULARY = {
+  id: 'fr-vs-cafe',
+  target: 'Un café',
+  en: 'A coffee',
+  ar: 'قهوة',
+  pronunciation: 'uhn kah-fay',
+  explanationEn: 'The core item ordered at a French café counter; combine with «S’il vous plaît» for a complete, polite request.',
+  explanationAr: 'الصنف الأساسي الذي يُطلب عند منصة المقهى الفرنسي؛ ادمجه مع «S’il vous plaît» لطلب مهذب وكامل.',
+  visualRef: 'cafe-scene',
+} as const;
+
 export const FRENCH_UNIT1_NOTICING = [
   {
     id: 'bonjour-bonsoir',
-    en: 'Bonjour is used around the day; Bonsoir usually starts in the evening.',
-    ar: 'تستخدم Bonjour خلال النهار؛ أما Bonsoir فتستخدم عادةً مساءً.',
+    en: 'Bonjour is the safe daytime greeting; Bonsoir is used in the evening when meeting people.',
+    ar: 'تُعد Bonjour التحية الآمنة نهارًا؛ بينما تُستخدم Bonsoir مساءً عند لقاء الأشخاص.',
   },
   {
     id: 'formal-you',
-    en: 'S’il vous plaît uses formal vous; use S’il te plaît with a close friend.',
-    ar: 'تستخدم S’il vous plaît الرسمية مع «vous»؛ أما S’il te plaît فتستخدم مع صديق مقرّب.',
+    en: '«S’il vous plaît» uses polite «vous» for respectful communication with strangers and staff. «S’il te plaît» is for friends and family.',
+    ar: 'تستخدم «S’il vous plaît» ضمير الاحترام «vous» للتواصل المهذب مع الغرباء والموظفين، بينما تستخدم «S’il te plaît» مع الأصدقاء والعائلة.',
   },
   {
     id: 'conversation',
-    en: 'A greeting and a follow-up question can start a short conversation.',
-    ar: 'يمكن للتحية والسؤال اللاحق أن يبدأا محادثة قصيرة.',
+    en: 'A greeting and a follow-up question can start a natural, friendly conversation.',
+    ar: 'يمكن للتحية والسؤال اللاحق أن يطلقا محادثة ودية وطبيعية.',
   },
 ] as const;
 
@@ -272,15 +294,7 @@ export function isProficient(evidence: ProficientEvidence[], itemId: string): bo
   return isProficientEvidence(evidence, itemId);
 }
 
-export type MasteryEvidence = {
-  itemId: string;
-  modality: string;
-  correct: boolean;
-  at: number;
-  sessionId: string;
-  evidenceEpoch?: number;
-  validity: 'valid_correct' | 'valid_incorrect' | 'invalid_exercise' | 'sensor_noise' | 'suspected_farming' | 'duplicate_event';
-};
+export type MasteryEvidence = MasteryEvidenceRecord;
 
 export function hasCompleteMasteredEvidence(
   evidence: MasteryEvidence[],

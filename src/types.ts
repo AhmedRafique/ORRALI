@@ -209,20 +209,37 @@ export interface Progress {
   instructionLanguage?: 'en' | 'ar';
   completedMissions?: Record<string, number>;
   verticalSliceFrenchUnit1?: {
-    revision: 1;
+  revision: 1;
+  sessionId: string;
+  phase: 'intro' | 'model' | 'retrieval' | 'feedback' | 'complete';
+  sessionStatus: 'active' | 'completed' | 'terminated';
+  exerciseIndex: number;
+  feedback: { ok: boolean; expected: string } | null;
+  completedItemIds: string[];
+  mastery: Record<string, 'introduced' | 'practicing' | 'developing' | 'proficient' | 'mastered'>;
+  dueAt: Record<string, number>;
+  evidenceEpoch: number;
+  introducedAt: Record<string, number | null>;
+  evidence: Array<{
+    eventId?: string;
+    itemId: string;
+    modality: string;
+    correct: boolean;
+    at: number;
     sessionId: string;
-    phase: 'intro' | 'model' | 'retrieval' | 'feedback' | 'complete';
-    sessionStatus: 'active' | 'completed' | 'terminated';
-    exerciseIndex: number;
-    feedback: { ok: boolean; expected: string } | null;
-    completedItemIds: string[];
-    mastery: Record<string, 'introduced' | 'practicing' | 'developing' | 'proficient' | 'mastered'>;
-    dueAt: Record<string, number>;
-    evidenceEpoch: number;
-    introducedAt: Record<string, number | null>;
-    evidence: Array<{ itemId: string; modality: string; correct: boolean; at: number; sessionId: string; evidenceEpoch?: number; validity: 'valid_correct' | 'valid_incorrect' | 'invalid_exercise' | 'sensor_noise' | 'suspected_farming' | 'duplicate_event' }>;
-    lapseFlags: number;
-    updatedAt: number;
+    evidenceEpoch?: number;
+    validity:
+      | 'valid_correct'
+      | 'valid_incorrect'
+      | 'invalid_exercise'
+      | 'sensor_noise'
+      | 'suspected_farming'
+      | 'duplicate_event';
+  }>;
+  lapseFlags: number;
+  itemLapseFlags?: Record<string, number>;
+  itemEvidenceEpoch?: Record<string, number>;
+  updatedAt: number;
   };
 }
 
