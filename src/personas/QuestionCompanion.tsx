@@ -18,6 +18,8 @@ import IllustratedCharacter from './IllustratedCharacter';
 import { resolveDynamicFeedback } from './dynamicFeedback';
 import { invokeLessonCharacterPhrase } from './lessonCharacterInteraction';
 import { useMotion } from '../animation/AnimationContext';
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
 
 interface Props {
   courseCode: LangCode;
@@ -44,6 +46,9 @@ export default function QuestionCompanion({
   preferredMascotId,
   reducedMotion,
 }: Props) {
+  const { palette } = useTheme();
+  const s = useMemo(() => createStyles(palette), [palette]);
+
   const motion = useMotion();
   const isReduced = reducedMotion ?? motion?.reducedMotion ?? false;
 
@@ -356,7 +361,9 @@ export default function QuestionCompanion({
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  return StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -380,7 +387,7 @@ const s = StyleSheet.create({
     height: 114,
     borderRadius: 24,
     borderWidth: 2,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: palette.card,
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
@@ -393,11 +400,11 @@ const s = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: palette.card,
     borderWidth: 1.5,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: palette.primary,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.15,
     shadowRadius: 2,
@@ -423,7 +430,7 @@ const s = StyleSheet.create({
     position: 'relative',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#EAE5EE',
+    borderColor: palette.border,
   },
   bubblePointer: {
     position: 'absolute',
@@ -432,11 +439,11 @@ const s = StyleSheet.create({
     marginTop: -7,
     width: 14,
     height: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: palette.card,
     transform: [{ rotate: '45deg' }],
     borderLeftWidth: 1,
     borderBottomWidth: 1,
-    borderColor: '#EAE5EE',
+    borderColor: palette.border,
   },
   bubbleHeader: {
     flexDirection: 'row',
@@ -450,7 +457,7 @@ const s = StyleSheet.create({
     gap: 6,
   },
   characterName: {
-    color: '#1B1536',
+    color: palette.textPrimary,
     fontSize: 14,
     fontWeight: '900',
     letterSpacing: 0.3,
@@ -469,18 +476,18 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: '#FAF7FF',
+    backgroundColor: isDark ? palette.elevatedSurface : '#FAF7FF',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#D4AF7C',
+    borderColor: palette.progressFill,
   },
   triviaIcon: {
     fontSize: 10,
   },
   triviaText: {
-    color: '#8A6A2E',
+    color: isDark ? '#ECC78B' : '#8A6A2E',
     fontSize: 10,
     fontWeight: '800',
   },
@@ -490,15 +497,16 @@ const s = StyleSheet.create({
     lineHeight: 18,
   },
   subText: {
-    color: '#827B8D',
+    color: palette.textSecondary,
     fontSize: 11,
     marginTop: 2,
     lineHeight: 15,
   },
   quipHint: {
-    color: '#D4AF7C',
+    color: palette.progressFill,
     fontSize: 9,
     fontStyle: 'italic',
     marginTop: 3,
   },
 });
+};

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState , useMemo } from 'react';
 import {
   Modal,
   Pressable,
@@ -17,23 +17,9 @@ import { playEmotionalSpeech } from '../audio/emotionalTts';
 import { playEarcon } from '../earcons';
 import { triggerHaptic } from '../sensory';
 import { Course } from '../types';
-
-const C = {
-  midnight: '#1B1536',
-  purple: '#30234D',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  white: '#FFFFFF',
-  green: '#638B70',
-  red: '#B75D61',
-  cardBg: '#2A1F45',
-  cardBgAlt: '#1F1735',
-  amber: '#E5A548',
-  cyan: '#58A6FF',
-  coral: '#E36209',
-};
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   visible: boolean;
@@ -48,6 +34,19 @@ export default function RapidRetortModal({
   onFinish,
   onClose,
 }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const s = useMemo(() => createStyles(palette), [palette]);
+  const C = useMemo(() => ({
+    ...palette,
+    cardBg: palette.isDark ? palette.surface : palette.card,
+    cardBgAlt: palette.isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  }), [palette]);
+
   const [deck, setDeck] = useState<RapidRetortScenario[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedText, setSelectedText] = useState<string | null>(null);
@@ -149,7 +148,7 @@ export default function RapidRetortModal({
     timerRatio > 0.5 ? C.green : timerRatio > 0.25 ? C.amber : C.red;
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType={reducedMotion ? 'none' : 'slide'} transparent>
       <View style={s.overlay}>
         <View style={s.container}>
           {/* Header */}
@@ -335,7 +334,19 @@ export default function RapidRetortModal({
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  const C = {
+    ...palette,
+    card: palette.card,
+    cardBg: isDark ? palette.surface : palette.card,
+    cardBgAlt: isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  };
+  return StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(27, 21, 54, 0.85)',
@@ -647,4 +658,5 @@ const s = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
   },
-});
+  });
+};

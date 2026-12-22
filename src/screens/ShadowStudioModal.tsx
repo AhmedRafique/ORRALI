@@ -7,20 +7,9 @@ import { playEarcon } from '../earcons';
 import { triggerHaptic } from '../sensory';
 import { Course, PronunciationResult } from '../types';
 import { buildShadowingDeck, evaluateShadowingAttempt } from '../shadowStudio';
-
-const C = {
-  midnight: '#1B1536',
-  purple: '#30234D',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  white: '#FFFFFF',
-  line: '#EAE5EE',
-  green: '#638B70',
-  red: '#B75D61',
-  cardBg: '#2A1F45',
-};
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   visible: boolean;
@@ -30,6 +19,19 @@ interface Props {
 }
 
 export default function ShadowStudioModal({ visible, course, onFinish, onClose }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const s = useMemo(() => createStyles(palette), [palette]);
+  const C = useMemo(() => ({
+    ...palette,
+    cardBg: palette.isDark ? palette.surface : palette.card,
+    cardBgAlt: palette.isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  }), [palette]);
+
   const deck = useMemo(() => buildShadowingDeck(course, 5), [course, visible]);
   const [index, setIndex] = useState(0);
   const [roundsPlayed, setRoundsPlayed] = useState(0);
@@ -152,7 +154,7 @@ export default function ShadowStudioModal({ visible, course, onFinish, onClose }
   const isFinished = roundsPlayed >= totalRounds;
 
   return (
-    <Modal transparent animationType="fade" visible={visible} onRequestClose={handleClose}>
+    <Modal transparent animationType={reducedMotion ? 'none' : 'fade'} visible={visible} onRequestClose={handleClose}>
       <View style={s.overlay}>
         <View style={s.card}>
           <View style={s.header}>
@@ -273,7 +275,19 @@ export default function ShadowStudioModal({ visible, course, onFinish, onClose }
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  const C = {
+    ...palette,
+    card: palette.card,
+    cardBg: isDark ? palette.surface : palette.card,
+    cardBgAlt: isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  };
+  return StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(27, 21, 54, 0.85)', justifyContent: 'center', alignItems: 'center', padding: 16 },
   card: { width: '100%', backgroundColor: C.white, borderRadius: 24, padding: 20, shadowColor: C.midnight, shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.22, shadowRadius: 20, elevation: 10 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
@@ -322,4 +336,5 @@ const s = StyleSheet.create({
   finishSub: { color: C.muted, fontSize: 13, fontWeight: '600', textAlign: 'center', lineHeight: 18, marginBottom: 20 },
   claimBtn: { backgroundColor: C.midnight, width: '100%', paddingVertical: 14, borderRadius: 16, alignItems: 'center' },
   claimBtnText: { color: C.white, fontSize: 14, fontWeight: '800' },
-});
+  });
+};

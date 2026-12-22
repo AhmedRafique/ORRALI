@@ -11,19 +11,9 @@ import { getWeeklyQuests, WeeklyQuest } from '../quests';
 import { triggerHaptic } from '../sensory';
 import { playEarcon } from '../earcons';
 import { Progress } from '../types';
-
-const C = {
-  midnight: '#1B1536',
-  purple: '#30234D',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  line: '#EAE5EE',
-  white: '#FFFFFF',
-  green: '#638B70',
-  lilac: '#EEE9F6',
-};
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   visible: boolean;
@@ -33,6 +23,19 @@ interface Props {
 }
 
 export default function LeaguesModal({ visible, progress, onClaimQuest, onClose }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const s = useMemo(() => createStyles(palette), [palette]);
+  const C = useMemo(() => ({
+    ...palette,
+    cardBg: palette.isDark ? palette.surface : palette.card,
+    cardBgAlt: palette.isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  }), [palette]);
+
   const [activeTab, setActiveTab] = useState<'leaderboard' | 'quests'>('leaderboard');
 
   const weekKey = useMemo(() => getLeagueWeekKey(), []);
@@ -52,7 +55,7 @@ export default function LeaguesModal({ visible, progress, onClaimQuest, onClose 
   if (!visible) return null;
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType={reducedMotion ? 'none' : 'fade'} onRequestClose={onClose}>
       <View style={s.overlay}>
         <View style={s.card}>
           {/* Header */}
@@ -197,7 +200,19 @@ export default function LeaguesModal({ visible, progress, onClaimQuest, onClose 
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  const C = {
+    ...palette,
+    card: palette.card,
+    cardBg: isDark ? palette.surface : palette.card,
+    cardBgAlt: isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  };
+  return StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(27, 21, 54, 0.65)',
@@ -456,4 +471,5 @@ const s = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800',
   },
-});
+  });
+};

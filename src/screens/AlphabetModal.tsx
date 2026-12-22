@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Modal,
   Pressable,
@@ -25,21 +25,9 @@ import {
   Level0QuizQuestion,
   QuizEvaluationResult,
 } from './level0/quizEngine';
-
-const C = {
-  midnight: '#1B1536',
-  purple: '#30234D',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  card: '#FFFFFF',
-  ink: '#211B32',
-  muted: '#827B8D',
-  line: '#EAE5EE',
-  white: '#FFFFFF',
-  lilac: '#EEE9F6',
-  green: '#638B70',
-  red: '#B75D61',
-};
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   visible: boolean;
@@ -58,6 +46,13 @@ export default function AlphabetModal({
   onClose,
   onCompleteLesson,
 }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const s = useMemo(function () {
+    return createStyles(palette);
+  }, [palette]);
+  const C = palette;
+
   const isAr = instructionLang === 'ar';
   const [tab, setTab] = useState<'alphabet' | 'numbers' | 'tens'>(initialTab);
   const [selectedLetter, setSelectedLetter] = useState<LetterRecord | null>(null);
@@ -138,7 +133,7 @@ export default function AlphabetModal({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} animationType={reducedMotion ? 'none' : 'slide'} onRequestClose={onClose}>
       <View style={s.root}>
         {/* Header */}
         <View style={s.header}>
@@ -486,7 +481,8 @@ export default function AlphabetModal({
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (C: ThemePalette) =>
+  StyleSheet.create({
   root: { flex: 1, backgroundColor: C.ivory },
   completionBox: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32 },
   completionBtn: {
@@ -520,7 +516,7 @@ const s = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#F0EBF5',
+    backgroundColor: C.elevatedSurface,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -538,7 +534,7 @@ const s = StyleSheet.create({
     flex: 1,
     paddingVertical: 8,
     borderRadius: 10,
-    backgroundColor: '#F4EEF8',
+    backgroundColor: C.elevatedSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },

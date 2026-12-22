@@ -1,21 +1,11 @@
-import { useState } from 'react';
+import { useState , useMemo } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { playPhraseAudio, stopAllAudio } from '../audio';
 import { askTutor } from '../companion/tutor';
 import { LangCode, TutorExplanation } from '../types';
-
-const C = {
-  midnight: '#1B1536',
-  purple: '#30234D',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  white: '#FFFFFF',
-  line: '#EAE5EE',
-  lilac: '#EEE9F6',
-  green: '#638B70',
-};
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   visible: boolean;
@@ -25,6 +15,19 @@ interface Props {
 }
 
 export default function TutorModal({ visible, courseCode, initialTopic, onClose }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const s = useMemo(() => createStyles(palette), [palette]);
+  const C = useMemo(() => ({
+    ...palette,
+    cardBg: palette.isDark ? palette.surface : palette.card,
+    cardBgAlt: palette.isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  }), [palette]);
+
   const [query, setQuery] = useState(initialTopic ?? '');
   const [answer, setAnswer] = useState<TutorExplanation>(() =>
     askTutor(initialTopic && initialTopic.length > 0 ? initialTopic : 'basics', courseCode)
@@ -68,7 +71,7 @@ export default function TutorModal({ visible, courseCode, initialTopic, onClose 
   };
 
   return (
-    <Modal transparent animationType="fade" visible={visible} onRequestClose={handleClose}>
+    <Modal transparent animationType={reducedMotion ? 'none' : 'fade'} visible={visible} onRequestClose={handleClose}>
       <View style={s.overlay}>
         <View style={s.card}>
           <View style={s.header}>
@@ -158,7 +161,19 @@ export default function TutorModal({ visible, courseCode, initialTopic, onClose 
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  const C = {
+    ...palette,
+    card: palette.card,
+    cardBg: isDark ? palette.surface : palette.card,
+    cardBgAlt: isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  };
+  return StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(27, 21, 54, 0.65)',
@@ -282,4 +297,5 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   doneBtnText: { color: C.white, fontWeight: '800', fontSize: 13 },
-});
+  });
+};

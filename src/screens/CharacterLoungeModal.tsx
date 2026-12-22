@@ -20,20 +20,9 @@ import { getPersonasByLanguage } from '../personas/roster';
 import VisualAvatar from '../personas/VisualAvatar';
 import { triggerHaptic } from '../sensory';
 import { CharacterPersona, LangCode, Progress } from '../types';
-
-const C = {
-  midnight: '#1B1536',
-  purple: '#30234D',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  white: '#FFFFFF',
-  green: '#638B70',
-  amber: '#E5A548',
-  cardBg: '#2A1F45',
-  cardBgAlt: '#1F1735',
-};
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   visible: boolean;
@@ -48,6 +37,19 @@ export default function CharacterLoungeModal({
   progress,
   onClose,
 }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const s = useMemo(() => createStyles(palette), [palette]);
+  const C = useMemo(() => ({
+    ...palette,
+    cardBg: palette.isDark ? palette.surface : palette.card,
+    cardBgAlt: palette.isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  }), [palette]);
+
   const [selectedLang, setSelectedLang] = useState<LangCode>(currentLang);
   const [selectedCharId, setSelectedCharId] = useState<string>('pierre');
 
@@ -85,7 +87,7 @@ export default function CharacterLoungeModal({
   if (!activePersona || !backstory) return null;
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType={reducedMotion ? 'none' : 'slide'} transparent>
       <View style={s.modalOverlay}>
         <View style={s.modalContainer}>
           {/* Header */}
@@ -249,7 +251,19 @@ export default function CharacterLoungeModal({
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  const C = {
+    ...palette,
+    card: palette.card,
+    cardBg: isDark ? palette.surface : palette.card,
+    cardBgAlt: isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  };
+  return StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(27, 21, 54, 0.88)',
@@ -523,4 +537,5 @@ const s = StyleSheet.create({
     fontStyle: 'italic',
     color: C.muted,
   },
-});
+  });
+};

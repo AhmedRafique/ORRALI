@@ -23,21 +23,9 @@ import {
   generateMatrixSentence,
 } from '../matrix/generator';
 import { getTemplatesByLanguage } from '../matrix/templates';
-
-const C = {
-  midnight: '#1B1536',
-  purple: '#30234D',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  white: '#FFFFFF',
-  green: '#638B70',
-  red: '#B75D61',
-  cardBg: '#2A1F45',
-  amber: '#E5A548',
-  blue: '#3A5A98',
-};
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   visible: boolean;
@@ -52,6 +40,19 @@ export default function MatrixDrillModal({
   onFinishDrill,
   onClose,
 }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const s = useMemo(() => createStyles(palette), [palette]);
+  const C = useMemo(() => ({
+    ...palette,
+    cardBg: palette.isDark ? palette.surface : palette.card,
+    cardBgAlt: palette.isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  }), [palette]);
+
   const templates = useMemo(
     () => getTemplatesByLanguage(course.code),
     [course.code]
@@ -129,7 +130,7 @@ export default function MatrixDrillModal({
   if (!activeTemplate || !liveSentence) return null;
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType={reducedMotion ? 'none' : 'slide'} transparent>
       <View style={s.modalOverlay}>
         <View style={s.modalContainer}>
           {/* Header */}
@@ -288,7 +289,19 @@ export default function MatrixDrillModal({
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  const C = {
+    ...palette,
+    card: palette.card,
+    cardBg: isDark ? palette.surface : palette.card,
+    cardBgAlt: isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  };
+  return StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(27, 21, 54, 0.88)',
@@ -548,4 +561,5 @@ const s = StyleSheet.create({
     fontSize: 14,
     fontWeight: '800',
   },
-});
+  });
+};

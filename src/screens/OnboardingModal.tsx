@@ -1,22 +1,11 @@
-import { useState } from 'react';
+import { useState , useMemo } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { triggerHaptic } from '../sensory';
 import { playEarcon } from '../earcons';
 import { Course, LangCode } from '../types';
-
-const C = {
-  midnight: '#1B1536',
-  purple: '#30234D',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  line: '#EAE5EE',
-  white: '#FFFFFF',
-  lilac: '#EEE9F6',
-  cardBg: '#FFFFFF',
-  goldBg: '#FBF7F0',
-};
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   visible: boolean;
@@ -26,6 +15,19 @@ interface Props {
 }
 
 export default function OnboardingModal({ visible, courses, onFinish, onSkip }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const s = useMemo(() => createStyles(palette), [palette]);
+  const C = useMemo(() => ({
+    ...palette,
+    cardBg: palette.isDark ? palette.surface : palette.card,
+    cardBgAlt: palette.isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  }), [palette]);
+
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedLang, setSelectedLang] = useState<LangCode>('fr');
   const [dailyGoal, setDailyGoal] = useState<number>(20);
@@ -58,7 +60,7 @@ export default function OnboardingModal({ visible, courses, onFinish, onSkip }: 
   };
 
   return (
-    <Modal visible={visible} animationType="fade" transparent={false}>
+    <Modal visible={visible} animationType={reducedMotion ? 'none' : 'fade'} transparent={false}>
       <View style={s.root}>
         {/* Top Header with Brand and Skippable Button */}
         <View style={s.header}>
@@ -267,7 +269,19 @@ export default function OnboardingModal({ visible, courses, onFinish, onSkip }: 
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  const C = {
+    ...palette,
+    card: palette.card,
+    cardBg: isDark ? palette.surface : palette.card,
+    cardBgAlt: isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  };
+  return StyleSheet.create({
   root: { flex: 1, backgroundColor: C.ivory, padding: 24, justifyContent: 'space-between' },
   header: { marginTop: 24, marginBottom: 16 },
   topNavRow: {
@@ -335,4 +349,5 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   ctaText: { color: C.white, fontSize: 16, fontWeight: '800' },
-});
+  });
+};

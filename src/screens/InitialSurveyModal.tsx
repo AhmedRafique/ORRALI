@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Modal,
   Pressable,
@@ -10,6 +10,9 @@ import {
 } from 'react-native';
 import { Course } from '../types';
 import { triggerHaptic } from '../sensory';
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   visible: boolean;
@@ -28,6 +31,12 @@ export default function InitialSurveyModal({
   instructionLang = 'en',
   onComplete,
 }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const s = useMemo(function () {
+    return createStyles(palette);
+  }, [palette]);
+
   const isAr = instructionLang === 'ar';
   const [step, setStep] = useState<1 | 2>(1);
   const [selectedAge, setSelectedAge] = useState<'kid' | 'teen' | 'adult'>('adult');
@@ -46,7 +55,7 @@ export default function InitialSurveyModal({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType={reducedMotion ? 'none' : 'slide'} transparent>
       <SafeAreaView style={s.overlay}>
         <View style={s.modalCard}>
           {/* Header Progress Tracker */}
@@ -301,150 +310,153 @@ export default function InitialSurveyModal({
   );
 }
 
-const s = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(27, 21, 54, 0.75)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16,
-  },
-  modalCard: {
-    backgroundColor: '#FAF8FC',
-    borderRadius: 24,
-    width: '100%',
-    maxWidth: 520,
-    maxHeight: '90%',
-    padding: 24,
-    borderWidth: 1.5,
-    borderColor: '#DFD1EF',
-    shadowColor: '#1B1536',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.2,
-    shadowRadius: 20,
-    elevation: 10,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  badgePill: {
-    backgroundColor: '#EBE2F5',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 8,
-    alignSelf: 'flex-start',
-    maxWidth: '80%',
-  },
-  badgePillText: {
-    color: '#3B2F57',
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 1,
-  },
-  flagIcon: { fontSize: 26 },
-  content: { paddingBottom: 16 },
-  title: {
-    color: '#1B1536',
-    fontSize: 24,
-    fontWeight: '900',
-    marginBottom: 6,
-  },
-  subtitle: {
-    color: '#5C5474',
-    fontSize: 13,
-    lineHeight: 18,
-    marginBottom: 20,
-  },
-  optionsList: { gap: 12 },
-  optionCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1.5,
-    borderColor: '#E8E1F0',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-  },
-  optionCardActive: {
-    borderColor: '#1B1536',
-    backgroundColor: '#FAF6FE',
-  },
-  optionIcon: { fontSize: 28 },
-  optionInfo: { flex: 1 },
-  optionTitle: {
-    color: '#1B1536',
-    fontSize: 15,
-    fontWeight: '800',
-    marginBottom: 2,
-  },
-  optionTitleActive: {
-    color: '#1B1536',
-  },
-  optionDesc: {
-    color: '#6F6782',
-    fontSize: 12,
-    lineHeight: 16,
-  },
-  radioCircle: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
-    borderColor: '#C2B8CF',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  radioCircleActive: {
-    borderColor: '#1B1536',
-  },
-  radioInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#1B1536',
-  },
-  footer: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 16,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: '#EBE2F5',
-  },
-  backBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderRadius: 14,
-    backgroundColor: '#EBE2F5',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  backBtnText: {
-    color: '#1B1536',
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  nextBtn: {
-    flex: 2,
-    paddingVertical: 14,
-    borderRadius: 14,
-    backgroundColor: '#E0A83B',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#1B1536',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  nextBtnText: {
-    color: '#1B1536',
-    fontSize: 14,
-    fontWeight: '900',
-    letterSpacing: 0.5,
-  },
-});
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  return StyleSheet.create({
+    overlay: {
+      flex: 1,
+      backgroundColor: palette.overlay,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 16,
+    },
+    modalCard: {
+      backgroundColor: palette.card,
+      borderRadius: 24,
+      width: '100%',
+      maxWidth: 520,
+      maxHeight: '90%',
+      padding: 24,
+      borderWidth: 1.5,
+      borderColor: palette.border,
+      shadowColor: palette.primary,
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.2,
+      shadowRadius: 20,
+      elevation: 10,
+    },
+    headerRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 16,
+    },
+    badgePill: {
+      backgroundColor: palette.elevatedSurface,
+      paddingHorizontal: 12,
+      paddingVertical: 5,
+      borderRadius: 8,
+      alignSelf: 'flex-start',
+      maxWidth: '80%',
+    },
+    badgePillText: {
+      color: palette.primary,
+      fontSize: 10,
+      fontWeight: '900',
+      letterSpacing: 1,
+    },
+    flagIcon: { fontSize: 26 },
+    content: { paddingBottom: 16 },
+    title: {
+      color: palette.textPrimary,
+      fontSize: 24,
+      fontWeight: '900',
+      marginBottom: 6,
+    },
+    subtitle: {
+      color: palette.textSecondary,
+      fontSize: 13,
+      lineHeight: 18,
+      marginBottom: 20,
+    },
+    optionsList: { gap: 12 },
+    optionCard: {
+      backgroundColor: palette.card,
+      borderRadius: 16,
+      padding: 16,
+      borderWidth: 1.5,
+      borderColor: palette.border,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 14,
+    },
+    optionCardActive: {
+      borderColor: palette.primary,
+      backgroundColor: isDark ? '#261F3D' : '#FAF6FE',
+    },
+    optionIcon: { fontSize: 28 },
+    optionInfo: { flex: 1 },
+    optionTitle: {
+      color: palette.textPrimary,
+      fontSize: 15,
+      fontWeight: '800',
+      marginBottom: 2,
+    },
+    optionTitleActive: {
+      color: palette.primary,
+    },
+    optionDesc: {
+      color: palette.textSecondary,
+      fontSize: 12,
+      lineHeight: 16,
+    },
+    radioCircle: {
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      borderWidth: 2,
+      borderColor: palette.border,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    radioCircleActive: {
+      borderColor: palette.primary,
+    },
+    radioInner: {
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      backgroundColor: palette.primary,
+    },
+    footer: {
+      flexDirection: 'row',
+      gap: 10,
+      marginTop: 16,
+      paddingTop: 16,
+      borderTopWidth: 1,
+      borderTopColor: palette.border,
+    },
+    backBtn: {
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+      borderRadius: 14,
+      backgroundColor: palette.elevatedSurface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    backBtnText: {
+      color: palette.textPrimary,
+      fontSize: 14,
+      fontWeight: '800',
+    },
+    nextBtn: {
+      flex: 2,
+      paddingVertical: 14,
+      borderRadius: 14,
+      backgroundColor: palette.progressFill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      shadowColor: palette.primary,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 2,
+    },
+    nextBtnText: {
+      color: isDark ? '#0D0A1B' : '#1B1536',
+      fontSize: 14,
+      fontWeight: '900',
+      letterSpacing: 0.5,
+    },
+  });
+};

@@ -1,23 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState , useMemo } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { evaluateConjugation, generateVerbChallenge, VerbChallenge } from '../verbs';
 import { triggerHaptic } from '../sensory';
 import { playEarcon } from '../earcons';
 import { Course } from '../types';
-
-const C = {
-  midnight: '#1B1536',
-  purple: '#30234D',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  white: '#FFFFFF',
-  line: '#EAE5EE',
-  green: '#638B70',
-  red: '#B75D61',
-  cardBg: '#2A1F45',
-};
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   visible: boolean;
@@ -27,6 +16,19 @@ interface Props {
 }
 
 export default function VerbGymModal({ visible, course, onFinish, onClose }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const s = useMemo(() => createStyles(palette), [palette]);
+  const C = useMemo(() => ({
+    ...palette,
+    cardBg: palette.isDark ? palette.surface : palette.card,
+    cardBgAlt: palette.isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  }), [palette]);
+
   const [challenge, setChallenge] = useState<VerbChallenge | null>(null);
   const [input, setInput] = useState('');
   const [feedback, setFeedback] = useState<{ isOk: boolean } | null>(null);
@@ -95,7 +97,7 @@ export default function VerbGymModal({ visible, course, onFinish, onClose }: Pro
   const isFinished = roundsPlayed >= totalRounds;
 
   return (
-    <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
+    <Modal transparent animationType={reducedMotion ? 'none' : 'fade'} visible={visible} onRequestClose={onClose}>
       <View style={s.overlay}>
         <View style={s.card}>
           {/* Header */}
@@ -222,7 +224,19 @@ export default function VerbGymModal({ visible, course, onFinish, onClose }: Pro
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  const C = {
+    ...palette,
+    card: palette.card,
+    cardBg: isDark ? palette.surface : palette.card,
+    cardBgAlt: isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  };
+  return StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(27, 21, 54, 0.85)',
@@ -425,4 +439,5 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   claimBtnText: { color: C.white, fontSize: 14, fontWeight: '800' },
-});
+  });
+};

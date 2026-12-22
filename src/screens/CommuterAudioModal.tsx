@@ -11,19 +11,9 @@ import {
 import { playEarcon } from '../earcons';
 import { triggerHaptic } from '../sensory';
 import { Course, Item } from '../types';
-
-const C = {
-  midnight: '#1B1536',
-  purple: '#30234D',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  white: '#FFFFFF',
-  line: '#EAE5EE',
-  green: '#638B70',
-  cardBg: '#2A1F45',
-};
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   visible: boolean;
@@ -40,6 +30,19 @@ export default function CommuterAudioModal({
   onFinish,
   onClose,
 }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const s = useMemo(() => createStyles(palette), [palette]);
+  const C = useMemo(() => ({
+    ...palette,
+    cardBg: palette.isDark ? palette.surface : palette.card,
+    cardBgAlt: palette.isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  }), [palette]);
+
   const queue = useMemo(() => buildCommuterQueue(items, 10), [items, visible]);
   const [index, setIndex] = useState(0);
   const [step, setStep] = useState<CommuterStep>('prompt_en');
@@ -184,7 +187,7 @@ export default function CommuterAudioModal({
   if (!visible) return null;
 
   return (
-    <Modal transparent animationType="fade" visible={visible} onRequestClose={handleClose}>
+    <Modal transparent animationType={reducedMotion ? 'none' : 'fade'} visible={visible} onRequestClose={handleClose}>
       <View style={s.overlay}>
         <View style={s.card}>
           {/* Header */}
@@ -295,7 +298,19 @@ export default function CommuterAudioModal({
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  const C = {
+    ...palette,
+    card: palette.card,
+    cardBg: isDark ? palette.surface : palette.card,
+    cardBgAlt: isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  };
+  return StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(27, 21, 54, 0.85)',
@@ -446,7 +461,7 @@ const s = StyleSheet.create({
     paddingVertical: 12,
   },
   hiddenPrompt: {
-    color: '#9C93A8',
+    color: C.muted,
     fontSize: 14,
     fontWeight: '700',
     fontStyle: 'italic',
@@ -523,4 +538,5 @@ const s = StyleSheet.create({
     fontSize: 14,
     fontWeight: '800',
   },
-});
+  });
+};

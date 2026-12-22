@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { CharacterPersona, PersonaEmotion } from '../types';
 import { derivePersonaReaction, getRelationshipTier } from './emotionEngine';
 import IllustratedCharacter from './IllustratedCharacter';
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
 
 interface Props {
   persona: CharacterPersona;
@@ -19,6 +21,9 @@ export default function VisualAvatar({
   showReactionPill = true,
   relationshipLevel = 0,
 }: Props) {
+  const { palette } = useTheme();
+  const s = useMemo(() => createStyles(palette), [palette]);
+
   const reaction = derivePersonaReaction({ persona });
   const tier = getRelationshipTier(relationshipLevel);
 
@@ -92,69 +97,72 @@ export default function VisualAvatar({
   );
 }
 
-const s = StyleSheet.create({
-  root: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  portraitRing: {
-    borderRadius: 999,
-    borderWidth: 2.5,
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 4,
-  },
-  moodBadge: {
-    position: 'absolute',
-    bottom: -2,
-    right: -2,
-    backgroundColor: '#1B1536',
-    borderRadius: 999,
-    borderWidth: 1.5,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  pillColumn: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginBottom: 2,
-  },
-  personaName: {
-    color: '#F8F6F1',
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  personaRole: {
-    color: '#827B8D',
-    fontSize: 11,
-  },
-  reactionPill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    borderLeftWidth: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 4,
-    alignSelf: 'flex-start',
-    marginTop: 2,
-  },
-  reactionText: {
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  tierText: {
-    color: '#D4AF7C',
-    fontSize: 10,
-    fontWeight: '700',
-    marginTop: 2,
-  },
-});
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  return StyleSheet.create({
+    root: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+    },
+    portraitRing: {
+      borderRadius: 999,
+      borderWidth: 2.5,
+      justifyContent: 'center',
+      alignItems: 'center',
+      position: 'relative',
+      shadowColor: palette.primary,
+      shadowOpacity: 0.25,
+      shadowOffset: { width: 0, height: 2 },
+      shadowRadius: 4,
+    },
+    moodBadge: {
+      position: 'absolute',
+      bottom: -2,
+      right: -2,
+      backgroundColor: isDark ? palette.surface : '#1B1536',
+      borderRadius: 999,
+      borderWidth: 1.5,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    pillColumn: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+    nameRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      marginBottom: 2,
+    },
+    personaName: {
+      color: palette.textPrimary,
+      fontSize: 14,
+      fontWeight: '800',
+    },
+    personaRole: {
+      color: palette.textSecondary,
+      fontSize: 11,
+    },
+    reactionPill: {
+      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.04)',
+      borderLeftWidth: 3,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 4,
+      alignSelf: 'flex-start',
+      marginTop: 2,
+    },
+    reactionText: {
+      fontSize: 11,
+      fontWeight: '600',
+    },
+    tierText: {
+      color: palette.progressFill,
+      fontSize: 10,
+      fontWeight: '700',
+      marginTop: 2,
+    },
+  });
+};

@@ -20,6 +20,8 @@ import {
 } from './environmentEngine';
 import { getCityBuildingsByLanguage } from './cityCatalog';
 import { getPersonaById } from '../personas/roster';
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
 
 interface Props {
   course: Course;
@@ -34,6 +36,9 @@ export default function WorldMapView({
   onSelectBuilding,
   onToggleViewMode,
 }: Props) {
+  const { palette } = useTheme();
+  const s = useMemo(() => createStyles(palette), [palette]);
+
   const [selectedBuilding, setSelectedBuilding] =
     useState<InteractiveMapBuilding | null>(null);
 
@@ -237,7 +242,9 @@ export default function WorldMapView({
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  return StyleSheet.create({
   root: {
     flex: 1,
   },
@@ -262,7 +269,7 @@ const s = StyleSheet.create({
     borderRadius: 6,
   },
   timeBadgeText: {
-    color: '#D4AF7C',
+    color: palette.progressFill,
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -272,7 +279,7 @@ const s = StyleSheet.create({
     paddingVertical: 3,
   },
   toggleViewText: {
-    color: '#D4AF7C',
+    color: palette.progressFill,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -282,7 +289,7 @@ const s = StyleSheet.create({
     marginBottom: 2,
   },
   cityTitle: {
-    color: '#F8F6F1',
+    color: palette.textPrimary,
     fontSize: 22,
     fontWeight: '900',
     marginBottom: 10,
@@ -293,11 +300,11 @@ const s = StyleSheet.create({
     marginBottom: 4,
   },
   progressLabel: {
-    color: '#827B8D',
+    color: palette.textSecondary,
     fontSize: 11,
   },
   progressPercent: {
-    color: '#D4AF7C',
+    color: palette.progressFill,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -320,7 +327,7 @@ const s = StyleSheet.create({
     paddingBottom: 40,
   },
   districtHeader: {
-    color: '#827B8D',
+    color: palette.textSecondary,
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 1,
@@ -364,18 +371,18 @@ const s = StyleSheet.create({
     borderRadius: 4,
   },
   levelPillText: {
-    color: '#D4AF7C',
+    color: palette.progressFill,
     fontSize: 10,
     fontWeight: '800',
   },
   buildingTitle: {
-    color: '#F8F6F1',
+    color: palette.textPrimary,
     fontSize: 13,
     fontWeight: '800',
     marginBottom: 3,
   },
   buildingSubtitle: {
-    color: '#827B8D',
+    color: palette.textSecondary,
     fontSize: 11,
     lineHeight: 15,
   },
@@ -388,7 +395,7 @@ const s = StyleSheet.create({
   personaChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#30234D',
+    backgroundColor: palette.secondary,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
@@ -398,7 +405,7 @@ const s = StyleSheet.create({
     fontSize: 12,
   },
   personaChipName: {
-    color: '#D4AF7C',
+    color: palette.progressFill,
     fontSize: 10,
     fontWeight: '700',
   },
@@ -409,16 +416,16 @@ const s = StyleSheet.create({
     paddingTop: 6,
   },
   lockedText: {
-    color: '#827B8D',
+    color: palette.textDisabled,
     fontSize: 10,
     fontStyle: 'italic',
   },
   inspectorCard: {
-    backgroundColor: '#2A1F45',
+    backgroundColor: isDark ? palette.surface : '#2A1F45',
     borderRadius: 14,
     padding: 16,
     borderWidth: 1.5,
-    borderColor: '#D4AF7C',
+    borderColor: palette.progressFill,
     marginTop: 16,
   },
   inspectorHeader: {
@@ -431,17 +438,17 @@ const s = StyleSheet.create({
     fontSize: 28,
   },
   inspectorTitle: {
-    color: '#F8F6F1',
+    color: palette.textPrimary,
     fontSize: 16,
     fontWeight: '800',
   },
   inspectorDomain: {
-    color: '#D4AF7C',
+    color: palette.progressFill,
     fontSize: 12,
     fontWeight: '600',
   },
   inspectorSub: {
-    color: '#827B8D',
+    color: palette.textSecondary,
     fontSize: 12,
     lineHeight: 17,
     marginBottom: 12,
@@ -452,7 +459,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   launchBtnText: {
-    color: '#1B1536',
+    color: isDark ? '#0D0A1B' : '#1B1536',
     fontSize: 14,
     fontWeight: '800',
   },
@@ -462,8 +469,9 @@ const s = StyleSheet.create({
     borderRadius: 8,
   },
   inspectorLockedText: {
-    color: '#827B8D',
+    color: palette.textSecondary,
     fontSize: 12,
     textAlign: 'center',
   },
 });
+};

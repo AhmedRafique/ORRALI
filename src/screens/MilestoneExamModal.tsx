@@ -4,20 +4,9 @@ import { playEarcon } from '../earcons';
 import { triggerHaptic } from '../sensory';
 import { buildMilestoneExamExercises, CEFRLevel, evaluateMilestoneExam, MILESTONE_DEFS } from '../milestones';
 import { Course } from '../types';
-
-const C = {
-  midnight: '#1B1536',
-  purple: '#30234D',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  white: '#FFFFFF',
-  line: '#EAE5EE',
-  green: '#638B70',
-  red: '#B75D61',
-  amber: '#E5A548',
-};
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   visible: boolean;
@@ -28,6 +17,19 @@ interface Props {
 }
 
 export default function MilestoneExamModal({ visible, course, level, onPass, onClose }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const s = useMemo(() => createStyles(palette), [palette]);
+  const C = useMemo(() => ({
+    ...palette,
+    cardBg: palette.isDark ? palette.surface : palette.card,
+    cardBgAlt: palette.isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  }), [palette]);
+
   const [index, setIndex] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [selectedOpt, setSelectedOpt] = useState<string | null>(null);
@@ -93,7 +95,7 @@ export default function MilestoneExamModal({ visible, course, level, onPass, onC
   };
 
   return (
-    <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
+    <Modal transparent animationType={reducedMotion ? 'none' : 'fade'} visible={visible} onRequestClose={onClose}>
       <View style={s.overlay}>
         <View style={s.card}>
           <View style={s.header}>
@@ -192,7 +194,19 @@ export default function MilestoneExamModal({ visible, course, level, onPass, onC
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  const C = {
+    ...palette,
+    card: palette.card,
+    cardBg: isDark ? palette.surface : palette.card,
+    cardBgAlt: isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  };
+  return StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(27, 21, 54, 0.75)',
@@ -318,4 +332,5 @@ const s = StyleSheet.create({
   failedIcon: { fontSize: 44, marginBottom: 8 },
   failedTitle: { color: C.midnight, fontSize: 20, fontWeight: '800' },
   failedSub: { color: C.muted, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 6, marginBottom: 18 },
-});
+  });
+};

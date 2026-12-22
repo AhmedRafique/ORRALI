@@ -1,21 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState , useMemo } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { buildRemedialWorkout, diagnoseMistakes } from '../companion/clinic';
 import { getItemAttemptStatsFromDb, ItemAttemptStats } from '../db';
 import { Course, Exercise, MistakeRecord, Progress } from '../types';
-
-const C = {
-  midnight: '#1B1536',
-  gold: '#D4AF7C',
-  ivory: '#F8F6F1',
-  ink: '#211B32',
-  muted: '#827B8D',
-  white: '#FFFFFF',
-  line: '#EAE5EE',
-  lilac: '#EEE9F6',
-  green: '#638B70',
-  red: '#B75D61',
-};
+import { useTheme } from '../theme/ThemeContext';
+import { ThemePalette } from '../theme';
+import { useMotion } from '../animation/AnimationContext';
 
 interface Props {
   visible: boolean;
@@ -32,6 +22,19 @@ export default function MistakeClinicModal({
   onStartRemedialWorkout,
   onClose,
 }: Props) {
+  const { palette } = useTheme();
+  const { reducedMotion } = useMotion();
+  const s = useMemo(() => createStyles(palette), [palette]);
+  const C = useMemo(() => ({
+    ...palette,
+    cardBg: palette.isDark ? palette.surface : palette.card,
+    cardBgAlt: palette.isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  }), [palette]);
+
   const allItems = course.lessons.flatMap((l) => l.items);
   const [dbStats, setDbStats] = useState<Record<string, ItemAttemptStats>>({});
 
@@ -78,7 +81,7 @@ export default function MistakeClinicModal({
   };
 
   return (
-    <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
+    <Modal transparent animationType={reducedMotion ? 'none' : 'fade'} visible={visible} onRequestClose={onClose}>
       <View style={s.overlay}>
         <View style={s.card}>
           <View style={s.header}>
@@ -152,7 +155,19 @@ export default function MistakeClinicModal({
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (palette: ThemePalette) => {
+  const isDark = palette.isDark;
+  const C = {
+    ...palette,
+    card: palette.card,
+    cardBg: isDark ? palette.surface : palette.card,
+    cardBgAlt: isDark ? palette.elevatedSurface : palette.elevatedSurface,
+    paper: palette.elevatedSurface,
+    blue: palette.information,
+    cyan: palette.information,
+    coral: palette.error,
+  };
+  return StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(27, 21, 54, 0.65)',
@@ -240,4 +255,5 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   startBtnText: { color: C.white, fontWeight: '800', fontSize: 13 },
-});
+  });
+};

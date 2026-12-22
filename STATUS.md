@@ -1,6 +1,6 @@
 # ORRALI — Automated System Status (STATUS.md)
 
-*Generated deterministically by 'scripts/status.ts' on 2026-12-21T16:34:53.711Z*
+*Generated deterministically by 'scripts/status.ts' on 2026-12-22T10:23:52.166Z*
 
 ## Core Metrics
 - **Application Version**: 0.0.1
@@ -10,7 +10,7 @@
 - **Total Phrases & Sentences**: 582 items (582 with verified Arabic translations)
 - **Physical Studio Neural Audio Files**: 360 valid MP3s (>3KB) covering Units 1–20 across FR, DE, and ES. Units 21–30 and English dynamically leverage high-definition neural speech synthesis ('speakNaturalPhrase').
 - **Special Diacritics & Accents**: 14 French accented letters, 4 German umlauts/eszett, 6 Spanish tilded letters.
-- **User-Visible JSX String Literals**: 378 across screen files.
+- **User-Visible JSX String Literals**: 381 across screen files.
 
 ## Course Breakdown
 | Language | Code | Units | Items | Items with Arabic | Physical Studio Audio | Dynamic Neural TTS |
