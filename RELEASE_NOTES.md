@@ -1,3 +1,24 @@
+# ORRALI 0.0.2 (v0.0.2) — French Beginner Unit 1 Complete Learning Experience Release
+
+## Summary
+ORRALI 0.0.2 delivers the first genuinely complete learning unit for **French Beginner Unit 1 (Salutations & Courtoisie)**, embodying the core product philosophy: *"One Learning Engine. Multiple Learning Experiences."* (Tagline: *Learn like a beginner. Grow like a fluent speaker.*). This release implements interactive word-scramble sentence construction, a real-world multi-turn Parisian café scenario, interactive dialogue turn and full conversation audio playback, adaptive presentation modes (calm, refined executive styling for adults vs. playful Pierre mascot for children), offline contextual visual scene badges, pedagogical feedback explanations, and strict mastery modality guardrails.
+
+## Key Deliverables in v0.0.2
+- **Interactive Sentence Scramble with Word Tiles (Stage D):** Replaced free-text typing in scramble drills with an interactive word-tile assembly engine featuring tapped slot rows, tap-to-remove, tile bank, reset functionality, and normalized evaluation.
+- **Contextual Real-World Café Scenario (Stage E):** Implemented multi-turn practical scenario drills set in a Parisian café (*Café de Flore*), featuring server dialogue turns, speech bubbles with audio playback, contextual prompts, and pedagogical explanations.
+- **Interactive Dialogue Audio & Turn Inspection (Stage D):** Model phase short exchanges now feature independent audio playback for each speaker turn (`A: Bonjour !`, `B: Ça va bien, merci.`) and a sequential full-dialogue playback coordinator.
+- **Multiple Learning Experiences (Child vs. Adult Presentation):** Added adaptive presentation branching based on `learnerMode`:
+  - *Adult Pro (`adult_pro`):* Suppresses cartoon mascots and renders a calm, dignified Executive French Banner with practical registers for travel, social, and professional communication.
+  - *Kid (`kid`) & Standard (`standard`):* Features Pierre the Parisian Host with playful combo heat reactions, storybook animations, and encouraging guidance.
+- **Contextual Visual Scene Badges (Stage A & E):** Integrated offline visual badges for all expression `visualRef` anchors (`☀️ 🚪` Morning Greeting, `🌙 ☕` Evening Gathering, `🤝 🎁` Deep Gratitude, `🥐 🙋` Polite Request, `👋 🚶` Farewell, `💬 👥` Conversational Check-in) across discovery and practice cards.
+- **Pedagogical Feedback Explanations (Stage C):** Extended the feedback presentation layer to display detailed pedagogical rationales explaining why choices work or why alternatives are inappropriate.
+- **Mastery Modality Guardrail (Section 7):** Secured learning evidence contracts by mapping recognition-only drills (`reading`, `matching`, `scenario`, `review`) to the `'reading'` modality, guaranteeing that multiple-choice recognition cannot falsely qualify for multi-modality proficiency without productive or auditory evidence.
+- **Synchronized PlantUML Diagrams:** Updated `docs/lesson-flow.puml` and `docs/architecture.puml` to document the multi-experience flow, word scramble tiles, café scenario, and dialogue audio controls.
+- **Version Bump:** Application version updated to `0.0.2` across `package.json` and `app.json` while maintaining Android `versionCode = 33`.
+- **Verification:** All 656 unit and integration tests passing with 0 errors, TypeScript check passing cleanly.
+
+---
+
 # ORRALI 0.0.1 (v0.0.1 / v0.0.1-gold-release) — Foundation Baseline & French Unit 1 Visual Parity Release
 
 ## Summary
