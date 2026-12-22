@@ -868,6 +868,7 @@ function AppContent({
       {isFrenchUnit1VerticalSliceOpen ? (
         <FrenchUnit1VerticalSliceScreen
           instructionLang={uiLang}
+          learnerMode={progress?.learnerMode ?? 'standard'}
           savedProgress={progress?.verticalSliceFrenchUnit1}
           onSave={async (savedProgress) => {
             const current = progress ?? emptyProgress();

@@ -15,6 +15,10 @@ describe('French Unit 1 UI Visual Parity & Polish (TDD)', () => {
     assert.equal(toCompanionExerciseKind('listening'), 'listen');
     assert.equal(toCompanionExerciseKind('reading'), 'choice');
     assert.equal(toCompanionExerciseKind('writing'), 'type');
+    assert.equal(toCompanionExerciseKind('matching'), 'choice');
+    assert.equal(toCompanionExerciseKind('scramble'), 'type');
+    assert.equal(toCompanionExerciseKind('scenario'), 'choice');
+    assert.equal(toCompanionExerciseKind('review'), 'choice');
   });
 
   it('resolves correct Pierre companion character and theme for French exercises', () => {

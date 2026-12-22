@@ -15,9 +15,47 @@ import {
   restoreVerticalSliceState,
   toCompanionExerciseKind,
   verticalExerciseProgress,
+  FRENCH_UNIT1_ITEMS,
+  FRENCH_UNIT1_DIALOGUE,
+  FRENCH_UNIT1_SCENARIO,
+  buildFrenchUnit1Exercises,
 } from '../verticalSlice/frenchUnit1';
 
 describe('French Unit 1 vertical slice mastery', () => {
+  it('defines complete bilingual expression content and recorded item contracts', () => {
+    assert.equal(FRENCH_UNIT1_ITEMS.length, 6);
+    for (const item of FRENCH_UNIT1_ITEMS) {
+      assert.ok(item.id);
+      assert.ok(item.target);
+      assert.ok(item.en);
+      assert.ok(item.ar);
+      assert.ok(item.pronunciation);
+      assert.ok(item.explanationEn);
+      assert.ok(item.explanationAr);
+      assert.ok(item.visualRef);
+    }
+  });
+
+  it('defines a coherent beginner dialogue and café scenario without adding mastery claims', () => {
+    assert.equal(FRENCH_UNIT1_DIALOGUE.length, 4);
+    assert.deepEqual(FRENCH_UNIT1_DIALOGUE.map((turn) => turn.fr), [
+      'Bonjour !',
+      'Bonjour !',
+      'Comment ça va ?',
+      'Ça va bien, merci.',
+    ]);
+    assert.equal(FRENCH_UNIT1_SCENARIO.prompts.length, 3);
+  });
+
+  it('builds 18 varied Unit 1 activities across receptive, productive, scenario and review modalities', () => {
+    const exercises = buildFrenchUnit1Exercises();
+    assert.equal(exercises.length, 18);
+    assert.deepEqual(
+      [...new Set(exercises.map((exercise) => exercise.kind))].sort(),
+      ['listening', 'matching', 'reading', 'review', 'scenario', 'scramble', 'writing'].sort(),
+    );
+  });
+
   it('creates distinct explicit sessions independently of elapsed time', () => {
     assert.notEqual(createSessionId('unit1', 1000, 'a'), createSessionId('unit1', 1000, 'b'));
   });

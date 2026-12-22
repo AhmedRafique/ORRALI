@@ -34,21 +34,21 @@ import {
   restoreVerticalSliceState,
   toCompanionExerciseKind,
   verticalExerciseProgress,
+  FRENCH_UNIT1_DIALOGUE,
+  FRENCH_UNIT1_NOTICING,
+  FRENCH_UNIT1_SCENARIO,
+  buildFrenchUnit1Exercises,
 } from '../../verticalSlice/frenchUnit1';
 
 type Saved = NonNullable<Progress['verticalSliceFrenchUnit1']>;
 
 interface Props {
   instructionLang: UiLanguage;
+  learnerMode?: 'kid' | 'adult_pro' | 'standard';
   savedProgress?: Saved;
   onSave: (saved: Saved) => Promise<boolean>;
   onExit: () => void;
 }
-
-type Exercise = {
-  kind: 'listening' | 'reading' | 'writing';
-  item: VerticalItem;
-};
 
 const normalize = (value: string) =>
   value
@@ -63,6 +63,7 @@ const FRENCH_ACCENT_KEYS = ['é', 'è', 'ê', 'à', 'ç', 'ù', 'œ'];
 
 export default function FrenchUnit1VerticalSliceScreen({
   instructionLang,
+  learnerMode = 'standard',
   savedProgress,
   onSave,
   onExit,
@@ -119,14 +120,7 @@ export default function FrenchUnit1VerticalSliceScreen({
   const feedbackTranslateY = useRef(new Animated.Value(0)).current;
   const progressAnim = useRef(new Animated.Value(0)).current;
 
-  const exercises = useMemo<Exercise[]>(
-    () => [
-      ...FRENCH_UNIT1_ITEMS.map((item) => ({ kind: 'listening' as const, item })),
-      ...FRENCH_UNIT1_ITEMS.map((item) => ({ kind: 'reading' as const, item })),
-      ...FRENCH_UNIT1_ITEMS.map((item) => ({ kind: 'writing' as const, item })),
-    ],
-    [],
-  );
+  const exercises = useMemo(() => buildFrenchUnit1Exercises(), []);
 
   // Smooth entrance transition on phase or exercise transition
   useEffect(() => {
@@ -314,7 +308,7 @@ export default function FrenchUnit1VerticalSliceScreen({
   const exercise = exercises[exerciseIndex];
 
   const choices = (item: VerticalItem) => {
-    if (exercise?.kind === 'reading') {
+    if (exercise?.kind === 'reading' || exercise?.kind === 'matching' || exercise?.kind === 'review') {
       return FRENCH_UNIT1_ITEMS.filter((candidate) => candidate.id !== item.id)
         .slice(0, 3)
         .concat(item)
@@ -331,16 +325,16 @@ export default function FrenchUnit1VerticalSliceScreen({
   const submit = async () => {
     if (!exercise) return;
     const expected =
-      exercise.kind === 'writing'
+      exercise.kind === 'writing' || exercise.kind === 'scramble'
         ? exercise.item.target
-        : exercise.kind === 'reading'
+        : exercise.kind === 'reading' || exercise.kind === 'matching' || exercise.kind === 'review'
           ? exercise.item.target
           : instructionLang === 'ar'
             ? exercise.item.ar
             : exercise.item.en;
-    const response = exercise.kind === 'writing' ? answer : picked ?? '';
+    const response = exercise.kind === 'writing' || exercise.kind === 'scramble' ? answer : picked ?? '';
     const ok =
-      exercise.kind === 'writing'
+      exercise.kind === 'writing' || exercise.kind === 'scramble'
         ? normalize(response) === normalize(expected)
         : normalize(response) === normalize(expected);
     setFeedback({ ok, expected });
@@ -354,9 +348,11 @@ export default function FrenchUnit1VerticalSliceScreen({
     const modality =
       exercise.kind === 'listening'
         ? 'listening'
-        : exercise.kind === 'reading'
+        : exercise.kind === 'reading' || exercise.kind === 'matching'
           ? 'reading'
-          : 'writing';
+          : exercise.kind === 'writing' || exercise.kind === 'scramble'
+            ? 'writing'
+            : exercise.kind;
     const now = Date.now();
     await recordLearningEvent(
       createLearningEvent({
@@ -633,6 +629,12 @@ export default function FrenchUnit1VerticalSliceScreen({
                 <Text style={[styles.targetMeaning, rtl.textStyle]}>
                   {instruction(item.en, item.ar)}
                 </Text>
+                <Text style={[styles.body, rtl.textStyle]}>
+                  {instruction(item.explanationEn, item.explanationAr)}
+                </Text>
+                <Text style={[styles.targetMeaning, rtl.textStyle]}>
+                  {instruction(`Pronunciation guide: ${item.pronunciation}`, `إرشاد النطق: ${item.pronunciation}`)}
+                </Text>
 
                 <View style={styles.audioRow}>
                   <Pressable
@@ -679,6 +681,68 @@ export default function FrenchUnit1VerticalSliceScreen({
                 </View>
               </View>
             ))}
+
+            <View style={styles.modelCard}>
+              <Text style={styles.chapter}>
+                {instruction(
+                  learnerMode === 'kid' ? 'Notice & Spot' : 'Guided noticing',
+                  learnerMode === 'kid' ? 'لاحظ واكتشف' : 'ملاحظة موجهة',
+                )}
+              </Text>
+              {FRENCH_UNIT1_NOTICING.map((note) => (
+                <Text key={note.id} style={[styles.body, rtl.textStyle]}>
+                  {instruction(note.en, note.ar)}
+                </Text>
+              ))}
+            </View>
+
+            <View style={styles.modelCard}>
+              <Text style={styles.chapter}>
+                {instruction(
+                  learnerMode === 'kid' ? 'Tiny conversation' : 'Short exchange',
+                  learnerMode === 'kid' ? 'محادثة صغيرة' : 'تبادل قصير',
+                )}
+              </Text>
+              {FRENCH_UNIT1_DIALOGUE.map((turn, index) => (
+                <Text key={`${turn.speaker}-${index}`} style={[styles.targetMeaning, rtl.textStyle]}>
+                  {turn.speaker}: {turn.fr} — {instruction(turn.en, turn.ar)}
+                </Text>
+              ))}
+              <Text style={[styles.body, rtl.textStyle]}>
+                {instruction(
+                  'Listen to the individual recorded phrases above; this dialogue is presented for reading and pattern inspection.',
+                  'استمع إلى العبارات المسجلة الفردية أعلاه؛ هذه المحادثة معروضة للقراءة وملاحظة الأنماط.',
+                )}
+              </Text>
+            </View>
+
+            <View style={styles.modelCard}>
+              <Text style={styles.chapter}>
+                {instruction('Café scenario', 'سيناريو المقهى')}
+              </Text>
+              <Text style={[styles.body, rtl.textStyle]}>
+                {instruction(FRENCH_UNIT1_SCENARIO.en, FRENCH_UNIT1_SCENARIO.ar)}
+              </Text>
+              {FRENCH_UNIT1_SCENARIO.prompts.map((prompt) => (
+                <Text key={prompt.fr} style={[styles.targetMeaning, rtl.textStyle]}>
+                  {prompt.fr} — {instruction(prompt.en, prompt.ar)}
+                </Text>
+              ))}
+              <Text style={[styles.body, rtl.textStyle]}>
+                {instruction(
+                  learnerMode === 'adult_pro'
+                    ? 'Adult mode: keep the exchange concise and practical.'
+                    : learnerMode === 'kid'
+                      ? 'Child mode: imagine the café and act out the three short turns.'
+                      : 'Use the three phrases in order and adapt them naturally.',
+                  learnerMode === 'adult_pro'
+                    ? 'وضع الكبار: اجعل التبادل مختصرًا وعمليًا.'
+                    : learnerMode === 'kid'
+                      ? 'وضع الطفل: تخيّل المقهى وقم بأداء الأدوار الثلاثة القصيرة.'
+                      : 'استخدم العبارات الثلاث بالترتيب وخذها بصورة طبيعية.',
+                )}
+              </Text>
+            </View>
 
             <View style={styles.bottom}>
               <Pressable
@@ -836,16 +900,34 @@ export default function FrenchUnit1VerticalSliceScreen({
       ? instruction('🎧 LISTENING DRILL', '🎧 تمرين الاستماع والفهم')
       : exercise.kind === 'reading'
         ? instruction('📖 READING DRILL', '📖 تمرين القراءة والتمييز')
-        : instruction('✍️ WRITING DRILL', '✍️ تمرين الكتابة والإنتاج');
+        : exercise.kind === 'writing'
+          ? instruction('✍️ WRITING DRILL', '✍️ تمرين الكتابة والإنتاج')
+          : exercise.kind === 'matching'
+            ? instruction('↔ MATCHING DRILL', '↔ تمرين المطابقة')
+            : exercise.kind === 'scramble'
+              ? instruction('🧩 PHRASE CONSTRUCTION', '🧩 بناء العبارة')
+              : exercise.kind === 'scenario'
+                ? instruction('☕ REAL-WORLD SCENARIO', '☕ سيناريو واقعي')
+                : instruction('🔁 UNIT REVIEW', '🔁 مراجعة الوحدة');
 
   const prompt =
     exercise.kind === 'listening'
       ? instruction('Listen carefully, then select the meaning.', 'استمع جيدًا، ثم اختر المعنى.')
       : exercise.kind === 'reading'
         ? instruction('Choose the French phrase for:', 'اختر العبارة الفرنسية المناسبة لـ:')
-        : instruction('Type the French phrase for:', 'اكتب العبارة الفرنسية لـ:');
+        : exercise.kind === 'matching'
+          ? instruction('Match the French phrase to its meaning:', 'طابق العبارة الفرنسية مع معناها:')
+          : exercise.kind === 'scramble'
+            ? instruction('Construct the French phrase for:', 'كوّن العبارة الفرنسية لـ:')
+            : exercise.kind === 'scenario'
+              ? instruction('Choose the most useful response for the café:', 'اختر الرد الأنسب للموقف في المقهى:')
+              : exercise.kind === 'review'
+                ? instruction('Review: choose the French phrase for:', 'مراجعة: اختر العبارة الفرنسية لـ:')
+                : instruction('Type the French phrase for:', 'اكتب العبارة الفرنسية لـ:');
 
-  const canSubmit = exercise.kind === 'writing' ? answer.trim().length > 0 : !!picked;
+  const canSubmit = exercise.kind === 'writing' || exercise.kind === 'scramble'
+    ? answer.trim().length > 0
+    : !!picked;
 
   return (
     <KeyboardAvoidingView
@@ -896,9 +978,14 @@ export default function FrenchUnit1VerticalSliceScreen({
           <Text style={[styles.prompt, rtl.textStyle]}>{prompt}</Text>
 
           {/* Prominent Question Cue for Reading and Writing */}
-          {exercise.kind !== 'listening' && (
+          {exercise.kind !== 'listening' && exercise.kind !== 'scramble' && (
             <Text style={[styles.meaning, rtl.textStyle]}>
               {instructionLang === 'ar' ? exercise.item.ar : exercise.item.en}
+            </Text>
+          )}
+          {exercise.kind === 'scramble' && (
+            <Text style={[styles.meaning, rtl.textStyle]}>
+              {instruction(exercise.item.en, exercise.item.ar)}
             </Text>
           )}
 
@@ -968,7 +1055,7 @@ export default function FrenchUnit1VerticalSliceScreen({
           )}
 
           {/* Active Production: Text Input with French Quick Accents */}
-          {exercise.kind === 'writing' ? (
+          {exercise.kind === 'writing' || exercise.kind === 'scramble' ? (
             <View style={styles.writingContainer}>
               <TextInput
                 value={answer}
@@ -1029,7 +1116,9 @@ export default function FrenchUnit1VerticalSliceScreen({
                     <Text
                       style={[
                         styles.optionText,
-                        exercise.kind === 'reading' && styles.ltrText,
+                        (exercise.kind === 'reading'
+                          || exercise.kind === 'matching'
+                          || exercise.kind === 'review') && styles.ltrText,
                         isSelected && styles.optionTextPicked,
                       ]}
                     >

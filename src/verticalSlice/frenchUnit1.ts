@@ -3,21 +3,140 @@ export type VerticalItem = {
   target: string;
   en: string;
   ar: string;
+  pronunciation: string;
+  explanationEn: string;
+  explanationAr: string;
+  visualRef: string;
 };
 
 export const FRENCH_UNIT1_ITEMS: VerticalItem[] = [
-  { id: 'fr-vs-1', target: 'Bonjour', en: 'Hello', ar: 'مرحبًا' },
-  { id: 'fr-vs-2', target: 'Bonsoir', en: 'Good evening', ar: 'مساء الخير' },
-  { id: 'fr-vs-3', target: 'Merci beaucoup', en: 'Thank you very much', ar: 'شكرًا جزيلًا' },
-  { id: 'fr-vs-4', target: "S'il vous plaît", en: 'Please (formal)', ar: 'من فضلك (رسمي)' },
-  { id: 'fr-vs-5', target: 'Au revoir', en: 'Goodbye', ar: 'إلى اللقاء' },
-  { id: 'fr-vs-6', target: 'Comment ça va ?', en: 'How are you?', ar: 'كيف حالك؟' },
+  {
+    id: 'fr-vs-1',
+    target: 'Bonjour',
+    en: 'Hello',
+    ar: 'مرحبًا',
+    pronunciation: 'bohn-zhoor',
+    explanationEn: 'A polite all-purpose greeting for meeting someone or entering a shop.',
+    explanationAr: 'تحية مهذبة عامة عند مقابلة شخص أو دخول متجر.',
+    visualRef: 'greeting-door',
+  },
+  {
+    id: 'fr-vs-2',
+    target: 'Bonsoir',
+    en: 'Good evening',
+    ar: 'مساء الخير',
+    pronunciation: 'bohn-swahr',
+    explanationEn: 'Use this in the evening, when arriving or leaving.',
+    explanationAr: 'تستخدمها مساءً عند الوصول أو المغادرة.',
+    visualRef: 'evening-cafe',
+  },
+  {
+    id: 'fr-vs-3',
+    target: 'Merci beaucoup',
+    en: 'Thank you very much',
+    ar: 'شكرًا جزيلًا',
+    pronunciation: 'mair-see boh-koo',
+    explanationEn: 'A clear, polite way to show strong thanks.',
+    explanationAr: 'عبارة مهذبة وواضحة للتعبير عن الشكر الكبير.',
+    visualRef: 'thanks-gift',
+  },
+  {
+    id: 'fr-vs-4',
+    target: "S'il vous plaît",
+    en: 'Please (formal)',
+    ar: 'من فضلك (رسمي)',
+    pronunciation: 'seel voo pleh',
+    explanationEn: 'Use vous in polite requests to strangers or staff.',
+    explanationAr: 'تستخدم «vous» في الطلبات المهذبة مع الغرباء أو الموظفين.',
+    visualRef: 'polite-request',
+  },
+  {
+    id: 'fr-vs-5',
+    target: 'Au revoir',
+    en: 'Goodbye',
+    ar: 'إلى اللقاء',
+    pronunciation: 'oh ruh-vwahr',
+    explanationEn: 'A standard farewell for everyday situations.',
+    explanationAr: 'عبارة وداع معيارية للحياة اليومية.',
+    visualRef: 'farewell-door',
+  },
+  {
+    id: 'fr-vs-6',
+    target: 'Comment ça va ?',
+    en: 'How are you?',
+    ar: 'كيف حالك؟',
+    pronunciation: 'koh-mahn sah vah',
+    explanationEn: 'A friendly everyday question; a simple reply can be «Ça va bien, merci».',
+    explanationAr: 'سؤال ودّي يومي؛ يمكن الرد ببساطة «Ça va bien, merci».',
+    visualRef: 'two-speakers',
+  },
 ];
 
-export function toCompanionExerciseKind(kind: 'listening' | 'reading' | 'writing'): 'listen' | 'choice' | 'type' {
+export const FRENCH_UNIT1_NOTICING = [
+  {
+    id: 'bonjour-bonsoir',
+    en: 'Bonjour is used around the day; Bonsoir usually starts in the evening.',
+    ar: 'تستخدم Bonjour خلال النهار؛ أما Bonsoir فتستخدم عادةً مساءً.',
+  },
+  {
+    id: 'formal-you',
+    en: 'S’il vous plaît uses formal vous; use S’il te plaît with a close friend.',
+    ar: 'تستخدم S’il vous plaît الرسمية مع «vous»؛ أما S’il te plaît فتستخدم مع صديق مقرّب.',
+  },
+  {
+    id: 'conversation',
+    en: 'A greeting and a follow-up question can start a short conversation.',
+    ar: 'يمكن للتحية والسؤال اللاحق أن يبدأا محادثة قصيرة.',
+  },
+] as const;
+
+export const FRENCH_UNIT1_DIALOGUE = [
+  { speaker: 'A', fr: 'Bonjour !', en: 'Hello!', ar: 'مرحبًا!' },
+  { speaker: 'B', fr: 'Bonjour !', en: 'Hello!', ar: 'مرحبًا!' },
+  { speaker: 'A', fr: 'Comment ça va ?', en: 'How are you?', ar: 'كيف حالك؟' },
+  { speaker: 'B', fr: 'Ça va bien, merci.', en: 'I’m well, thank you.', ar: 'أنا بخير، شكرًا.' },
+] as const;
+
+export const FRENCH_UNIT1_SCENARIO = {
+  en: 'You enter a café. Greet the server, ask politely for help, and say goodbye.',
+  ar: 'تدخل مقهى. حيي الموظف، اطلب المساعدة بأدب، ثم قل وداعًا.',
+  prompts: [
+    { fr: 'Bonjour !', en: 'Greet the server.', ar: 'حيّ الموظف.' },
+    { fr: "S'il vous plaît", en: 'Add a polite request.', ar: 'أضف طلبًا مهذبًا.' },
+    { fr: 'Au revoir', en: 'Leave politely.', ar: 'غادر بأدب.' },
+  ],
+} as const;
+
+export type VerticalExerciseKind =
+  | 'listening'
+  | 'reading'
+  | 'writing'
+  | 'matching'
+  | 'scramble'
+  | 'scenario'
+  | 'review';
+
+export function toCompanionExerciseKind(kind: VerticalExerciseKind): 'listen' | 'choice' | 'type' {
   if (kind === 'listening') return 'listen';
-  if (kind === 'reading') return 'choice';
+  if (kind === 'reading' || kind === 'matching' || kind === 'scenario' || kind === 'review') return 'choice';
   return 'type';
+}
+
+export type VerticalExercise = {
+  kind: VerticalExerciseKind;
+  item: VerticalItem;
+};
+
+export function buildFrenchUnit1Exercises(items: VerticalItem[] = FRENCH_UNIT1_ITEMS): VerticalExercise[] {
+  return [
+    ...items.slice(0, 4).map((item) => ({ kind: 'listening' as const, item })),
+    ...items.slice(1, 4).map((item) => ({ kind: 'reading' as const, item })),
+    ...items.slice(2, 5).map((item) => ({ kind: 'writing' as const, item })),
+    ...items.slice(0, 2).map((item) => ({ kind: 'matching' as const, item })),
+    ...items.slice(3, 5).map((item) => ({ kind: 'scramble' as const, item })),
+    ...items.slice(0, 2).map((item) => ({ kind: 'scenario' as const, item })),
+    ...items.slice(4, 6).map((item) => ({ kind: 'review' as const, item })),
+  ];
 }
 
 export function verticalExerciseProgress(index: number, total: number, includesFeedback = false): number {
