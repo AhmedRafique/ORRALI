@@ -1,17 +1,44 @@
 import os
 import re
 
-files = [
-    'App.tsx',
-    'src/errorBoundary.tsx',
-]
 
-for d in ['src/components', 'src/personas', 'src/world', 'src/screens', 'src/screens/verticalSlice']:
-    for fn in sorted(os.listdir(d)):
-        if fn.endswith('.tsx'):
-            files.append(os.path.join(d, fn).replace(chr(92), '/'))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GENERATED_MARKERS = ('generated', '.generated.', '__generated__')
+CONTEXT_SUFFIXES = ('Context.tsx', 'Provider.tsx')
 
-files.sort()
+
+def is_ui_file(relative_path):
+    normalized = relative_path.replace(os.sep, '/')
+    basename = os.path.basename(normalized)
+    lower = normalized.lower()
+    return (
+        normalized == 'App.tsx'
+        or (
+            normalized.startswith('src/')
+            and basename.endswith('.tsx')
+            and '__tests__' not in normalized
+            and not any(marker in lower for marker in GENERATED_MARKERS)
+            and not basename.endswith(CONTEXT_SUFFIXES)
+        )
+    )
+
+
+def discover_ui_files():
+    files = []
+    for current_root, dirs, filenames in os.walk(ROOT):
+        dirs[:] = sorted(
+            d for d in dirs
+            if d not in ('node_modules', '.git', 'android', 'ios', '.expo')
+        )
+        for filename in sorted(filenames):
+            absolute = os.path.join(current_root, filename)
+            relative = os.path.relpath(absolute, ROOT).replace(os.sep, '/')
+            if is_ui_file(relative):
+                files.append(relative)
+    return sorted(set(files))
+
+
+files = discover_ui_files()
 
 print('Auditing ' + str(len(files)) + ' UI files...\n')
 
@@ -20,7 +47,8 @@ HEX_REGEX = re.compile(r'#([0-9A-Fa-f]{3,8})\b')
 reports = []
 
 for file in files:
-    with open(file, 'r', encoding='utf-8') as f_in:
+    absolute = os.path.join(ROOT, file.replace('/', os.sep))
+    with open(absolute, 'r', encoding='utf-8') as f_in:
         content = f_in.read()
 
     consumes_theme = 'useTheme' in content or 'ThemeContext' in content
@@ -37,10 +65,11 @@ for file in files:
         for match in HEX_REGEX.finditer(line):
             hex_matches.append(match.group(0).upper())
 
-    unique_hexes = sorted(list(set(hex_matches)))
+    unique_hexes = sorted(set(hex_matches))
 
     status = 'Implemented'
-    if not consumes_theme or has_static_c or (has_animated and not has_reduced_motion):
+    is_artwork_only = file.replace(os.sep, '/') == 'src/personas/IllustratedCharacter.tsx'
+    if (not consumes_theme and not is_artwork_only) or has_static_c or (has_animated and not has_reduced_motion):
         status = 'Partial'
 
     reports.append({

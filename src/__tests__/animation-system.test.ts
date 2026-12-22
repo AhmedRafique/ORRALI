@@ -46,44 +46,58 @@ describe('Global Animation System & Reduced Motion (TDD)', () => {
   });
 
   it('enforces that every modal component file guards its animationType with reducedMotion', () => {
-    const screensDir = path.resolve(__dirname, '../screens');
-    const modalFiles = fs
-      .readdirSync(screensDir)
-      .filter((f) => f.endsWith('Modal.tsx'));
+    const rootDir = path.resolve(__dirname, '../');
+    const modalFiles: string[] = [];
+    const walk = (directory: string) => {
+      for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        if (entry.isDirectory()) {
+          if (entry.name !== '__tests__') walk(path.join(directory, entry.name));
+        } else if (entry.name.endsWith('.tsx')) {
+          const fullPath = path.join(directory, entry.name);
+          if (fs.readFileSync(fullPath, 'utf-8').includes('<Modal')) {
+            modalFiles.push(path.relative(rootDir, fullPath).replace(/[/\\]/g, '/'));
+          }
+        }
+      }
+    };
+    walk(rootDir);
 
-    assert.ok(modalFiles.length >= 25, `Expected at least 25 modal files, found ${modalFiles.length}`);
+    assert.ok(modalFiles.length >= 25, `Expected at least 25 modal components, found ${modalFiles.length}`);
 
     for (const file of modalFiles) {
-      const fullPath = path.join(screensDir, file);
+      const fullPath = path.join(rootDir, file);
       const content = fs.readFileSync(fullPath, 'utf-8');
+      const hasGuardedAnimation =
+        content.includes("animationType={reducedMotion ? 'none' : 'slide'}") ||
+        content.includes("animationType={reducedMotion ? 'none' : 'fade'}") ||
+        content.includes("animationType={reducedMotion ? 'none' :");
 
-      // Check if file uses Modal
-      if (content.includes('<Modal')) {
-        const hasGuardedAnimation =
-          content.includes("animationType={reducedMotion ? 'none' : 'slide'}") ||
-          content.includes("animationType={reducedMotion ? 'none' : 'fade'}") ||
-          content.includes("animationType={reducedMotion ? 'none' :");
-
-        assert.ok(
-          hasGuardedAnimation,
-          `${file} must guard Modal animationType with reducedMotion: animationType={reducedMotion ? 'none' : ...}`,
-        );
-      }
+      assert.ok(
+        hasGuardedAnimation,
+        `${file} must guard Modal animationType with reducedMotion: animationType={reducedMotion ? 'none' : ...}`,
+      );
     }
   });
 
   it('verifies repeating animation loops are suppressed when reducedMotion is active', () => {
-    const rootDir = path.resolve(__dirname, '../../');
-    const filesWithLoops = [
-      'src/personas/IllustratedCharacter.tsx',
-      'src/personas/QuestionCompanion.tsx',
-      'src/screens/GoalCelebrationModal.tsx',
-      'src/screens/verticalSlice/FrenchUnit1VerticalSliceScreen.tsx',
-    ];
+    const rootDir = path.resolve(__dirname, '../');
+    const filesWithLoops: string[] = [];
+    const walk = (directory: string) => {
+      for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        if (entry.isDirectory()) {
+          if (entry.name !== '__tests__') walk(path.join(directory, entry.name));
+        } else if (entry.name.endsWith('.tsx')) {
+          const fullPath = path.join(directory, entry.name);
+          if (/Animated\.loop\s*\(/.test(fs.readFileSync(fullPath, 'utf-8'))) {
+            filesWithLoops.push(path.relative(rootDir, fullPath).replace(/[/\\]/g, '/'));
+          }
+        }
+      }
+    };
+    walk(rootDir);
 
     for (const relPath of filesWithLoops) {
       const fullPath = path.join(rootDir, relPath);
-      assert.ok(fs.existsSync(fullPath), `File must exist: ${relPath}`);
       const content = fs.readFileSync(fullPath, 'utf-8');
 
       assert.ok(
@@ -91,6 +105,7 @@ describe('Global Animation System & Reduced Motion (TDD)', () => {
         `${relPath} must reference reducedMotion/isReduced to guard animations`,
       );
     }
+    assert.ok(filesWithLoops.length > 0, 'Expected to discover repeating animation loops');
   });
 
   it('resolves modal animationType to none when reduced motion is enabled', () => {

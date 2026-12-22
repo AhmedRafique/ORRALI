@@ -154,7 +154,7 @@ describe('Global Visual Verification Matrix & Multi-Theme Parity (TDD)', () => {
     }
   });
 
-  it('verifies rendered style resolution matrix for Home, Practice, Lesson, Progress, Profile and complex modals', () => {
+  it('resolves static theme-token matrix cases for representative Home, Practice, Lesson, Progress, Profile and modal names', () => {
     const matrixGrid: {
       screen: string;
       theme: ThemeId;
@@ -201,7 +201,8 @@ describe('Global Visual Verification Matrix & Multi-Theme Parity (TDD)', () => {
       }
     }
 
-    // 9 screens x 7 themes x 2 modes = 126 verified visual states
+    // 9 representative source names x 7 themes x 2 modes = 126 automated token-resolution cases.
+    // This is not rendered-screen or physical-device evidence.
     assert.equal(matrixGrid.length, 126);
   });
 });

@@ -7,28 +7,34 @@ describe('Strict Global Color & Design System Audit (TDD)', () => {
   // Dynamically discover all user-facing UI files in the repository
   function discoverAllUiFiles(): string[] {
     const rootDir = path.resolve(__dirname, '../../');
-    const uiFiles: string[] = ['App.tsx', 'src/errorBoundary.tsx'];
+    const uiFiles = new Set<string>();
+    const excludedDirectories = new Set(['node_modules', '.git', 'android', 'ios', '.expo']);
+    const isExcludedContext = (name: string) => name.endsWith('Context.tsx') || name.endsWith('Provider.tsx');
 
-    const targetDirs = [
-      'src/components',
-      'src/personas',
-      'src/world',
-      'src/screens',
-      'src/screens/verticalSlice',
-    ];
-
-    for (const relDir of targetDirs) {
-      const fullDir = path.join(rootDir, relDir);
-      if (!fs.existsSync(fullDir)) continue;
-      const entries = fs.readdirSync(fullDir);
-      for (const entry of entries) {
-        if (entry.endsWith('.tsx') && !entry.includes('Context')) {
-          uiFiles.push(path.join(relDir, entry).replace(/[/\\]/g, '/'));
+    const walk = (directory: string) => {
+      for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        if (entry.isDirectory()) {
+          if (!excludedDirectories.has(entry.name)) walk(path.join(directory, entry.name));
+          continue;
+        }
+        if (!entry.name.endsWith('.tsx')) continue;
+        const fullPath = path.join(directory, entry.name);
+        const relPath = path.relative(rootDir, fullPath).replace(/[/\\]/g, '/');
+        const lowerRelPath = relPath.toLowerCase();
+        if (
+          relPath === 'App.tsx'
+          || (relPath.startsWith('src/')
+            && !lowerRelPath.includes('__tests__')
+            && !lowerRelPath.includes('generated')
+            && !isExcludedContext(entry.name))
+        ) {
+          uiFiles.add(relPath);
         }
       }
-    }
+    };
 
-    return uiFiles.sort();
+    walk(rootDir);
+    return Array.from(uiFiles).sort();
   }
 
   const ALL_UI_FILES = discoverAllUiFiles();
@@ -47,14 +53,14 @@ describe('Strict Global Color & Design System Audit (TDD)', () => {
     // 3. Intentional Semantic Error Tints (Dark & Light contrast pairs)
     '#33171B', '#F8EDEE', '#FAF2F3', '#3D1C20', '#FAD7D9', '#FCF0F1', '#FDEEEF', '#FDEEEE',
     '#F9ECEE', '#FBECEE', '#F5C5C8', '#882228', '#9C3A42', '#822D31', '#7E2C30', '#3B2022',
-    '#351C24', '#2D1820', '#D16D71',
+    '#351C24', '#2D1820',
 
     // 4. Intentional Semantic Warning / Streak / Gold Highlight Tints
     '#2B1E0C', '#FAF5ED', '#FCFAF5', '#F3EFE7', '#FCFAF6', '#FDF3E7', '#543C1B', '#E8D5B7',
     '#E2D9CB', '#ECC78B', '#684514', '#684F28', '#8A6A2E', '#C4A26C', '#886230', '#887455',
-    '#7A5218', '#5A3D14', '#3D3121', '#D8CFBF', '#3D2F15', '#FCEDD3', '#E5A548', '#FAF0DE',
+    '#7A5218', '#5A3D14', '#3D3121', '#D8CFBF', '#3D2F15', '#FCEDD3', '#FAF0DE',
     '#FAF4E8', '#F7F2E7', '#FAF8F4', '#FAF7F1', '#FFFDF9', '#EFE2CB', '#E6D7BD', '#EADBBF',
-    '#E2D7C8', '#E8DCC8', '#8A5D1E', '#8A692E', '#8A6D34', '#7D581A', '#775727', '#7C5521',
+    '#E8DCC8', '#8A5D1E', '#8A692E', '#8A6D34', '#7D581A', '#775727', '#7C5521',
     '#8C6630', '#BA9255', '#BF9456',
 
     // 5. Intentional Dark-Mode Contrast Backgrounds & Elevated Surfaces
@@ -67,22 +73,22 @@ describe('Strict Global Color & Design System Audit (TDD)', () => {
     '#FAF9FC', '#FAF9FB', '#F9F8FB', '#FAF8FB', '#F7F4FA', '#F7F3FB', '#F3EEF8', '#F0EBF4',
     '#F1ECF6', '#F4EDFA', '#FBF9FD', '#EAE5F0', '#EAE5EF', '#F5EFFC', '#EFECE6', '#ECE6F2',
     '#ECE7F2', '#E5DCEF', '#E6DEEF', '#E2D9E8', '#E2DCE8', '#E2D9EB', '#EAE5EE', '#E5DFEB',
-    '#DFD1EF', '#E2D8EB', '#E8E1F0', '#EBE2F5', '#E6DCF0', '#E4DBEC', '#E7DCF4', '#E8E3EE',
-    '#F0EAF8', '#FAF5FD', '#FAF6FE', '#FAF7FF', '#F8F6FA', '#EBE5EF', '#C2B8CF', '#D4CFDC',
-    '#A49CAA', '#9B8CA9', '#4B3663', '#3A2C52', '#43345E', '#554C62', '#A592BD', '#5C5474',
-    '#6F6782', '#BC85FF', '#F0883E', '#352458', '#EAF1FA', '#B8D3F2', '#1E5AA8',
+    '#DFD1EF', '#E2D8EB', '#E8E1F0', '#E6DCF0', '#E4DBEC', '#E7DCF4', '#E8E3EE',
+    '#F0EAF8', '#FAF5FD', '#FAF6FE', '#FAF7FF', '#F8F6FA', '#EBE5EF', '#D4CFDC',
+    '#A49CAA', '#9B8CA9', '#4B3663', '#3A2C52', '#43345E', '#554C62', '#A592BD',
+    '#BC85FF', '#F0883E', '#352458', '#EAF1FA', '#B8D3F2', '#1E5AA8',
 
     // 7. Fallback baseline tokens documented in ThemeContext / FrenchUnit1
     '#1B1536', '#E6E0EB', '#F8F6F1', '#211B32', '#827B8D', '#D4AF7C', '#1C1833', '#FAF8FC',
     '#638B70', '#B75D61',
 
-    // 8. Theme palette definition swatches in ThemeAppearanceModal
-    '#4A3B69', '#9B7EC4', '#F9F7FC', '#528A70', '#1A3B5C', '#2E8B9A', '#F0F6F8', '#3D8B78',
-    '#23412C', '#5E8268', '#F6F8F4', '#4E855C', '#522736', '#A8586E', '#FAF5F6', '#528A6D',
-    '#593A12', '#C9822B', '#FAF7F2', '#070510', '#22193A', '#6CB588',
+    // 8. Approved design-token values referenced by theme palettes
+    '#528A70', '#1A3B5C',
+  ].map((h) => h.toUpperCase()));
 
-    // 9. Authentic Character Illustration & Portrait Palette (IllustratedCharacter.tsx)
-    '#111', '#111111', '#FAD2B0', '#2D1E18', '#F7CDB0', '#422B1E', '#3A284C', '#FDE1CA',
+  // Artwork palettes are isolated from UI semantic and design-token allowlists.
+  const ALLOWED_ARTWORK_HEXES = new Set([
+    '#111', '#FAD2B0', '#2D1E18', '#F7CDB0', '#422B1E', '#3A284C', '#FDE1CA',
     '#D4A24E', '#2D5B42', '#F2D3A0', '#4A423D', '#212028', '#A4292E', '#E8B98D', '#1E1712',
     '#BD5B38', '#F4CA64', '#E2B285', '#1B140F', '#1C4A42', '#E8C2A0', '#3A3845', '#1B2A4A',
     '#F5C8A5', '#4A2A1A', '#2C1E4A', '#E0A83B', '#EAC0A0', '#1E3B33', '#78C494', '#FCD7B8',
@@ -165,7 +171,10 @@ describe('Strict Global Color & Design System Audit (TDD)', () => {
         let match: RegExpExecArray | null;
         while ((match = HEX_REGEX.exec(line)) !== null) {
           const hex = match[0].toUpperCase();
-          if (!ALLOWED_SEMANTIC_HEXES.has(hex)) {
+          const isArtworkFile = relPath === 'src/personas/IllustratedCharacter.tsx';
+          const isAllowed = ALLOWED_SEMANTIC_HEXES.has(hex)
+            || (isArtworkFile && ALLOWED_ARTWORK_HEXES.has(hex));
+          if (!isAllowed) {
             violations.push({
               file: relPath,
               line: idx + 1,
@@ -308,6 +317,22 @@ describe('Strict Global Color & Design System Audit (TDD)', () => {
       if (fs.existsSync(tempFile)) {
         fs.unlinkSync(tempFile);
       }
+    }
+  });
+
+  it('regression test: recursively discovers newly added nested UI files', () => {
+    const tempDir = path.resolve(__dirname, '../../src/screens/__temporary_nested_inventory_check__');
+    const tempFile = path.join(tempDir, 'NestedUiScreen.tsx');
+    try {
+      fs.mkdirSync(tempDir, { recursive: true });
+      fs.writeFileSync(tempFile, 'export function NestedUiScreen() { return null; }', 'utf-8');
+      const discovered = discoverAllUiFiles();
+      assert.ok(
+        discovered.includes('src/screens/__temporary_nested_inventory_check__/NestedUiScreen.tsx'),
+        'Nested UI files must be included in the recursive inventory',
+      );
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true });
     }
   });
 });
